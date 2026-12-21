@@ -91,6 +91,16 @@ components/
 supabase/migrations/ Skema SQL (sama dengan yang diterapkan di Supabase)
 ```
 
+## Deploy GitHub Pages (otomatis)
+
+Workflow [`.github/workflows/pages.yml`](.github/workflows/pages.yml) me-build aplikasi
+(`npm run build:pages`, base `/AUTOGEN-RAB/`) dan men-deploy folder `dist/` setiap push ke `main`.
+
+Prasyarat sekali saja: **Settings → Pages → Source = "GitHub Actions"** (bukan "Deploy from a branch" —
+mode branch hanya menyajikan file mentah repo, bukan hasil build Vite, sehingga aplikasi tampil kosong).
+
+URL live: https://akvisomr-eng.github.io/AUTOGEN-RAB/
+
 ## Riwayat singkat
 
 - 2026-12-20 — Project Supabase `AUTOGEN-RAB` dibuat.

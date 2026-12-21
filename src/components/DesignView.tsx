@@ -335,6 +335,8 @@ export default function DesignView(props: {
           {aNum('Faktor urugan kembali', 'backfillFactor', '0.05')}
           {aNum('Faktor plesteran (× dinding bersih)', 'plasterFactor', '0.1')}
           {aNum('Faktor pengecatan (× dinding bersih)', 'paintFactor', '0.1')}
+          {aNum('Lebar lahan asumsi utk taman (m)', 'siteWidth', '0.5')}
+          {aNum('Kedalaman lahan asumsi utk taman (m)', 'siteDepth', '0.5')}
         </div>
 
         <div className="table-wrap mt16">

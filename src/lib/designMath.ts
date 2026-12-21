@@ -59,10 +59,12 @@ export interface QtoAssumptions {
   backfillFactor: number; // urugan kembali = faktor × galian
   plasterFactor: number; // m² plester per m² dinding bersih
   paintFactor: number; // m² cat per m² dinding bersih
+  siteWidth: number; siteDepth: number; // luas lahan asumsi untuk taman halaman (m)
 }
 export const DEFAULT_ASSUMPTIONS: QtoAssumptions = {
   trenchWidth: 0.7, trenchDepth: 0.8, pondWidth: 0.6, pondHeight: 0.5,
   backfillFactor: 0.55, plasterFactor: 1.8, paintFactor: 1.8,
+  siteWidth: 12, siteDepth: 10,
 };
 
 export interface DesignStats {
@@ -132,6 +134,10 @@ export function computeQTO(d: DesignProject, a: QtoAssumptions): QtoRow[] {
     { key: 'lantai', description: 'Pemasangan keramik lantai 40x40 cm', unit: 'm2', volume: round2(st.floorArea), basis: d.rooms.length ? `Jumlah luas ruangan ${st.floorArea.toFixed(2)} m²` : 'Luas tapak bangunan', ahspCode: 'AHSP-10', defaultPrice: 165000 },
     { key: 'cat', description: 'Pengecatan dinding tembok', unit: 'm2', volume: round2(st.netWallArea * a.paintFactor), basis: `Dinding bersih × faktor cat ${a.paintFactor}`, ahspCode: 'AHSP-11', defaultPrice: 45000 },
     { key: 'plafond', description: 'Pekerjaan plafon (gypsum) — harga manual', unit: 'm2', volume: round2(st.floorArea), basis: 'Seluas lantai', defaultPrice: 95000 },
+    { key: 'plumbing-pipa', description: 'Instalasi pipa PVC air bersih (plumbing)', unit: 'm', volume: round2(st.wallLength), basis: `Pendekatan: sepanjang dinding ${st.wallLength.toFixed(2)} m`, ahspCode: 'AHSP-12', defaultPrice: 65000 },
+    { key: 'electrical-titik', description: 'Instalasi titik listrik lampu/stop kontak (electrical)', unit: 'titik', volume: Math.max(0, d.rooms.length + 2), basis: `1 titik per ruangan (${d.rooms.length}) + 2 titik teras/utilitas`, ahspCode: 'AHSP-15', defaultPrice: 285000 },
+    { key: 'taman-rumput', description: 'Penanaman rumput taman halaman (taman & lanskap)', unit: 'm2', volume: round2(Math.max(0, (a.siteWidth || 0) * (a.siteDepth || 0) - st.footprintArea)), basis: `Luas lahan asumsi ${(a.siteWidth || 0).toFixed(1)} × ${(a.siteDepth || 0).toFixed(1)} m − tapak bangunan ${st.footprintArea.toFixed(2)} m²`, ahspCode: 'AHSP-28', defaultPrice: 85000 },
+    { key: 'paving-halaman', description: 'Paving halaman (sipil/eksterior)', unit: 'm2', volume: round2(Math.max(0, ((a.siteWidth || 0) * (a.siteDepth || 0) - st.footprintArea) * 0.35)), basis: '35% dari sisa lahan asumsi untuk halaman/paving', ahspCode: 'AHSP-32', defaultPrice: 145000 },
   ];
   if (d.roofType === 'datar') {
     rows.push({ key: 'atap', description: 'Dak beton atap datar — harga manual', unit: 'm2', volume: round2(st.roofArea), basis: `Tapak + overtag ${d.overhang} m (atap datar)`, defaultPrice: 650000 });

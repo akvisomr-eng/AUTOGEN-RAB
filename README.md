@@ -16,8 +16,8 @@ Dibangun untuk semua segmen sekaligus:
 
 1. **Dashboard multi-proyek** — KPI total proyek & nilai RAB, proyek terakhir, grafik status, status Supabase + tombol sinkronisasi.
 2. **Proyek & RAB (BoQ manual)** — proyek CRUD + duplikat; seksi/divisi; item (uraian, satuan, volume, harga satuan) bisa disunting inline; ambil harga dari pustaka; rekap per seksi + bobot; jasa, contingency, PPN yang dapat diatur; **terbilang** otomatis.
-3. **Generator AHSP** — 11 template contoh (pembersihan, galian, urugan, pondasi batu kali, beton K-225, pembesian, pasangan bata, plesteran, keramik, pengecatan) dengan komponen Bahan/Upah/Alat yang **bisa diedit koefisien & harganya**; buat AHSP kustom sendiri; hasil AHSP bisa langsung dimasukkan ke RAB proyek beserta rincian komponennya sebagai catatan item.
-4. **Pustaka harga** — 31 harga contoh Mojokerto/Jatim (bahan, upah OH, sewa alat): tambah/edit/hapus, filter, import dari Excel/CSV, export. Harga di pustaka menggerakkan hitungan AHSP.
+3. **Generator AHSP** — 39 template contoh mencakup semua bidang teknis: persiapan, pondasi (batu kali & telapak), konstruksi/struktur baja, sipil & drainase, jalan, jembatan, plumbing & sanitasi, electrical & ELV, mekanikal/HVAC, interior, eksterior & fasad, GRC (Glass Fibre Reinforced Cement), atap & waterproofing, dan taman & lanskap — dengan komponen Bahan/Upah/Alat yang **bisa diedit koefisien & harganya**; buat AHSP kustom sendiri; hasil AHSP bisa langsung dimasukkan ke RAB proyek beserta rincian komponennya sebagai catatan item. Ada filter per bidang/divisi.
+4. **Pustaka harga** — 79 harga contoh Mojokerto/Jatim (bahan, upah OH, sewa alat) untuk semua bidang: tambah/edit/hapus, filter, import dari Excel/CSV, export. Harga di pustaka menggerakkan hitungan AHSP.
 5. **Import Excel/CSV** — unggah BoQ yang sudah ada (seret & letakkan), pemetaan kolom otomatis (Uraian, Satuan, Volume, Harga Satuan, Divisi, Kode) yang bisa diubah manual, pratinjau, lalu import per divisi ke proyek. Template BoQ bisa diunduh.
 6. **Template BoQ siap pakai** — sekali klik menambah kerangka BoQ Gedung atau Jalan ke proyek.
 7. **Export & cetak** — Excel (sheet RAB + Rekap), CSV bergaya Indonesia (`;`), dan **Cetak/Simpan PDF** format resmi (kop proyek, tabel, rekap, terbilang, tanda tangan).
@@ -79,7 +79,8 @@ src/
   index.css          Tema navy–amber + gaya cetak PDF formal
   lib/
     types.ts         Model data proyek/seksi/item/pustaka/AHSP
-    seedData.ts      Data contoh: 3 proyek, 31 harga Jatim, 11 AHSP
+    seedData.ts      Data contoh: 4 proyek, 79 harga Jatim, 39 AHSP (AHSP-01..39)
+    trades.ts        Taksonomi 15 bidang pekerjaan teknis + template BoQ per bidang
     utils.ts         Format Rupiah, terbilang, hitung RAB & AHSP
     excel.ts         Export Excel/CSV, unduh template, parser import
     designMath.ts      Geometri denah, statistik, QTO, preset rumah/kos

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calculator, LayoutDashboard, FolderKanban, Hammer, BookOpen, Upload, Download, Plus, Trash2, Copy,
   Printer, FileSpreadsheet, RefreshCw, Database, LogIn, LogOut, Search, Building2, Landmark,
-  GraduationCap, Home, CheckCircle2, X, ClipboardList, Sparkles, AlertTriangle, FileText, DraftingCompass,
+  GraduationCap, Home, CheckCircle2, X, ClipboardList, Sparkles, AlertTriangle, FileText, DraftingCompass, Layers,
 } from 'lucide-react';
 import type {
   AhspComponent, AhspTemplate, AppState, PriceItem, Project, ProjectStatus, RabItem, SourceType, TargetSegment,
@@ -16,6 +16,7 @@ import { supabase, testSupabaseConnection, syncToSupabase, SUPABASE_PROJECT_REF 
 import { exportRabToExcel, exportRabToCsv, exportPriceLibrary, downloadBoqTemplate, parseSpreadsheet, guessColumn } from './lib/excel';
 import DesignView from './components/DesignView';
 import { seedDesigns } from './lib/designMath';
+import { TRADES, allTradeSections, tradeById } from './lib/trades';
 
 const LS_KEY = 'autogen-rab:v1';
 type Tab = 'dashboard' | 'proyek' | 'desain' | 'ahsp' | 'pustaka' | 'import';
@@ -30,8 +31,37 @@ function loadState(): AppState {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.prices)) {
-        if (!Array.isArray((parsed as any).designs)) (parsed as any).designs = seedDesigns(parsed.projects[0]?.id || '');
-        return parsed as AppState;
+        const st = parsed as AppState;
+        if (!Array.isArray(st.designs)) st.designs = seedDesigns(st.projects[0]?.id || '');
+        // Lengkapi data bawaan baru (bidang teknis: harga, AHSP, proyek contoh) tanpa menimpa data pengguna.
+        try {
+          const fresh = seedState();
+          const priceByCode = new Map(st.prices.map((x) => [x.code, x] as [string, PriceItem]));
+          fresh.prices.forEach((x) => { if (x.code && !priceByCode.has(x.code)) { st.prices.push(x); priceByCode.set(x.code, x); } });
+          const freshPriceCodeById = new Map(fresh.prices.map((x) => [x.id, x.code] as [string, string]));
+          const tplCodes = new Set(st.ahspTemplates.map((x) => x.code));
+          fresh.ahspTemplates.forEach((t) => {
+            if (tplCodes.has(t.code)) return;
+            const remapped: AhspTemplate = {
+              ...t,
+              components: t.components.map((c) => {
+                const code = c.priceId ? freshPriceCodeById.get(c.priceId) : undefined;
+                const cur = code ? priceByCode.get(code) : undefined;
+                return cur ? { ...c, priceId: cur.id, snapshotPrice: cur.price } : c;
+              }),
+            };
+            st.ahspTemplates.push(remapped); tplCodes.add(t.code);
+          });
+          const projKeys = new Set(st.projects.map((x) => x.code || x.name));
+          fresh.projects.forEach((fp) => {
+            const key = fp.code || fp.name;
+            if (projKeys.has(key) || projKeys.has(fp.name)) return;
+            st.projects.push(fp);
+            st.sections.push(...fresh.sections.filter((x) => x.projectId === fp.id));
+            st.items.push(...fresh.items.filter((x) => x.projectId === fp.id));
+          });
+        } catch { /* data lama tetap dipakai apa adanya */ }
+        return st;
       }
     }
   } catch { /* abaikan */ }
@@ -443,9 +473,10 @@ function DashboardView(props: {
 
   const workstreams = [
     { icon: ClipboardList, title: 'BoQ Manual → RAB', desc: 'Input item, volume, harga satuan per seksi; rekap + PPN otomatis.', tab: 'proyek' as Tab },
-    { icon: Hammer, title: 'Generator AHSP', desc: '11 template AHSP (galian, pondasi, beton, bata, keramik, cat…), koefisien & harga dari pustaka.', tab: 'ahsp' as Tab },
+    { icon: Hammer, title: 'Generator AHSP', desc: '39 template AHSP semua bidang (pondasi s.d. taman), koefisien & harga dari pustaka.', tab: 'ahsp' as Tab },
     { icon: Upload, title: 'Import Excel / CSV', desc: 'Upload BoQ yang sudah ada, petakan kolom, masukkan ke proyek.', tab: 'import' as Tab },
-    { icon: BookOpen, title: 'Pustaka Harga Jatim', desc: '31 harga bahan/upah/alat Mojokerto-Jatim (contoh), bisa diedit & diimport.', tab: 'pustaka' as Tab },
+    { icon: BookOpen, title: 'Pustaka Harga Jatim', desc: '78 harga bahan/upah/alat Mojokerto-Jatim (contoh) semua bidang, bisa diedit & diimport.', tab: 'pustaka' as Tab },
+    { icon: Layers, title: '15 Bidang Pekerjaan Teknis', desc: 'Pondasi, plumbing, electrical, sipil, konstruksi, jalan, jembatan, GRC, interior-eksterior, taman & lainnya — template BoQ per bidang.', tab: 'proyek' as Tab },
     { icon: DraftingCompass, title: 'Desain 2D/3D → QTO → RAB', desc: 'Gambar denah, lihat model 3D, hitung volume otomatis, masukkan ke RAB.', tab: 'desain' as Tab },
   ];
   const segmentIcon = (seg: TargetSegment) =>
@@ -700,6 +731,7 @@ function ProjectsView(props: {
           <button className="btn btn-navy btn-sm" onClick={() => window.print()}><Printer size={15} /> Cetak / Simpan PDF</button>
           <button className="btn btn-sm" onClick={() => addBoqTemplate('gedung')}><Sparkles size={15} /> + Template BoQ Gedung</button>
           <button className="btn btn-sm" onClick={() => addBoqTemplate('jalan')}><Sparkles size={15} /> + Template BoQ Jalan</button>
+          <TradeTemplatePicker projectId={project.id} prices={state.prices} ahspTemplates={state.ahspTemplates} onAddSection={props.onAddSection} onAddItemsBulk={props.onAddItemsBulk} showToast={props.showToast} />
           <button className="btn btn-sm" onClick={props.goAhsp}><Hammer size={15} /> Tambah dari AHSP</button>
         </div>
       </div>
@@ -713,7 +745,7 @@ function ProjectsView(props: {
           <div style={{ flex: '1 1 280px' }}>
             <label>Seksi / divisi baru</label>
             <input list="division-suggestions" placeholder="mis. Pekerjaan Atap" value={newSectionName} onChange={(e) => setNewSectionName(e.target.value)} />
-            <datalist id="division-suggestions">{DIVISION_SUGGESTIONS.map((d) => <option key={d} value={d} />)}</datalist>
+            <datalist id="division-suggestions">{allTradeSections().map((d) => <option key={d} value={d} />)}</datalist>
           </div>
           <button className="btn btn-primary btn-sm" style={{ marginTop: 18 }} onClick={() => { if (props.onAddSection(project.id, newSectionName)) { setNewSectionName(''); props.showToast('Seksi ditambahkan.'); } }}>
             <Plus size={15} /> Tambah Seksi
@@ -844,6 +876,65 @@ function ProjectsView(props: {
   );
 }
 
+function TradeTemplatePicker(props: {
+  projectId: string; prices: PriceItem[]; ahspTemplates: AhspTemplate[];
+  onAddSection: (projectId: string, name: string) => string | null;
+  onAddItemsBulk: (projectId: string, sectionId: string, datas: Array<Omit<RabItem, 'id' | 'projectId' | 'sectionId' | 'order'> & { order?: number }>) => number;
+  showToast: (m: string, e?: boolean) => void;
+}) {
+  const [tradeId, setTradeId] = useState('taman');
+  const trade = tradeById(tradeId) || TRADES[0];
+  const itemCount = trade.sections.reduce((sum, x) => sum + x.items.length, 0);
+
+  function insert() {
+    let total = 0;
+    trade.sections.forEach((sec) => {
+      const sid = props.onAddSection(props.projectId, sec.name);
+      if (!sid) return;
+      const datas = sec.items.map((it, idx) => {
+        let unitPrice = it.manualPrice || 0;
+        let sourceType: RabItem['sourceType'] = 'Template BoQ';
+        if (it.ahspCode) {
+          const t = props.ahspTemplates.find((x) => x.code === it.ahspCode);
+          if (t) { unitPrice = ahspUnitPrice(t, props.prices).total; sourceType = 'AHSP'; }
+        } else if (it.priceCode) {
+          const pr = props.prices.find((x) => x.code === it.priceCode);
+          if (pr) { unitPrice = pr.price; sourceType = 'Pustaka Harga'; }
+        }
+        return {
+          code: '', description: it.description, unit: it.unit, volume: it.volume,
+          unitPrice: Math.round(unitPrice * 100) / 100, sourceType,
+          ahspCode: it.ahspCode, notes: it.notes || `Template bidang ${trade.name}`, order: idx,
+        };
+      });
+      total += props.onAddItemsBulk(props.projectId, sid, datas);
+    });
+    props.showToast(`${total} item template bidang \u201c${trade.name}\u201d dimasukkan ke proyek. Sesuaikan volume & harga.`);
+  }
+
+  return (
+    <div className="notice blue" style={{ flexBasis: '100%', width: '100%' }}>
+      <div className="rowflex spread">
+        <b><Layers size={15} style={{ verticalAlign: -2 }} /> Template per Bidang Pekerjaan Teknis</b>
+        <span className="pill gray">{TRADES.length} bidang · {itemCount} item pada bidang ini</span>
+      </div>
+      <div className="form-grid cols2 mt8">
+        <div><label>Bidang pekerjaan</label>
+          <select value={tradeId} onChange={(e) => setTradeId(e.target.value)}>
+            {TRADES.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          </select>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+          <button className="btn btn-navy btn-sm" style={{ width: '100%' }} onClick={insert}>
+            <Plus size={15} /> Masukkan template {trade.name} ke proyek ini
+          </button>
+        </div>
+      </div>
+      <p className="small" style={{ margin: '8px 0 0' }}>{trade.description}</p>
+    </div>
+  );
+}
+
 function AddItemForm(props: {
   projectId: string; sectionId: string; prices: PriceItem[]; ahspTemplates: AhspTemplate[];
   onAdd: (data: Omit<RabItem, 'id' | 'projectId' | 'sectionId' | 'order'>) => RabItem;
@@ -944,7 +1035,9 @@ function AhspView(props: {
   const [showCustom, setShowCustom] = useState(false);
 
   const tpl = state.ahspTemplates.find((t) => t.id === tplId) || state.ahspTemplates[0];
-  const filtered = state.ahspTemplates.filter((t) => !q || `${t.code} ${t.name} ${t.division}`.toLowerCase().includes(q.toLowerCase()));
+  const [divFilter, setDivFilter] = useState('Semua');
+  const divisions = useMemo(() => [...new Set(state.ahspTemplates.map((t) => t.division))].sort(), [state.ahspTemplates]);
+  const filtered = state.ahspTemplates.filter((t) => (divFilter === 'Semua' || t.division === divFilter) && (!q || `${t.code} ${t.name} ${t.division}`.toLowerCase().includes(q.toLowerCase())));
   const calc = tpl ? ahspUnitPrice(tpl, state.prices) : null;
   const targetSections = state.sections.filter((s) => s.projectId === targetProjectId);
   const [sectionId, setSectionId] = useState('');
@@ -995,6 +1088,11 @@ function AhspView(props: {
         <div className="card">
           <label>Cari AHSP</label>
           <input placeholder="Kode / nama / divisi…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="mt8"><label>Bidang / divisi</label>
+            <select value={divFilter} onChange={(e) => setDivFilter(e.target.value)}>
+              <option>Semua</option>{divisions.map((d) => <option key={d}>{d}</option>)}
+            </select>
+          </div>
           <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
             {filtered.map((t) => {
               const c = ahspUnitPrice(t, state.prices);

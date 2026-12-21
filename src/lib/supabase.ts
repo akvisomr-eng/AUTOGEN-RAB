@@ -87,6 +87,44 @@ export async function syncToSupabase(state: AppState): Promise<{ ok: boolean; me
     else synced += count ?? projRows.length;
   }
 
+  // 2b) Desain 2D/3D — projects -> walls/rooms -> openings
+  const designRows = (state.designs || []).filter((d) => isUuid(d.id)).map((d) => ({
+    id: d.id,
+    project_id: d.projectId && isUuid(d.projectId) ? d.projectId : null,
+    name: d.name,
+    wall_height: d.wallHeight,
+    roof_type: d.roofType,
+    roof_height: d.roofHeight,
+    overhang: d.overhang,
+  }));
+  const designIds = new Set(designRows.map((d) => d.id));
+  if (designRows.length) {
+    const { error, count } = await supabase.from('design_projects').upsert(designRows, { count: 'exact' });
+    if (error) errors.push(`desain: ${error.message}`);
+    else synced += count ?? designRows.length;
+  }
+  const wallRows = (state.designs || []).filter((d) => designIds.has(d.id)).flatMap((d) =>
+    d.walls.filter((w) => isUuid(w.id)).map((w, idx) => ({ id: w.id, design_id: d.id, x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, thickness: w.thickness, order_index: idx })));
+  if (wallRows.length) {
+    const { error, count } = await supabase.from('design_walls').upsert(wallRows, { count: 'exact' });
+    if (error) errors.push(`dinding desain: ${error.message}`);
+    else synced += count ?? wallRows.length;
+  }
+  const roomRows = (state.designs || []).filter((d) => designIds.has(d.id)).flatMap((d) =>
+    d.rooms.filter((r) => isUuid(r.id)).map((r) => ({ id: r.id, design_id: d.id, name: r.name, x: r.x, y: r.y, w: r.w, h: r.h, floor_type: r.floorType })));
+  if (roomRows.length) {
+    const { error, count } = await supabase.from('design_rooms').upsert(roomRows, { count: 'exact' });
+    if (error) errors.push(`ruangan desain: ${error.message}`);
+    else synced += count ?? roomRows.length;
+  }
+  const openingRows = (state.designs || []).filter((d) => designIds.has(d.id)).flatMap((d) =>
+    d.openings.filter((o) => isUuid(o.id)).map((o) => ({ id: o.id, design_id: d.id, wall_id: isUuid(o.wallId) && wallRows.some((w) => w.id === o.wallId) ? o.wallId : null, opening_type: o.type, t: o.t, width: o.width, height: o.height, sill: o.sill })));
+  if (openingRows.length) {
+    const { error, count } = await supabase.from('design_openings').upsert(openingRows, { count: 'exact' });
+    if (error) errors.push(`bukaan desain: ${error.message}`);
+    else synced += count ?? openingRows.length;
+  }
+
   // 3) Seksi + item
   const secRows = state.sections.filter((s) => isUuid(s.id) && isUuid(s.projectId)).map((s) => ({
     id: s.id, project_id: s.projectId, name: s.name, order_index: s.order,

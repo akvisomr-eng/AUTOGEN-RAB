@@ -19,7 +19,8 @@ export type SourceType =
   | 'AHSP'
   | 'Import Excel'
   | 'Pustaka Harga'
-  | 'Template BoQ';
+  | 'Template BoQ'
+  | 'Desain 2D/3D';
 
 export type PriceCategory = 'Bahan' | 'Upah' | 'Alat';
 
@@ -102,6 +103,7 @@ export interface AppState {
   items: RabItem[];
   prices: PriceItem[];
   ahspTemplates: AhspTemplate[];
+  designs: DesignProject[];
 }
 
 export interface RabRecap {
@@ -113,3 +115,42 @@ export interface RabRecap {
   total: number;
   bySection: { section: RabSection; items: RabItem[]; subtotal: number }[];
 }
+
+/* ---------- Desain 2D/3D ---------- */
+export interface DesignWall {
+  id: string;
+  x1: number; y1: number; x2: number; y2: number; // meter, asal kiri-atas denah
+  thickness: number; // meter
+}
+export interface DesignRoom {
+  id: string;
+  name: string;
+  x: number; y: number; w: number; h: number; // meter
+  floorType: string; // Keramik, Granit, Kayu, Tegel, ...
+}
+export interface DesignOpening {
+  id: string;
+  wallId: string;
+  type: 'pintu' | 'jendela';
+  t: number; // posisi 0..1 sepanjang dinding
+  width: number; height: number; sill: number; // meter (sill = tinggi ambang dari lantai)
+}
+export type RoofType = 'none' | 'datar' | 'pelana' | 'limas';
+export interface DesignProject {
+  id: string;
+  projectId: string; // proyek RAB terkait (boleh kosong)
+  name: string;
+  wallHeight: number; // meter
+  roofType: RoofType;
+  roofHeight: number; // meter (tinggi nok dari atas dinding)
+  overhang: number; // meter, kelebihan atap dari dinding luar
+  walls: DesignWall[];
+  rooms: DesignRoom[];
+  openings: DesignOpening[];
+  createdAt: string;
+}
+export type DesignSelection =
+  | { kind: 'wall'; id: string }
+  | { kind: 'room'; id: string }
+  | { kind: 'opening'; id: string }
+  | null;

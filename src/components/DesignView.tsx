@@ -18,6 +18,8 @@ export default function DesignView(props: {
   onDeleteDesign: (id: string) => void;
   onAddToRab: (projectId: string, sectionName: string, items: Array<Omit<RabItem, 'id' | 'projectId' | 'sectionId' | 'order'>>) => number;
   onOpenProject: (projectId: string) => void;
+  preferredProjectId?: string;
+  focusDesignId?: string;
   showToast: (m: string, e?: boolean) => void;
 }) {
   const { state, designs } = props;
@@ -40,9 +42,14 @@ export default function DesignView(props: {
     setPriceOverrides({});
     setVolumeOverrides({});
     setSectionName(`Pekerjaan Desain — ${design.name}`);
-    setTargetProjectId(design.projectId || state.projects[0]?.id || '');
+    setTargetProjectId(design.projectId || props.preferredProjectId || state.projects[0]?.id || '');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [design?.id]);
+
+  useEffect(() => {
+    if (props.focusDesignId && designs.some((d) => d.id === props.focusDesignId)) setActiveId(props.focusDesignId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.focusDesignId]);
 
   const stats = useMemo(() => (design ? computeDesignStats(design, assumptions) : null), [design, assumptions]);
   const qtoRows = useMemo(() => (design ? computeQTO(design, assumptions) : []), [design, assumptions]);
@@ -54,9 +61,9 @@ export default function DesignView(props: {
         <h3 className="mt12">Belum ada desain</h3>
         <p className="muted">Muat template atau mulai dari denah kosong, lalu gambar denahnya.</p>
         <div className="rowflex center mt12" style={{ justifyContent: 'center' }}>
-          <button className="btn btn-primary" onClick={() => { const d = makeHouseDesign(state.projects[0]?.id || ''); props.onUpsertDesign(d); setActiveId(d.id); }}><Home size={16} /> Template Rumah Tipe 45</button>
-          <button className="btn" onClick={() => { const d = makeKosDesign(state.projects[0]?.id || ''); props.onUpsertDesign(d); setActiveId(d.id); }}><Building2 size={16} /> Template Kos 3 Kamar</button>
-          <button className="btn" onClick={() => { const d = makeEmptyDesign(state.projects[0]?.id || ''); props.onUpsertDesign(d); setActiveId(d.id); }}><Plus size={16} /> Desain Kosong</button>
+          <button className="btn btn-primary" onClick={() => { const d = makeHouseDesign(props.preferredProjectId || state.projects[0]?.id || ''); props.onUpsertDesign(d); setActiveId(d.id); }}><Home size={16} /> Template Rumah Tipe 45</button>
+          <button className="btn" onClick={() => { const d = makeKosDesign(props.preferredProjectId || state.projects[0]?.id || ''); props.onUpsertDesign(d); setActiveId(d.id); }}><Building2 size={16} /> Template Kos 3 Kamar</button>
+          <button className="btn" onClick={() => { const d = makeEmptyDesign(props.preferredProjectId || state.projects[0]?.id || ''); props.onUpsertDesign(d); setActiveId(d.id); }}><Plus size={16} /> Desain Kosong</button>
         </div>
       </div>
     );
@@ -65,7 +72,7 @@ export default function DesignView(props: {
   const update = (patch: Partial<DesignProject>) => props.onUpsertDesign({ ...design, ...patch });
 
   function createFrom(kind: 'house' | 'kos' | 'empty') {
-    const pid = targetProjectId || design.projectId || state.projects[0]?.id || '';
+    const pid = targetProjectId || design.projectId || props.preferredProjectId || state.projects[0]?.id || '';
     const d = kind === 'house' ? makeHouseDesign(pid) : kind === 'kos' ? makeKosDesign(pid) : makeEmptyDesign(pid);
     props.onUpsertDesign(d);
     setActiveId(d.id);
@@ -119,6 +126,7 @@ export default function DesignView(props: {
       };
     });
     const n = props.onAddToRab(targetProjectId, sectionName.trim() || `Pekerjaan Desain — ${design.name}`, items);
+    if (targetProjectId && targetProjectId !== design.projectId) update({ projectId: targetProjectId });
     props.showToast(`${n} pekerjaan dari desain 2D/3D dimasukkan ke RAB (${fmtIDR(qtoTotal)}). Klik “Buka Proyek & RAB” untuk melanjutkan hitungannya.`);
   }
 
@@ -171,7 +179,7 @@ export default function DesignView(props: {
         <div className="form-grid cols4">
           <div><label>Nama desain</label><input value={design.name} onChange={(e) => update({ name: e.target.value })} /></div>
           <div><label>Proyek RAB terhubung</label>
-            <select value={design.projectId} onChange={(e) => update({ projectId: e.target.value })}>
+            <select value={design.projectId} onChange={(e) => { update({ projectId: e.target.value }); setTargetProjectId(e.target.value); }}>
               <option value="">— tidak terhubung —</option>
               {state.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
@@ -187,6 +195,12 @@ export default function DesignView(props: {
           </div>
           <div><label>Tinggi nok atap (m)</label><input type="number" step="0.1" disabled={design.roofType === 'none' || design.roofType === 'datar'} value={design.roofHeight} onChange={(e) => update({ roofHeight: parseNum(e.target.value) })} /></div>
           <div><label>Overstek / overhang atap (m)</label><input type="number" step="0.1" value={design.overhang} onChange={(e) => update({ overhang: parseNum(e.target.value) })} /></div>
+        </div>
+        <div className="rowflex mt12">
+          <span className="pill blue">Terhubung ke: {state.projects.find((p) => p.id === design.projectId)?.name || '— belum terhubung —'}</span>
+          {design.projectId && <button className="btn btn-navy btn-sm" onClick={() => props.onOpenProject(design.projectId)}><ArrowRight size={15} /> Buka Proyek &amp; RAB</button>}
+          {!design.projectId && props.preferredProjectId && <button className="btn btn-sm" onClick={() => { update({ projectId: props.preferredProjectId as string }); setTargetProjectId(props.preferredProjectId as string); }}>Hubungkan ke proyek aktif</button>}
+          <span className="muted small">Desain terhubung tampil di panel \u201cDesain Terkait\u201d pada proyeknya.</span>
         </div>
       </div>
 

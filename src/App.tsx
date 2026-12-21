@@ -15,7 +15,7 @@ import {
 import { supabase, testSupabaseConnection, syncToSupabase, SUPABASE_PROJECT_REF } from './lib/supabase';
 import { exportRabToExcel, exportRabToCsv, exportPriceLibrary, downloadBoqTemplate, parseSpreadsheet, guessColumn } from './lib/excel';
 import DesignView from './components/DesignView';
-import { seedDesigns } from './lib/designMath';
+import { seedDesigns, makeHouseDesign, makeKosDesign, makeEmptyDesign } from './lib/designMath';
 import { TRADES, allTradeSections, tradeById } from './lib/trades';
 
 const LS_KEY = 'autogen-rab:v1';
@@ -72,6 +72,7 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [tab, setTab] = useState<Tab>('dashboard');
   const [selectedProjectId, setSelectedProjectId] = useState<string>('');
+  const [focusDesignId, setFocusDesignId] = useState<string>('');
   const [toast, setToast] = useState<{ msg: string; error?: boolean } | null>(null);
   const [showNewProject, setShowNewProject] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
@@ -235,6 +236,17 @@ export default function App() {
   function deleteDesign(id: string) {
     setState((s) => ({ ...s, designs: s.designs.filter((x) => x.id !== id) }));
   }
+  function createDesignForProject(projectId: string, kind: 'house' | 'kos' | 'empty') {
+    const d = kind === 'house' ? makeHouseDesign(projectId) : kind === 'kos' ? makeKosDesign(projectId) : makeEmptyDesign(projectId);
+    upsertDesign(d);
+    setFocusDesignId(d.id);
+    setTab('desain');
+    showToast(`Desain \u201c${d.name}\u201d dibuat untuk proyek ini. Gambar denahnya, lalu masukkan QTO ke RAB.`);
+  }
+  function openDesign(id: string) {
+    setFocusDesignId(id);
+    setTab('desain');
+  }
   function addDesignToRab(projectId: string, sectionName: string, datas: Array<Omit<RabItem, 'id' | 'projectId' | 'sectionId' | 'order'>>): number {
     const existing = state.sections.find((x) => x.projectId === projectId && x.name.toLowerCase() === sectionName.trim().toLowerCase());
     const newSec = existing ? null : { id: uid(), projectId, name: sectionName.trim() || 'Pekerjaan Desain', order: state.sections.filter((x) => x.projectId === projectId).length };
@@ -266,6 +278,7 @@ export default function App() {
   }
 
   const selectedProject = state.projects.find((p) => p.id === selectedProjectId) || state.projects[0];
+  const linkedDesignCount = state.designs.filter((d) => d.projectId === selectedProject?.id).length;
 
   const nav: Array<{ id: Tab; label: string; icon: any }> = [
     { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
@@ -313,6 +326,7 @@ export default function App() {
               return (
                 <button key={n.id} className={`tab ${tab === n.id ? 'active' : ''}`} onClick={() => setTab(n.id)}>
                   <Icon size={17} /> {n.label}
+                  {n.id === 'desain' && linkedDesignCount > 0 && <span className="pill blue" style={{ marginLeft: 7 }}>{linkedDesignCount}</span>}
                 </button>
               );
             })}
@@ -331,6 +345,7 @@ export default function App() {
             onSync={handleSync}
             onReset={resetAll}
             onOpenProject={(id) => { setSelectedProjectId(id); setTab('proyek'); }}
+            onOpenDesign={openDesign}
             goTab={setTab}
             onNewProject={() => setShowNewProject(true)}
           />
@@ -358,6 +373,8 @@ export default function App() {
             goTab={setTab}
             goAhsp={() => setTab('ahsp')}
             goImport={() => setTab('import')}
+            onCreateDesign={createDesignForProject}
+            onOpenDesign={openDesign}
           />
         )}
 
@@ -369,6 +386,8 @@ export default function App() {
             onDeleteDesign={deleteDesign}
             onAddToRab={addDesignToRab}
             onOpenProject={(id) => { setSelectedProjectId(id); setTab('proyek'); }}
+            preferredProjectId={selectedProject?.id || ''}
+            focusDesignId={focusDesignId}
             showToast={showToast}
           />
         )}
@@ -383,12 +402,14 @@ export default function App() {
             ensureSection={addSection}
             showToast={showToast}
             initialProjectId={selectedProject?.id || ''}
+            onOpenProject={(id) => { setSelectedProjectId(id); setTab('proyek'); }}
           />
         )}
 
         {tab === 'pustaka' && (
           <PriceView
             prices={state.prices}
+            ahspTemplates={state.ahspTemplates}
             onAdd={addPrice}
             onUpdate={updatePrice}
             onDelete={deletePrice}
@@ -462,7 +483,7 @@ export default function App() {
 function DashboardView(props: {
   state: AppState; totalOf: (p: Project) => number; supaStatus: string; supaOk: boolean | null;
   syncing: boolean; onSync: () => void; onReset: () => void;
-  onOpenProject: (id: string) => void; goTab: (t: Tab) => void; onNewProject: () => void;
+  onOpenProject: (id: string) => void; onOpenDesign: (id: string) => void; goTab: (t: Tab) => void; onNewProject: () => void;
 }) {
   const { state } = props;
   const active = state.projects.filter((p) => p.status !== 'Arsip');
@@ -520,7 +541,7 @@ function DashboardView(props: {
           <button className="btn btn-navy btn-sm" onClick={props.onSync} disabled={props.syncing}>
             <RefreshCw size={15} /> {props.syncing ? 'Menyinkronkan…' : 'Sinkronkan ke Supabase'}
           </button>
-          <p className="muted small mt8">Data aplikasi tetap tersimpan lokal (browser) sehingga bisa dipakai tanpa login. Tombol ini menulis proyek, RAB, pustaka, dan AHSP ke tabel Supabase.</p>
+          <p className="muted small mt8">Data aplikasi tetap tersimpan lokal (browser) sehingga bisa dipakai tanpa login. Tombol ini menulis proyek, RAB, pustaka, AHSP, dan desain ke tabel Supabase.</p>
         </div>
         <div className="card">
           <div className="kpi-label">Proyek per Status</div>
@@ -561,6 +582,37 @@ function DashboardView(props: {
         </div>
       </div>
 
+      <div className="card mt16">
+        <div className="rowflex spread">
+          <h3><DraftingCompass size={17} style={{ verticalAlign: -3 }} /> Desain 2D/3D Terhubung ke Proyek</h3>
+          <button className="btn btn-sm" onClick={() => props.goTab('desain')}>Buka Desain 2D/3D</button>
+        </div>
+        {state.designs.length === 0 ? (
+          <p className="muted small mt8">Belum ada desain. Buat dari tab Desain 2D/3D atau dari panel \u201cDesain Terkait\u201d di editor proyek — volumenya (QTO) langsung masuk ke RAB proyek terkait.</p>
+        ) : (
+          <div className="table-wrap mt12">
+            <table>
+              <thead><tr><th>Desain</th><th>Proyek Terhubung</th><th>Isi Denah</th><th className="right">Item RAB dari Desain</th><th /></tr></thead>
+              <tbody>
+                {state.designs.slice(0, 6).map((d) => {
+                  const proj = state.projects.find((p) => p.id === d.projectId);
+                  const nItems = proj ? state.items.filter((i) => i.projectId === proj.id && i.sourceType === 'Desain 2D/3D').length : 0;
+                  return (
+                    <tr key={d.id}>
+                      <td><button style={{ fontWeight: 800, color: '#92400e', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 14 }} onClick={() => props.onOpenDesign(d.id)}>{d.name}</button></td>
+                      <td>{proj ? <button style={{ fontWeight: 700, background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontSize: 14 }} onClick={() => props.onOpenProject(proj.id)}>{proj.name}</button> : <span className="muted">— belum terhubung —</span>}</td>
+                      <td className="muted small">{d.walls.length} dinding · {d.rooms.length} ruang · {d.openings.length} bukaan</td>
+                      <td className="right"><span className="pill blue">{nItems} item</span></td>
+                      <td className="right"><button className="btn btn-sm" onClick={() => props.onOpenDesign(d.id)}>Buka Desain →</button></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
       <div className="notice amber mt16">
         <b>Catatan data contoh:</b> harga di pustaka (Mojokerto/Jatim) dan koefisien AHSP adalah <b>contoh yang dapat diedit</b> —
         bukan harga resmi. Lakukan survei harga setempat &amp; verifikasi koefisien terhadap standar yang berlaku di instansi/proyek Anda sebelum memakai RAB/HPS untuk penawaran resmi.
@@ -568,7 +620,7 @@ function DashboardView(props: {
 
       <div className="rowflex mt16">
         <button className="btn btn-red btn-sm" onClick={props.onReset}><RefreshCw size={15} /> Reset ke data contoh awal</button>
-        <span className="muted small">Reset mengganti data lokal browser dengan 3 proyek contoh.</span>
+        <span className="muted small">Reset mengganti data lokal browser dengan proyek contoh bawaan.</span>
       </div>
     </>
   );
@@ -585,6 +637,7 @@ function ProjectsView(props: {
   onAddItemsBulk: (projectId: string, sectionId: string, datas: Array<Omit<RabItem, 'id' | 'projectId' | 'sectionId' | 'order'> & { order?: number }>) => number;
   onUpdateItem: (id: string, patch: Partial<RabItem>) => void; onDeleteItem: (id: string) => void; onDuplicateItem: (id: string) => void;
   showToast: (m: string, e?: boolean) => void; goTab: (t: Tab) => void; goAhsp: () => void; goImport: () => void;
+  onCreateDesign: (projectId: string, kind: 'house' | 'kos' | 'empty') => void; onOpenDesign: (id: string) => void;
 }) {
   const { state, selectedProject: project } = props;
   const [q, setQ] = useState('');
@@ -611,6 +664,10 @@ function ProjectsView(props: {
   const pSections = state.sections.filter((s) => s.projectId === project.id).sort((a, b) => a.order - b.order);
   const pItems = state.items.filter((i) => i.projectId === project.id);
   const recap = computeRecap(project, pSections, pItems);
+  const linkedDesigns = state.designs.filter((d) => d.projectId === project.id);
+  const designItems = pItems.filter((i) => i.sourceType === 'Desain 2D/3D').length;
+  const designCountByProject = new Map<string, number>();
+  state.designs.forEach((d) => { if (d.projectId) designCountByProject.set(d.projectId, (designCountByProject.get(d.projectId) || 0) + 1); });
   const update = (patch: Partial<Project>) => props.onUpdateProject(project.id, patch);
 
   function addBoqTemplate(kind: 'gedung' | 'jalan') {
@@ -678,7 +735,7 @@ function ProjectsView(props: {
         {filtered.map((p) => (
           <div key={p.id} className={`card project-card ${p.id === project.id ? 'selected' : ''}`} onClick={() => props.onSelect(p.id)}>
             <div className="rowflex spread">
-              <b>{p.name}</b><span className="pill gray">{p.status}</span>
+              <b>{p.name}</b><span className="rowflex" style={{ gap: 6 }}><span className="pill gray">{p.status}</span>{(designCountByProject.get(p.id) || 0) > 0 && <span className="pill blue">{designCountByProject.get(p.id)} desain</span>}</span>
             </div>
             <div className="muted small mt8">{p.code || '—'} · {p.location || '—'} · {p.fiscalYear}</div>
             <div className="muted small">{p.targetSegment} · {p.clientName || '—'}</div>
@@ -734,6 +791,36 @@ function ProjectsView(props: {
           <TradeTemplatePicker projectId={project.id} prices={state.prices} ahspTemplates={state.ahspTemplates} onAddSection={props.onAddSection} onAddItemsBulk={props.onAddItemsBulk} showToast={props.showToast} />
           <button className="btn btn-sm" onClick={props.goAhsp}><Hammer size={15} /> Tambah dari AHSP</button>
         </div>
+      </div>
+
+      {/* ---------- Desain 2D/3D terkait proyek ini ---------- */}
+      <div className="card mt16">
+        <div className="rowflex spread">
+          <h3><DraftingCompass size={17} style={{ verticalAlign: -3 }} /> Desain 2D/3D Terkait Proyek Ini</h3>
+          <span className="pill gray">{linkedDesigns.length} desain · {designItems} item RAB dari desain</span>
+        </div>
+        {linkedDesigns.length === 0 ? (
+          <p className="muted small mt8">Proyek ini belum memiliki desain. Buat desain dari template atau denah kosong di bawah — gambarannya dibuat di tab Desain 2D/3D, lalu volume (QTO) dapat dimasukkan ke RAB proyek ini.</p>
+        ) : (
+          <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+            {linkedDesigns.map((d) => (
+              <div key={d.id} className="rowflex spread" style={{ border: '1px solid var(--line)', borderRadius: 10, padding: '10px 12px' }}>
+                <div>
+                  <b>{d.name}</b>
+                  <div className="muted small">{d.walls.length} dinding · {d.rooms.length} ruangan · {d.openings.length} bukaan · atap {d.roofType}</div>
+                </div>
+                <button className="btn btn-navy btn-sm" onClick={() => props.onOpenDesign(d.id)}><DraftingCompass size={15} /> Buka di Desain 2D/3D</button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="rowflex mt12">
+          <span className="small muted" style={{ fontWeight: 700 }}>+ Desain baru untuk proyek ini:</span>
+          <button className="btn btn-sm btn-primary" onClick={() => props.onCreateDesign(project.id, 'house')}><Home size={15} /> Rumah Tipe 45</button>
+          <button className="btn btn-sm" onClick={() => props.onCreateDesign(project.id, 'kos')}><Building2 size={15} /> Kos 3 Kamar</button>
+          <button className="btn btn-sm" onClick={() => props.onCreateDesign(project.id, 'empty')}><Plus size={15} /> Denah Kosong</button>
+        </div>
+        <p className="muted small" style={{ margin: '8px 0 0' }}>Alur: gambar denah di Desain 2D/3D → volume dihitung (QTO) → \u201cMasukkan ke RAB\u201d menempatkan item bersumber <b>Desain 2D/3D</b> ke seksi proyek ini.</p>
       </div>
 
       {/* Seksi & item */}
@@ -1025,11 +1112,13 @@ function AhspView(props: {
   ensureSection: (projectId: string, name: string) => string | null;
   showToast: (m: string, e?: boolean) => void;
   initialProjectId: string;
+  onOpenProject: (id: string) => void;
 }) {
   const { state } = props;
   const [q, setQ] = useState('');
   const [tplId, setTplId] = useState(state.ahspTemplates[0]?.id || '');
   const [targetProjectId, setTargetProjectId] = useState(props.initialProjectId || state.projects[0]?.id || '');
+  useEffect(() => { if (props.initialProjectId) setTargetProjectId(props.initialProjectId); }, [props.initialProjectId]);
   const [newSectionName, setNewSectionName] = useState('');
   const [volume, setVolume] = useState('1');
   const [showCustom, setShowCustom] = useState(false);
@@ -1186,6 +1275,7 @@ function AhspView(props: {
             </div>
             <div className="rowflex mt12">
               <span className="muted small">Nilai item: <b>{fmtIDR(calc.total * (parseNum(volume) || 0))}</b> — rincian komponen ikut tersimpan sebagai catatan item.</span>
+              <button className="btn btn-navy" disabled={!targetProjectId} onClick={() => props.onOpenProject(targetProjectId)}>Buka Proyek &amp; RAB →</button>
               <button className="btn btn-primary" onClick={addToRab}><Plus size={16} /> Tambahkan ke RAB</button>
             </div>
           </div>
@@ -1258,6 +1348,7 @@ function CustomAhspForm(props: { prices: PriceItem[]; onSave: (t: AhspTemplate) 
 /* ================= PUSTAKA HARGA ================= */
 function PriceView(props: {
   prices: PriceItem[];
+  ahspTemplates?: AhspTemplate[];
   onAdd: (d: Omit<PriceItem, 'id'>) => void;
   onUpdate: (id: string, patch: Partial<PriceItem>) => void;
   onDelete: (id: string) => void;
@@ -1275,6 +1366,8 @@ function PriceView(props: {
     (!q || `${p.code} ${p.name} ${p.region}`.toLowerCase().includes(q.toLowerCase())),
   );
   const counts = (['Bahan', 'Upah', 'Alat'] as const).map((c) => ({ c, n: props.prices.filter((p) => p.category === c).length }));
+  const usageByPrice = new Map<string, number>();
+  (props.ahspTemplates || []).forEach((t) => t.components.forEach((c) => { if (c.priceId) usageByPrice.set(c.priceId, (usageByPrice.get(c.priceId) || 0) + 1); }));
 
   async function onPriceFile(file: File) {
     try {
@@ -1362,7 +1455,7 @@ function PriceView(props: {
             {filtered.map((p) => (
               <tr key={p.id}>
                 <td className="muted small">{p.code}</td>
-                <td><input value={p.name} onChange={(e) => props.onUpdate(p.id, { name: e.target.value })} /></td>
+                <td><input value={p.name} onChange={(e) => props.onUpdate(p.id, { name: e.target.value })} /><div className="muted small mt8">{(usageByPrice.get(p.id) || 0) > 0 ? <>Dipakai di <b>{usageByPrice.get(p.id)}</b> komponen AHSP</> : 'Belum dipakai AHSP'}</div></td>
                 <td><input value={p.unit} onChange={(e) => props.onUpdate(p.id, { unit: e.target.value })} /></td>
                 <td>
                   <select value={p.category} onChange={(e) => props.onUpdate(p.id, { category: e.target.value as PriceItem['category'] })}>

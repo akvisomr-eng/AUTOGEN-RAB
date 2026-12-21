@@ -278,6 +278,7 @@
     <span class="pill"><span class="dot" id="apiDot"></span><span id="apiState">menghubungkan…</span></span>
     <span class="pill" id="pillModules">— modul</span>
     <span class="pill" id="pillProjects">— proyek</span>
+    <span class="pill mono" id="pillSupabase" title="Status Supabase (GET /api/supabase/status)">Supabase: …</span>
     <span class="pill mono" id="pillVersion">v1.0</span>
   </div>
 </header>
@@ -590,6 +591,16 @@ async function boot() {
     $("#pillModules").textContent = S.modules.length + " modul";
     $("#pillProjects").textContent = S.projects.length + " proyek";
     $("#pillVersion").textContent = "v" + (md.version || "1.0");
+    api("/api/supabase/status").then(r => {
+      const sb = r.supabase || {}, el = $("#pillSupabase");
+      if (!sb.configured) { el.textContent = "Supabase: belum dikonfigurasi"; return; }
+      if (sb.ok) {
+        const c = sb.counts || {};
+        el.textContent = "Supabase ✓ " + (c.projects ?? "–") + " proyek · " + (c.rab_items ?? "–") + " item";
+        el.title = "Supabase tersambung — " +
+          Object.entries(c).map(([k, v]) => k + ": " + v).join(" · ");
+      } else { el.textContent = "Supabase ✕"; el.title = sb.error || ""; }
+    }).catch(() => { const el = $("#pillSupabase"); if (el) el.textContent = "Supabase ✕"; });
     renderProjects();
     renderPicker();
     const prefer = S.projects.find(p => p.slug === "demo-rumah-santoso") || S.projects[0];

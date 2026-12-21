@@ -191,7 +191,7 @@ interior-autogen/
 │  ├─ app/     server.py (REST, stdlib) + static/index.html (dashboard)
 │  └─ *.py     pipeline interior v0.1 (spec, boq, dxf_out, xlsx_out, ingest_*)
 ├─ sketchup/   ekstensi SketchUp 2022 (Ruby) + mock test
-├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase (114 tes)
+├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase (117 tes)
 ├─ tools/      make_all.sh (8 tahap), build_rbz.rb
 ├─ hasil/      HASIL PERMANEN: rab/*.xlsx · gambar/*.dxf & *.nc · 3d/*.rb/.dae/.obj/.svg · .rbz
 ├─ out/        hasil kerja (sementara, boleh dibersihkan)

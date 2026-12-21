@@ -58,3 +58,47 @@ def test_dry_run_459_item_6_proyek():
     assert d["modules_catalog"] == 10
     assert d["model3d_stats"]["footing"] == 12
     assert d["model3d_stats"]["rebar_lines"] == 522
+
+
+def test_supabase_status_tanpa_kunci(monkeypatch):
+    import autogen.app.server as srv
+    monkeypatch.delenv("SUPABASE_PUBLISHABLE_KEY", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    st = srv.supabase_status()
+    assert st["configured"] is False and st["ok"] is False
+    assert "SUPABASE_PUBLISHABLE_KEY" in st["error"]
+
+
+def test_supabase_status_jaringan_gagal_tidak_meledak(monkeypatch):
+    import autogen.app.server as srv
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_dummy")
+    def _boom(*a, **k):
+        raise OSError("network down")
+    monkeypatch.setattr(srv.urllib.request, "urlopen", _boom)
+    st = srv.supabase_status()
+    assert st["configured"] is True and st["ok"] is False and st["error"]
+
+
+def test_supabase_status_berhasil_dengan_mock(monkeypatch):
+    import autogen.app.server as srv
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", "sb_publishable_dummy")
+    totals = {"projects": 6, "rab_items": 459, "sync_log": 7}
+
+    class _Resp:
+        def __init__(self, table):
+            self.headers = {"Content-Range": f"0-0/{totals.get(table, 1)}"}
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+
+    def _fake_urlopen(req, timeout=None):
+        table = req.full_url.rsplit("/", 1)[1].split("?")[0]
+        return _Resp(table)
+
+    monkeypatch.setattr(srv.urllib.request, "urlopen", _fake_urlopen)
+    st = srv.supabase_status()
+    assert st["ok"] is True and st["configured"] is True
+    assert st["counts"]["projects"] == 6
+    assert st["counts"]["rab_items"] == 459
+    assert "dummy" not in json.dumps(st)          # kunci tidak pernah bocor

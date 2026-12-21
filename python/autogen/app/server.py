@@ -25,6 +25,7 @@ import sys
 import threading
 import traceback
 import urllib.parse
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional
@@ -51,6 +52,44 @@ def repo_root() -> str:
 
 def projects_dir() -> str:
     return os.path.join(repo_root(), "projects")
+
+
+# --------------------------------------------------------------- supabase ----
+SUPABASE_DEFAULT_URL = "https://aijsrcgibjevyczcuhea.supabase.co"
+SUPABASE_TABLES = ("projects", "rab_items", "price_library", "ahsp_templates",
+                   "ahsp_components", "modules_catalog", "model3d_runs",
+                   "sync_log")
+
+
+def supabase_status() -> Dict[str, Any]:
+    """Status koneksi Supabase untuk dashboard (GET /api/supabase/status).
+
+    Kunci dibaca dari env server (SUPABASE_PUBLISHABLE_KEY / SUPABASE_ANON_KEY)
+    dan TIDAK PERNAH dikembalikan ke klien — hanya flag configured + count
+    per tabel (via HEAD + Prefer: count=exact ke PostgREST).
+    """
+    key = (os.environ.get("SUPABASE_PUBLISHABLE_KEY")
+           or os.environ.get("SUPABASE_ANON_KEY") or "")
+    base = os.environ.get("SUPABASE_URL", SUPABASE_DEFAULT_URL)
+    if not key:
+        return {"ok": False, "configured": False, "url": base, "counts": {},
+                "error": "SUPABASE_PUBLISHABLE_KEY belum di-set di server"}
+    counts: Dict[str, Any] = {}
+    try:
+        for table in SUPABASE_TABLES:
+            req = urllib.request.Request(
+                f"{base.rstrip('/')}/rest/v1/{table}?select=*", method="HEAD")
+            req.add_header("apikey", key)
+            req.add_header("Authorization", f"Bearer {key}")
+            req.add_header("Prefer", "count=exact")
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                content_range = resp.headers.get("Content-Range") or ""
+                counts[table] = int(content_range.rsplit("/", 1)[1])
+    except Exception as exc:                            # noqa: BLE001
+        return {"ok": False, "configured": True, "url": base, "counts": counts,
+                "error": f"{type(exc).__name__}: {exc}"}
+    return {"ok": True, "configured": True, "url": base, "counts": counts,
+            "error": None}
 
 
 def out_dir() -> str:
@@ -195,6 +234,8 @@ class Handler(BaseHTTPRequestHandler):
                     "projects": len(list_projects(projects_dir())),
                     "server_version": self.server_version,
                 })
+            if path == "/api/supabase/status":
+                return self._json({"ok": True, "supabase": supabase_status()})
             return self._error(404, f"Endpoint tidak dikenal: {path}")
         except Exception as exc:                            # noqa: BLE001
             return self._error(500, f"{type(exc).__name__}: {exc}",

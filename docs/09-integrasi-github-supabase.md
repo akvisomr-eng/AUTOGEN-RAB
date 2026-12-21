@@ -71,13 +71,16 @@ python tools\sync_supabase.py
 Skrip bersifat *replace-per-project*: item RAB proyek lama dihapus lalu
 diisi ulang dari summary terbaru, harga/AHSP di-upsert per `(ratebook_id, code)`,
 dan setiap run tercatat di `sync_log`. Tes payload (tanpa jaringan) ada di
-`python/tests/test_supabase_sync.py` (5 tes; total suite 114 tes).
+`python/tests/test_supabase_sync.py` (8 tes; total suite 117 tes).
 
 ## Keamanan — baca ini
 
 1. **Kunci `service_role` JANGAN pernah** masuk repo, `.env` yang ter-commit,
    atau kode klien/browser. Skrip di repo ini hanya menerima kunci
    *publishable/anon* dari variabel lingkungan.
+   Dashboard menampilkan statusnya lewat `GET /api/supabase/status`
+   (pill "Supabase ✓ …" di header) — endpoint itu hanya mengembalikan
+   flag terkonfigurasi + jumlah baris per tabel, **bukan** nilai kuncinya.
 2. Kunci publishable memang dirancang untuk publik; keamanan data diatur **RLS**.
    Saat ini kebijakan RLS masih permisif untuk `anon` + `authenticated`
    (mode demo, sama seperti skema lama). **Sebelum produksi, ketatkan**
@@ -117,7 +120,7 @@ git push --force origin main
 
 Begitu push pertama masuk, GitHub Actions langsung menjalankan workflow
 `.github/workflows/python-tests.yml` (*Tes Python (pytest)*): memasang
-dependensi dari `python/requirements.txt` + Ruby, lalu menjalankan **114
+dependensi dari `python/requirements.txt` + Ruby, lalu menjalankan **117
 tes**. Check hijau pada commit/PR = semua tes lulus. Workflow GitHub Pages
 lama tidak ikut terbawa — repo Python ini tidak punya `pages.yml`, jadi
 deployment Pages aplikasi React berhenti (memang digantikan sesuai

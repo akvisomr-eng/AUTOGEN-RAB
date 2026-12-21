@@ -21,7 +21,8 @@ Dibangun untuk semua segmen sekaligus:
 5. **Import Excel/CSV** — unggah BoQ yang sudah ada (seret & letakkan), pemetaan kolom otomatis (Uraian, Satuan, Volume, Harga Satuan, Divisi, Kode) yang bisa diubah manual, pratinjau, lalu import per divisi ke proyek. Template BoQ bisa diunduh.
 6. **Template BoQ siap pakai** — sekali klik menambah kerangka BoQ Gedung atau Jalan ke proyek.
 7. **Export & cetak** — Excel (sheet RAB + Rekap), CSV bergaya Indonesia (`;`), dan **Cetak/Simpan PDF** format resmi (kop proyek, tabel, rekap, terbilang, tanda tangan).
-8. **Supabase** — skema 7 tabel + RLS, seed pustaka & AHSP, login email opsional, dan tombol “Sinkronkan ke Supabase”. Aplikasi tetap berfungsi penuh **mode lokal** (localStorage browser) tanpa login — data tersimpan di browser pengguna.
+8. **Desain 2D/3D → QTO → RAB** — gambar denah di editor 2D (dinding, ruangan, pintu, jendela; snap grid, dimensi otomatis, export SVG), lihat model **3D** interaktifnya terbentuk otomatis (Three.js: orbit/zoom, atap pelana/limas/datar, unduh PNG), lalu hitung volume pekerjaan dari denah (galian, pondasi, pasangan bata bersih setelah dikurangi bukaan, plesteran, lantai, cat, atap…) dengan asumsi yang bisa diubah — centang pekerjaan, masukkan ke RAB proyek, dan lihat estimasi kebutuhan material dari AHSP. Ada template Rumah Tipe 45 & Kos 3 Kamar.
+9. **Supabase** — skema 11 tabel + RLS, seed pustaka & AHSP & contoh desain, login email opsional, dan tombol “Sinkronkan ke Supabase”. Aplikasi tetap berfungsi penuh **mode lokal** (localStorage browser) tanpa login — data tersimpan di browser pengguna.
 
 > ⚠️ Harga pustaka & koefisien AHSP adalah **contoh yang dapat diedit**, bukan harga resmi.
 > Lakukan survei harga setempat dan verifikasi terhadap standar yang berlaku sebelum memakai RAB/HPS untuk penawaran resmi.
@@ -60,6 +61,10 @@ Skema (migration `20261221013200_initial_autogen_rab_schema`, juga diterapkan le
 | `ahsp_templates` | Template AHSP (11 contoh) |
 | `ahsp_components` | Komponen AHSP per template (57 baris) terhubung ke `price_library` |
 | `import_batches` | Log import BoQ |
+| `design_projects` | Desain 2D/3D: tinggi dinding, jenis/tinggi atap, overstek, proyek terkait |
+| `design_walls` | Garis dinding denah (titik awal–akhir, ketebalan) |
+| `design_rooms` | Zona ruangan denah + jenis lantai |
+| `design_openings` | Pintu/jendela pada dinding (posisi, lebar, tinggi, sill) |
 
 RLS aktif pada semua tabel publik. Kebijakan MVP saat ini permisif untuk `anon` + `authenticated`
 (agar mode demo & sinkronisasi berjalan) — **ketatkan menjadi `owner_id = auth.uid()` sebelum produksi**.
@@ -70,18 +75,24 @@ File migrasi: [`supabase/migrations/20261221013200_initial_autogen_rab_schema.sq
 
 ```
 src/
-  App.tsx            Seluruh tampilan: Dashboard, Proyek & RAB, AHSP, Pustaka, Import, Cetak
+  App.tsx            Tampilan utama: Dashboard, Proyek & RAB, Desain 2D/3D, AHSP, Pustaka, Import, Cetak
   index.css          Tema navy–amber + gaya cetak PDF formal
   lib/
     types.ts         Model data proyek/seksi/item/pustaka/AHSP
     seedData.ts      Data contoh: 3 proyek, 31 harga Jatim, 11 AHSP
     utils.ts         Format Rupiah, terbilang, hitung RAB & AHSP
     excel.ts         Export Excel/CSV, unduh template, parser import
+    designMath.ts      Geometri denah, statistik, QTO, preset rumah/kos
     supabase.ts      Klien Supabase, tes koneksi, sinkronisasi upsert
+components/
+    DesignView.tsx   Tab Desain: editor 2D + panel properti + QTO→RAB + material
+    Design2D.tsx     Editor denah SVG (snap, dinding berantai, ruangan, bukaan, dimensi)
+    Design3D.tsx     Viewer Three.js: ekstrusi denah, atap, orbit, preset kamera, PNG
 supabase/migrations/ Skema SQL (sama dengan yang diterapkan di Supabase)
 ```
 
 ## Riwayat singkat
 
 - 2026-12-20 — Project Supabase `AUTOGEN-RAB` dibuat.
-- 2026-12-21 — Repo GitHub dibuat; aplikasi lengkap dibangun (semua jalur: BoQ manual, AHSP, import Excel, dashboard multi-proyek, pustaka harga Jatim, web app + Supabase) dan skema Supabase diterapkan beserta seed datanya.
+- 2026-12-21 — Repo GitHub dibuat; aplikasi lengkap dibangun (semua jalur: BoQ manual, AHSP, import Excel, dashboard multi-proyek, pustaka harga Jatim, web app + Supabase) dan skema Supabase diterapkan beserta seed datanya. PR #1 merged ke `main`.
+- 2026-12-21 — Modul **Desain 2D/3D**: editor denah 2D + viewer 3D (Three.js) + QTO otomatis ke RAB; tabel `design_*` di Supabase beserta seed contoh Rumah Tipe 45.

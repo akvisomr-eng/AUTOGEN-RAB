@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calculator, LayoutDashboard, FolderKanban, Hammer, BookOpen, Upload, Download, Plus, Trash2, Copy,
   Printer, FileSpreadsheet, RefreshCw, Database, LogIn, LogOut, Search, Building2, Landmark,
-  GraduationCap, Home, CheckCircle2, X, ClipboardList, Sparkles, AlertTriangle, FileText,
+  GraduationCap, Home, CheckCircle2, X, ClipboardList, Sparkles, AlertTriangle, FileText, DraftingCompass,
 } from 'lucide-react';
 import type {
   AhspComponent, AhspTemplate, AppState, PriceItem, Project, ProjectStatus, RabItem, SourceType, TargetSegment,
@@ -14,20 +14,25 @@ import {
 } from './lib/utils';
 import { supabase, testSupabaseConnection, syncToSupabase, SUPABASE_PROJECT_REF } from './lib/supabase';
 import { exportRabToExcel, exportRabToCsv, exportPriceLibrary, downloadBoqTemplate, parseSpreadsheet, guessColumn } from './lib/excel';
+import DesignView from './components/DesignView';
+import { seedDesigns } from './lib/designMath';
 
 const LS_KEY = 'autogen-rab:v1';
-type Tab = 'dashboard' | 'proyek' | 'ahsp' | 'pustaka' | 'import';
+type Tab = 'dashboard' | 'proyek' | 'desain' | 'ahsp' | 'pustaka' | 'import';
 
 const STATUSES: ProjectStatus[] = ['Konsep', 'Perencanaan', 'HPS', 'Penawaran', 'Pelaksanaan', 'Selesai', 'Arsip'];
 const SEGMENTS: TargetSegment[] = ['Kontraktor / Konsultan', 'Instansi / PPK (HPS)', 'Mahasiswa / Praktisi', 'Umum / Pemilik Rumah', 'Semua'];
-const SOURCE_TYPES: SourceType[] = ['Manual', 'AHSP', 'Import Excel', 'Pustaka Harga', 'Template BoQ'];
+const SOURCE_TYPES: SourceType[] = ['Manual', 'AHSP', 'Import Excel', 'Pustaka Harga', 'Template BoQ', 'Desain 2D/3D'];
 
 function loadState(): AppState {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.prices)) return parsed as AppState;
+      if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.prices)) {
+        if (!Array.isArray((parsed as any).designs)) (parsed as any).designs = seedDesigns(parsed.projects[0]?.id || '');
+        return parsed as AppState;
+      }
     }
   } catch { /* abaikan */ }
   return seedState();
@@ -190,6 +195,27 @@ export default function App() {
     setState((s) => ({ ...s, ahspTemplates: s.ahspTemplates.filter((t) => t.id !== id) }));
   }
 
+  /* ---------- desain 2D/3D ---------- */
+  function upsertDesign(d: import('./lib/types').DesignProject) {
+    setState((s) => {
+      const exists = s.designs.some((x) => x.id === d.id);
+      return { ...s, designs: exists ? s.designs.map((x) => (x.id === d.id ? d : x)) : [d, ...s.designs] };
+    });
+  }
+  function deleteDesign(id: string) {
+    setState((s) => ({ ...s, designs: s.designs.filter((x) => x.id !== id) }));
+  }
+  function addDesignToRab(projectId: string, sectionName: string, datas: Array<Omit<RabItem, 'id' | 'projectId' | 'sectionId' | 'order'>>): number {
+    const existing = state.sections.find((x) => x.projectId === projectId && x.name.toLowerCase() === sectionName.trim().toLowerCase());
+    const newSec = existing ? null : { id: uid(), projectId, name: sectionName.trim() || 'Pekerjaan Desain', order: state.sections.filter((x) => x.projectId === projectId).length };
+    const secId = newSec ? newSec.id : (existing as import('./lib/types').RabSection).id;
+    const base = state.items.filter((i) => i.sectionId === secId).length;
+    const its: RabItem[] = datas.map((d2, idx) => ({ ...d2, id: uid(), projectId, sectionId: secId, order: base + idx }));
+    setState((s) => ({ ...s, sections: newSec ? [...s.sections, newSec] : s.sections, items: [...s.items, ...its] }));
+    setSelectedProjectId(projectId);
+    return its.length;
+  }
+
   async function handleSync() {
     setSyncing(true);
     try {
@@ -214,6 +240,7 @@ export default function App() {
   const nav: Array<{ id: Tab; label: string; icon: any }> = [
     { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
     { id: 'proyek', label: 'Proyek & RAB', icon: FolderKanban },
+    { id: 'desain', label: 'Desain 2D/3D', icon: DraftingCompass },
     { id: 'ahsp', label: 'Generator AHSP', icon: Hammer },
     { id: 'pustaka', label: 'Pustaka Harga', icon: BookOpen },
     { id: 'import', label: 'Import Excel/CSV', icon: Upload },
@@ -301,6 +328,18 @@ export default function App() {
             goTab={setTab}
             goAhsp={() => setTab('ahsp')}
             goImport={() => setTab('import')}
+          />
+        )}
+
+        {tab === 'desain' && (
+          <DesignView
+            state={state}
+            designs={state.designs}
+            onUpsertDesign={upsertDesign}
+            onDeleteDesign={deleteDesign}
+            onAddToRab={addDesignToRab}
+            onOpenProject={(id) => { setSelectedProjectId(id); setTab('proyek'); }}
+            showToast={showToast}
           />
         )}
 
@@ -407,6 +446,7 @@ function DashboardView(props: {
     { icon: Hammer, title: 'Generator AHSP', desc: '11 template AHSP (galian, pondasi, beton, bata, keramik, cat…), koefisien & harga dari pustaka.', tab: 'ahsp' as Tab },
     { icon: Upload, title: 'Import Excel / CSV', desc: 'Upload BoQ yang sudah ada, petakan kolom, masukkan ke proyek.', tab: 'import' as Tab },
     { icon: BookOpen, title: 'Pustaka Harga Jatim', desc: '31 harga bahan/upah/alat Mojokerto-Jatim (contoh), bisa diedit & diimport.', tab: 'pustaka' as Tab },
+    { icon: DraftingCompass, title: 'Desain 2D/3D → QTO → RAB', desc: 'Gambar denah, lihat model 3D, hitung volume otomatis, masukkan ke RAB.', tab: 'desain' as Tab },
   ];
   const segmentIcon = (seg: TargetSegment) =>
     seg.includes('Instansi') ? <Landmark size={16} /> : seg.includes('Mahasiswa') ? <GraduationCap size={16} /> : seg.includes('Umum') ? <Home size={16} /> : <Building2 size={16} />;

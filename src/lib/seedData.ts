@@ -1,5 +1,6 @@
 import type { AhspTemplate, AppState, PriceItem, Project, RabItem, RabSection } from './types';
 import { uid } from './utils';
+import { seedDesigns } from './designMath';
 
 /* Pustaka harga contoh Mojokerto / Jatim (harga survei contoh 2026 — WAJIB diedit sesuai survei proyek nyata) */
 export function seedPrices(): PriceItem[] {
@@ -356,7 +357,7 @@ export function seedState(): AppState {
     ],
   );
 
-  return { projects, sections, items, prices, ahspTemplates };
+  return { projects, sections, items, prices, ahspTemplates, designs: seedDesigns(projects[0]?.id || '') };
 }
 
 function fmtExample(n: number) {

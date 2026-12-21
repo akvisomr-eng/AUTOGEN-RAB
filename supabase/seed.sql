@@ -54,3 +54,7 @@ ON CONFLICT (code) DO NOTHING;
 -- verifikasi jumlahnya telah diterapkan ke Supabase pada 2026-12-21.
 -- Definisi komponen yang sama (koefisien per komponen) hidup di src/lib/seedData.ts
 -- agar aplikasi dapat berjalan dalam mode lokal tanpa Supabase.
+
+-- Desain contoh "Rumah Tinggal Tipe 45 — Contoh Desain" (9 dinding, 6 ruangan, 6 bukaan)
+-- juga telah diterapkan ke Supabase pada 2026-12-21 melalui migration design_2d_3d_tables;
+-- koordinat yang sama hidup di src/lib/designMath.ts (makeHouseDesign) untuk mode lokal.

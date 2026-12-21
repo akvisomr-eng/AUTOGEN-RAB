@@ -1,0 +1,54 @@
+{
+ "url": "https://aijsrcgibjevyczcuhea.supabase.co",
+ "report": {
+  "projects": 6,
+  "rab_items": 459,
+  "price_library": 224,
+  "ahsp_templates": 117,
+  "ahsp_components": 511,
+  "modules_catalog": 10,
+  "model3d_runs": 1,
+  "sync_log": 7
+ },
+ "dry_run": {
+  "projects": [
+   "demo-denah-klien",
+   "demo-fasad-masjid",
+   "demo-jalan-jembatan",
+   "demo-pabrik-utilitas",
+   "demo-ruko-mastrip",
+   "demo-rumah-santoso"
+  ],
+  "rab_items": 459,
+  "price_library": 224,
+  "ahsp_templates": 117,
+  "ahsp_components": 511,
+  "modules_catalog": 10,
+  "model3d_runs": 1,
+  "model3d_stats": {
+   "solids": 161,
+   "walls": 8,
+   "floors": 7,
+   "ceilings": 0,
+   "doors": 7,
+   "windows": 8,
+   "furniture": 17,
+   "roofs": 1,
+   "faces": 1192,
+   "vertices": 4766,
+   "floor_area_m2": 88.78,
+   "wall_length_m": 71.4,
+   "extent_x_m": 13.81,
+   "extent_y_m": 14.91,
+   "height_m": 7.46,
+   "structure": 57,
+   "rebar_lines": 522,
+   "footing": 12,
+   "column": 29,
+   "sloof": 8,
+   "beam": 8,
+   "mep_solids": 56,
+   "mep_lines": 66
+  }
+ }
+}

@@ -1,0 +1,468 @@
+{
+  "name": "Demo Denah ke 3D",
+  "stats": {
+    "solids": 31,
+    "walls": 8,
+    "floors": 7,
+    "ceilings": 0,
+    "doors": 7,
+    "windows": 8,
+    "furniture": 0,
+    "roofs": 1,
+    "faces": 412,
+    "vertices": 1646,
+    "floor_area_m2": 88.78,
+    "wall_length_m": 71.4,
+    "extent_x_m": 9.2,
+    "extent_y_m": 13.2,
+    "height_m": 5.98
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "name": "Lantai 1",
+      "elevation_mm": 0.0,
+      "wall_height_mm": 3200.0
+    }
+  ],
+  "warnings": [],
+  "labels": [
+    {
+      "text": "Ruang 1",
+      "x": 2315.0,
+      "y": 2265.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Ruang 2",
+      "x": 2315.0,
+      "y": 10085.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Ruang 3",
+      "x": 2315.0,
+      "y": 6350.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Ruang 4",
+      "x": 6285.0,
+      "y": 2265.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Ruang 5",
+      "x": 6285.0,
+      "y": 10085.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Ruang 6",
+      "x": 6285.0,
+      "y": 5750.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Ruang 7",
+      "x": 6285.0,
+      "y": 7600.0,
+      "z": 100.0,
+      "kind": "room"
+    }
+  ],
+  "solids": [
+    {
+      "kind": "wall",
+      "name": "W01",
+      "ifc": "IfcWallStandardCase",
+      "faces": 60,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 12000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L02",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W01",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L03",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W01",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L04",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W01",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W02",
+      "ifc": "IfcWallStandardCase",
+      "faces": 42,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 12000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L08",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W02",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L07",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W02",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W03",
+      "ifc": "IfcWallStandardCase",
+      "faces": 42,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L05",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W03",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L06",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W03",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W04",
+      "ifc": "IfcWallStandardCase",
+      "faces": 36,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-01",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W04",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 1000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-L01",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W04",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W05",
+      "ifc": "IfcWallStandardCase",
+      "faces": 30,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 12000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-02",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W05",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-03",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W05",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 700.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W06",
+      "ifc": "IfcWallStandardCase",
+      "faces": 30,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-04",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W06",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-05",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W06",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W07",
+      "ifc": "IfcWallStandardCase",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 3400.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W08",
+      "ifc": "IfcWallStandardCase",
+      "faces": 30,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-06",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W08",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-07",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W08",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 700.0
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R01",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R01",
+        "function": "unknown",
+        "area_m2": 19.357499999999998
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R02",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R02",
+        "function": "unknown",
+        "area_m2": 16.2425
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R03",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R03",
+        "function": "unknown",
+        "area_m2": 15.931
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R04",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R04",
+        "function": "unknown",
+        "area_m2": 14.1375
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R05",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R05",
+        "function": "unknown",
+        "area_m2": 11.862499999999999
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R06",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R06",
+        "function": "unknown",
+        "area_m2": 7.734999999999999
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R07",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R07",
+        "function": "unknown",
+        "area_m2": 3.51
+      }
+    },
+    {
+      "kind": "roof",
+      "name": "Atap",
+      "ifc": "IfcRoof",
+      "faces": 4,
+      "meta": {
+        "eave_mm": 3200.0,
+        "ridge_mm": 5855.811238272278,
+        "slope_deg": 30.0
+      }
+    }
+  ]
+}

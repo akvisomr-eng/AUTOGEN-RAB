@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "kind": "jalan",
+    "spec_version": "1.0",
+    "id": "PRJ-JLN-2026-03",
+    "name": "Peningkatan Jalan Poros Desa Sumberjati (Sta 0+000 - 1+200)",
+    "client": "Dinas PUPR Kabupaten Mojokerto",
+    "location": "Kec. Mojosari, Mojokerto, Jawa Timur",
+    "discipline": "Jalan Raya",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-jalan.json",
+    "note": "Tebal perkerasan dari desain (bukan dari analisis lalu lintas). Alinyemen berupa tabel STA; lengkung & superelevasi tidak dihitung."
+  },
+
+  "road": {
+    "length_m": 1200,
+    "width_m": 6.0,
+    "shoulder_left_m": 1.5,
+    "shoulder_right_m": 1.5,
+    "crossfall_pct": 2.0
+  },
+
+  "layers": [
+    { "id": "LPB", "name": "Lapis pondasi bawah - agregat kelas B", "boq": "AHSP-JLN-LPB",
+      "thickness_mm": 250, "width": "road+shoulder", "waste_pct": 4 },
+    { "id": "LPA", "name": "Lapis pondasi atas - agregat kelas A", "boq": "AHSP-JLN-LPA",
+      "thickness_mm": 200, "width": "road+shoulder", "waste_pct": 4 },
+    { "id": "PRIME", "name": "Prime coat", "boq": "AHSP-JLN-PRIME-COAT",
+      "area_based": true, "width": "road", "waste_pct": 0 },
+    { "id": "AC-BC", "name": "Lapis antara AC-BC", "boq": "AHSP-JLN-AC-BC",
+      "thickness_mm": 60, "width": "road", "waste_pct": 3 },
+    { "id": "TACK", "name": "Tack coat", "boq": "AHSP-JLN-TACK-COAT",
+      "area_based": true, "width": "road", "waste_pct": 0 },
+    { "id": "AC-WC", "name": "Lapis aus AC-WC", "boq": "AHSP-JLN-AC-WC",
+      "thickness_mm": 40, "width": "road", "waste_pct": 3 }
+  ],
+
+  "earthwork": {
+    "strip_topsoil_m": 0.2,
+    "segments": [
+      { "from": 0, "to": 200, "cut_m2": 1.85, "fill_m2": 0.30, "note": "galian bukit" },
+      { "from": 200, "to": 400, "cut_m2": 1.20, "fill_m2": 0.55 },
+      { "from": 400, "to": 600, "cut_m2": 0.15, "fill_m2": 1.95, "note": "daerah rendah" },
+      { "from": 600, "to": 800, "cut_m2": 0.05, "fill_m2": 2.40, "note": "rawa, butuh timbunan" },
+      { "from": 800, "to": 1000, "cut_m2": 0.60, "fill_m2": 0.70 },
+      { "from": 1000, "to": 1200, "cut_m2": 0.90, "fill_m2": 0.20 }
+    ]
+  },
+
+  "drainage": [
+    { "id": "D1", "type": "u_ditch", "side": "left", "length_m": 1200,
+      "bottom_width_m": 0.4, "depth_m": 0.7, "wall_m": 0.1, "base_m": 0.1 },
+    { "id": "D2", "type": "u_ditch", "side": "right", "length_m": 850,
+      "bottom_width_m": 0.4, "depth_m": 0.7, "wall_m": 0.1, "base_m": 0.1 }
+  ],
+
+  "culverts": [
+    { "id": "C1", "dia_mm": 800, "length_m": 12, "count": 3 },
+    { "id": "C2", "dia_mm": 600, "length_m": 10, "count": 2 }
+  ],
+
+  "marking": { "centerline": true, "centerline_width_m": 0.12, "edge_lines": 2, "edge_width_m": 0.12 },
+
+  "mobilization_days": 24
+}

@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "id": "RATES-JALAN-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan jalan raya & drainase",
+    "currency": "IDR",
+    "basis": "Harga sewa alat berat + material quarry + upah, Jawa Timur Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Alat berat dihitung per jam operasi. Material perkerasan memakai faktor padat (loose-to-compacted)."
+  },
+
+  "groups": [
+    { "code": "J1", "name": "Pekerjaan Tanah" },
+    { "code": "J2", "name": "Lapis Pondasi" },
+    { "code": "J3", "name": "Perkerasan Aspal" },
+    { "code": "J4", "name": "Drainase & Bangunan Pelengkap" },
+    { "code": "J5", "name": "Pekerjaan Persiapan & Marka" }
+  ],
+
+  "labor": [
+    { "code": "JL-PEKERJA",  "name": "Pekerja",              "unit": "OH",  "price": 130000 },
+    { "code": "JL-MANDOR",   "name": "Mandor lapangan",      "unit": "OH",  "price": 200000 },
+    { "code": "JL-OPERATOR", "name": "Operator alat berat",  "unit": "jam", "price": 75000 },
+    { "code": "JL-TUKANG",   "name": "Tukang batu",          "unit": "OH",  "price": 165000 }
+  ],
+
+  "material": [
+    { "code": "J-AGG-A",     "name": "Agregat kelas A (quarry)",   "unit": "m3",  "price": 285000 },
+    { "code": "J-AGG-B",     "name": "Agregat kelas B (quarry)",   "unit": "m3",  "price": 245000 },
+    { "code": "J-SIRTU",     "name": "Sirtu / base coarse",        "unit": "m3",  "price": 195000 },
+    { "code": "J-AC-WC",     "name": "Campuran aspal AC-WC",       "unit": "ton", "price": 1650000 },
+    { "code": "J-AC-BC",     "name": "Campuran aspal AC-BC",       "unit": "ton", "price": 1550000 },
+    { "code": "J-PRIME",     "name": "Prime coat (aspal cair)",    "unit": "ltr", "price": 28000 },
+    { "code": "J-TACK",      "name": "Tack coat (emulsi)",         "unit": "ltr", "price": 26000 },
+    { "code": "J-AIR",       "name": "Air untuk pemadatan",        "unit": "m3",  "price": 25000 },
+    { "code": "J-SEMEN",     "name": "Semen Portland 50 kg",       "unit": "sak", "price": 72000 },
+    { "code": "J-PASIR",     "name": "Pasir pasang",               "unit": "m3",  "price": 265000 },
+    { "code": "J-SPLIT",     "name": "Split 1-2 cm",               "unit": "m3",  "price": 320000 },
+    { "code": "J-BESI",      "name": "Besi beton",                 "unit": "kg",  "price": 15500 },
+    { "code": "J-BUIS-800",  "name": "Buis beton D800 + angkat",   "unit": "m",   "price": 385000 },
+    { "code": "J-CAT-MARKA", "name": "Cat marka jalan (thermoplastic)","unit": "m2","price": 78000 },
+    { "code": "J-MULTIPLEK", "name": "Multiplek bekisting 12 mm",   "unit": "lbr", "price": 185000 },
+    { "code": "J-KAYU",      "name": "Kayu bekisting 4/6",          "unit": "m3",  "price": 3500000 },
+    { "code": "J-PAKU",      "name": "Paku",                        "unit": "kg",  "price": 21000 },
+
+    { "code": "E-EXCA",  "name": "Sewa excavator 0,8 m3 (operator+bbm)", "unit": "jam", "price": 385000 },
+    { "code": "E-DOZER", "name": "Sewa bulldozer 100 HP",                 "unit": "jam", "price": 425000 },
+    { "code": "E-VIBRO", "name": "Sewa vibratory roller 8-10 ton",        "unit": "jam", "price": 320000 },
+    { "code": "E-TANDEM","name": "Sewa tandem roller 6-8 ton",            "unit": "jam", "price": 300000 },
+    { "code": "E-GRADER","name": "Sewa motor grader",                     "unit": "jam", "price": 465000 },
+    { "code": "E-DT",    "name": "Sewa dump truck 6 m3",                  "unit": "jam", "price": 285000 },
+    { "code": "E-WT",    "name": "Sewa water tanker 4000 l",              "unit": "jam", "price": 195000 },
+    { "code": "E-ASPHALT","name": "Sewa asphalt finisher",                "unit": "jam", "price": 385000 }
+  ],
+
+  "work_items": [
+    {
+      "code": "AHSP-JLN-GALIAN", "group": "J1", "name": "Galian tanah biasa (termasuk buang)",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 2.1", "markup_pct": 12,
+      "components": [
+        { "ref": "E-EXCA", "coef": 0.025 },
+        { "ref": "E-DT", "coef": 0.05 },
+        { "ref": "JL-OPERATOR", "coef": 0.075 },
+        { "ref": "JL-PEKERJA", "coef": 0.06 },
+        { "ref": "JL-MANDOR", "coef": 0.006 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-GALIAN-SALURAN", "group": "J1", "name": "Galian saluran / struktur",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 2.1", "markup_pct": 12,
+      "components": [
+        { "ref": "E-EXCA", "coef": 0.04 },
+        { "ref": "JL-OPERATOR", "coef": 0.04 },
+        { "ref": "JL-PEKERJA", "coef": 0.35 },
+        { "ref": "JL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-TIMBUNAN", "group": "J1", "name": "Timbunan & pemadatan tanah (per lapis 20 cm)",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 2.2", "markup_pct": 12,
+      "components": [
+        { "ref": "E-DOZER", "coef": 0.012 },
+        { "ref": "E-VIBRO", "coef": 0.012 },
+        { "ref": "E-WT", "coef": 0.006 },
+        { "ref": "J-AIR", "coef": 0.12 },
+        { "ref": "JL-OPERATOR", "coef": 0.03 },
+        { "ref": "JL-PEKERJA", "coef": 0.08 },
+        { "ref": "JL-MANDOR", "coef": 0.008 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-LPA", "group": "J2", "name": "Lapis pondasi agregat kelas A",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 3.2", "markup_pct": 12,
+      "components": [
+        { "ref": "J-AGG-A", "coef": 1.25 },
+        { "ref": "E-GRADER", "coef": 0.008 },
+        { "ref": "E-VIBRO", "coef": 0.012 },
+        { "ref": "E-DT", "coef": 0.02 },
+        { "ref": "E-WT", "coef": 0.006 },
+        { "ref": "J-AIR", "coef": 0.1 },
+        { "ref": "JL-OPERATOR", "coef": 0.046 },
+        { "ref": "JL-PEKERJA", "coef": 0.08 },
+        { "ref": "JL-MANDOR", "coef": 0.008 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-LPB", "group": "J2", "name": "Lapis pondasi agregat kelas B",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 3.2", "markup_pct": 12,
+      "components": [
+        { "ref": "J-AGG-B", "coef": 1.25 },
+        { "ref": "E-GRADER", "coef": 0.008 },
+        { "ref": "E-VIBRO", "coef": 0.012 },
+        { "ref": "E-DT", "coef": 0.02 },
+        { "ref": "JL-OPERATOR", "coef": 0.04 },
+        { "ref": "JL-PEKERJA", "coef": 0.08 },
+        { "ref": "JL-MANDOR", "coef": 0.008 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-LPS", "group": "J2", "name": "Lapis pondasi bawah sirtu",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 3.1", "markup_pct": 12,
+      "components": [
+        { "ref": "J-SIRTU", "coef": 1.3 },
+        { "ref": "E-VIBRO", "coef": 0.01 },
+        { "ref": "E-DT", "coef": 0.02 },
+        { "ref": "JL-OPERATOR", "coef": 0.03 },
+        { "ref": "JL-PEKERJA", "coef": 0.07 },
+        { "ref": "JL-MANDOR", "coef": 0.007 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-AC-WC", "group": "J3", "name": "Lapis aus AC-WC (tebal sesuai desain)",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 6.3", "markup_pct": 12,
+      "components": [
+        { "ref": "J-AC-WC", "coef": 2.32 },
+        { "ref": "E-ASPHALT", "coef": 0.006 },
+        { "ref": "E-TANDEM", "coef": 0.008 },
+        { "ref": "E-VIBRO", "coef": 0.004 },
+        { "ref": "JL-OPERATOR", "coef": 0.018 },
+        { "ref": "JL-PEKERJA", "coef": 0.04 },
+        { "ref": "JL-MANDOR", "coef": 0.004 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-AC-BC", "group": "J3", "name": "Lapis antara AC-BC",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 6.3", "markup_pct": 12,
+      "components": [
+        { "ref": "J-AC-BC", "coef": 2.30 },
+        { "ref": "E-ASPHALT", "coef": 0.006 },
+        { "ref": "E-TANDEM", "coef": 0.008 },
+        { "ref": "JL-OPERATOR", "coef": 0.018 },
+        { "ref": "JL-PEKERJA", "coef": 0.04 },
+        { "ref": "JL-MANDOR", "coef": 0.004 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-PRIME-COAT", "group": "J3", "name": "Prime coat 0,8 l/m2",
+      "unit": "m2", "ahsp_ref": "AHSP-2018 6.1", "markup_pct": 12,
+      "components": [
+        { "ref": "J-PRIME", "coef": 0.8 },
+        { "ref": "JL-PEKERJA", "coef": 0.002 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-TACK-COAT", "group": "J3", "name": "Tack coat 0,3 l/m2",
+      "unit": "m2", "ahsp_ref": "AHSP-2018 6.2", "markup_pct": 12,
+      "components": [
+        { "ref": "J-TACK", "coef": 0.3 },
+        { "ref": "JL-PEKERJA", "coef": 0.0015 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-DRAIN-BETON", "group": "J4", "name": "Beton saluran K-250 (lantai + dinding)",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 7.2", "markup_pct": 12,
+      "components": [
+        { "ref": "J-SEMEN", "coef": 7.7 },
+        { "ref": "J-PASIR", "coef": 0.5 },
+        { "ref": "J-SPLIT", "coef": 0.8 },
+        { "ref": "JL-TUKANG", "coef": 0.275 },
+        { "ref": "JL-PEKERJA", "coef": 1.65 },
+        { "ref": "JL-MANDOR", "coef": 0.083 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-DRAIN-BEKISTING", "group": "J4", "name": "Bekisting saluran",
+      "unit": "m2", "ahsp_ref": "AHSP-2018 7.2", "markup_pct": 12,
+      "components": [
+        { "ref": "J-MULTIPLEK", "coef": 0.1 },
+        { "ref": "J-KAYU", "coef": 0.005 },
+        { "ref": "J-PAKU", "coef": 0.3 },
+        { "ref": "JL-TUKANG", "coef": 0.3 },
+        { "ref": "JL-PEKERJA", "coef": 0.2 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-DRAIN-BESI", "group": "J4", "name": "Pembesian saluran (grill, tutup)",
+      "unit": "kg", "ahsp_ref": "AHSP-2018 7.2", "markup_pct": 12,
+      "components": [
+        { "ref": "J-BESI", "coef": 1.05 },
+        { "ref": "JL-TUKANG", "coef": 0.007 },
+        { "ref": "JL-PEKERJA", "coef": 0.007 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-GORONG-BUIS", "group": "J4", "name": "Gorong-gorong buis beton (terpasang)",
+      "unit": "m", "ahsp_ref": "AHSP-2018 7.4", "markup_pct": 12,
+      "components": [
+        { "ref": "J-BUIS-800", "coef": 1.0 },
+        { "ref": "JL-TUKANG", "coef": 0.05 },
+        { "ref": "JL-PEKERJA", "coef": 0.1 },
+        { "ref": "JL-MANDOR", "coef": 0.005 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-MARKA", "group": "J5", "name": "Marka jalan thermoplastic",
+      "unit": "m2", "ahsp_ref": "AHSP-2018 8.3", "markup_pct": 12,
+      "components": [
+        { "ref": "J-CAT-MARKA", "coef": 1.0 },
+        { "ref": "JL-PEKERJA", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-JLN-MOBILISASI", "group": "J5", "name": "Mobilisasi & demobilisasi alat (per hari-alat)",
+      "unit": "hari-alat", "ahsp_ref": "AHSP-2018 1.4", "markup_pct": 10,
+      "components": [
+        { "ref": "E-DT", "coef": 2.0 },
+        { "ref": "JL-PEKERJA", "coef": 2.0 },
+        { "ref": "JL-MANDOR", "coef": 0.2 }
+      ]
+    }
+  ]
+}

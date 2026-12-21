@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "kind": "eksterior",
+    "spec_version": "1.0",
+    "id": "PRJ-EXT-2026-05",
+    "name": "Eksterior & Atap Rumah Bapak Santoso",
+    "client": "Bapak Santoso",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Eksterior, Atap & Lanskap",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-eksterior.json",
+    "note": "Luas atap & fasad diturunkan otomatis dari data ruang modul interior."
+  },
+  "roof": {
+    "type": "pelana",
+    "material": "genteng_beton",
+    "structure": "baja_ringan",
+    "slope_deg": 30,
+    "overhang_m": 0.7
+  },
+  "facade": { "coats": 2, "material": "cat_elastomer", "openings_factor": 0.18 },
+  "hardscape": {
+    "driveway_m2": 24,
+    "paving_m2": 18,
+    "kanstin_m": 32,
+    "carport": { "area_m2": 18, "material": "polycarbonate" }
+  },
+  "fence": { "type": "bata", "length_m": 46, "height_m": 2.2 },
+  "landscape": { "garden_m2": 30, "plants_per_m2": 0.15 }
+}

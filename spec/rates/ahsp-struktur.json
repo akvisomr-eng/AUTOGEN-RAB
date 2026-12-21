@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "id": "RATES-STRUKTUR-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan struktur beton bertulang",
+    "currency": "IDR",
+    "basis": "Harga material + upah struktur Jawa Timur, Desember 2026 (basis SNI AHSP 2016 + penyesuaian pasar)",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Koefisien beton mengikuti komposisi 1 m3 beton; besi dihitung per kg batang + kawat beton."
+  },
+
+  "groups": [
+    { "code": "S1", "name": "Pekerjaan Beton" },
+    { "code": "S2", "name": "Pekerjaan Bekisting" },
+    { "code": "S3", "name": "Pekerjaan Pembesian" },
+    { "code": "S4", "name": "Pekerjaan Persiapan Struktur" }
+  ],
+
+  "labor": [
+    { "code": "SL-PEKERJA", "name": "Pekerja",             "unit": "OH", "price": 130000 },
+    { "code": "SL-TUKANG",  "name": "Tukang batu",         "unit": "OH", "price": 165000 },
+    { "code": "SL-BESI",    "name": "Tukang besi",         "unit": "OH", "price": 170000 },
+    { "code": "SL-KAYU",    "name": "Tukang kayu",         "unit": "OH", "price": 165000 },
+    { "code": "SL-KEPALA",  "name": "Kepala tukang",       "unit": "OH", "price": 185000 },
+    { "code": "SL-MANDOR",  "name": "Mandor",              "unit": "OH", "price": 200000 }
+  ],
+
+  "material": [
+    { "code": "S-SEMEN",   "name": "Semen Portland 50 kg",           "unit": "sak",  "price": 72000 },
+    { "code": "S-PASIR",   "name": "Pasir beton",                    "unit": "m3",   "price": 285000 },
+    { "code": "S-SPLIT",   "name": "Kerikil / split 1-2 cm",         "unit": "m3",   "price": 320000 },
+    { "code": "S-AIR",     "name": "Air",                            "unit": "ltr",  "price": 20 },
+    { "code": "S-BESI",    "name": "Besi beton (ulir/polos)",        "unit": "kg",   "price": 15500 },
+    { "code": "S-KAWAT",   "name": "Kawat beton",                    "unit": "kg",   "price": 32000 },
+    { "code": "S-MULTIPLEK","name": "Multiplek film 12 mm",          "unit": "lbr",  "price": 185000 },
+    { "code": "S-KAYU",    "name": "Kayu usuk/kaso 4/6",             "unit": "m3",   "price": 3500000 },
+    { "code": "S-DOLKEN",  "name": "Dolken / scafolding kayu 8-10 cm","unit": "btg", "price": 42000 },
+    { "code": "S-PAKU",    "name": "Paku campur",                    "unit": "kg",   "price": 21000 },
+    { "code": "S-OIL",     "name": "Minyak bekisting",               "unit": "ltr",  "price": 38000 },
+    { "code": "S-PLATBESI","name": "Plat besi & baut (perkuatan)",   "unit": "kg",   "price": 24000 }
+  ],
+
+  "work_items": [
+    {
+      "code": "AHSP-BETON-K250", "group": "S1", "name": "Beton struktural K-250 (fc' 21 MPa)",
+      "unit": "m3", "ahsp_ref": "AHSP-2016 6.1", "markup_pct": 12,
+      "components": [
+        { "ref": "S-SEMEN", "coef": 7.7 },
+        { "ref": "S-PASIR", "coef": 0.5 },
+        { "ref": "S-SPLIT", "coef": 0.8 },
+        { "ref": "S-AIR", "coef": 215 },
+        { "ref": "SL-PEKERJA", "coef": 1.65 },
+        { "ref": "SL-TUKANG", "coef": 0.275 },
+        { "ref": "SL-KEPALA", "coef": 0.028 },
+        { "ref": "SL-MANDOR", "coef": 0.083 }
+      ]
+    },
+    {
+      "code": "AHSP-BETON-K300", "group": "S1", "name": "Beton struktural K-300 (fc' 25 MPa)",
+      "unit": "m3", "ahsp_ref": "AHSP-2016 6.1", "markup_pct": 12,
+      "components": [
+        { "ref": "S-SEMEN", "coef": 8.4 },
+        { "ref": "S-PASIR", "coef": 0.49 },
+        { "ref": "S-SPLIT", "coef": 0.79 },
+        { "ref": "S-AIR", "coef": 215 },
+        { "ref": "SL-PEKERJA", "coef": 1.65 },
+        { "ref": "SL-TUKANG", "coef": 0.275 },
+        { "ref": "SL-KEPALA", "coef": 0.028 },
+        { "ref": "SL-MANDOR", "coef": 0.083 }
+      ]
+    },
+    {
+      "code": "AHSP-BETON-K350", "group": "S1", "name": "Beton struktural K-350 (fc' 29 MPa)",
+      "unit": "m3", "ahsp_ref": "AHSP-2016 6.1", "markup_pct": 12,
+      "components": [
+        { "ref": "S-SEMEN", "coef": 9.0 },
+        { "ref": "S-PASIR", "coef": 0.48 },
+        { "ref": "S-SPLIT", "coef": 0.79 },
+        { "ref": "S-AIR", "coef": 215 },
+        { "ref": "SL-PEKERJA", "coef": 1.65 },
+        { "ref": "SL-TUKANG", "coef": 0.275 },
+        { "ref": "SL-KEPALA", "coef": 0.028 },
+        { "ref": "SL-MANDOR", "coef": 0.083 }
+      ]
+    },
+    {
+      "code": "AHSP-BEKISTING-KOLOM", "group": "S2", "name": "Bekisting kolom (pasang + bongkar)",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 6.4", "markup_pct": 14,
+      "components": [
+        { "ref": "S-MULTIPLEK", "coef": 0.09 },
+        { "ref": "S-KAYU", "coef": 0.004 },
+        { "ref": "S-DOLKEN", "coef": 1.0 },
+        { "ref": "S-PAKU", "coef": 0.3 },
+        { "ref": "S-OIL", "coef": 0.2 },
+        { "ref": "SL-KAYU", "coef": 0.35 },
+        { "ref": "SL-PEKERJA", "coef": 0.2 },
+        { "ref": "SL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-BEKISTING-BALOK", "group": "S2", "name": "Bekisting balok (pasang + bongkar)",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 6.4", "markup_pct": 14,
+      "components": [
+        { "ref": "S-MULTIPLEK", "coef": 0.12 },
+        { "ref": "S-KAYU", "coef": 0.006 },
+        { "ref": "S-DOLKEN", "coef": 1.5 },
+        { "ref": "S-PAKU", "coef": 0.4 },
+        { "ref": "S-OIL", "coef": 0.2 },
+        { "ref": "SL-KAYU", "coef": 0.3 },
+        { "ref": "SL-PEKERJA", "coef": 0.25 },
+        { "ref": "SL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-BEKISTING-PLAT", "group": "S2", "name": "Bekisting plat / lantai (pasang + bongkar)",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 6.4", "markup_pct": 14,
+      "components": [
+        { "ref": "S-MULTIPLEK", "coef": 0.11 },
+        { "ref": "S-KAYU", "coef": 0.007 },
+        { "ref": "S-DOLKEN", "coef": 1.0 },
+        { "ref": "S-PAKU", "coef": 0.35 },
+        { "ref": "S-OIL", "coef": 0.2 },
+        { "ref": "SL-KAYU", "coef": 0.3 },
+        { "ref": "SL-PEKERJA", "coef": 0.2 },
+        { "ref": "SL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-BEKISTING-PONDASI", "group": "S2", "name": "Bekisting pondasi / footplat",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 6.4", "markup_pct": 14,
+      "components": [
+        { "ref": "S-MULTIPLEK", "coef": 0.08 },
+        { "ref": "S-KAYU", "coef": 0.005 },
+        { "ref": "S-PAKU", "coef": 0.3 },
+        { "ref": "S-OIL", "coef": 0.15 },
+        { "ref": "SL-KAYU", "coef": 0.25 },
+        { "ref": "SL-PEKERJA", "coef": 0.25 },
+        { "ref": "SL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-BESI", "group": "S3", "name": "Pembesian: potong, bengkok, pasang + kawat",
+      "unit": "kg", "ahsp_ref": "AHSP-2016 6.3", "markup_pct": 12,
+      "components": [
+        { "ref": "S-BESI", "coef": 1.05 },
+        { "ref": "S-KAWAT", "coef": 0.015 },
+        { "ref": "SL-BESI", "coef": 0.007 },
+        { "ref": "SL-PEKERJA", "coef": 0.007 },
+        { "ref": "SL-MANDOR", "coef": 0.0007 }
+      ]
+    },
+    {
+      "code": "AHSP-STELTING", "group": "S4", "name": "Steltting / pengukuran as & elevasi",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 1.2", "markup_pct": 12,
+      "components": [
+        { "ref": "S-KAYU", "coef": 0.0005 },
+        { "ref": "SL-TUKANG", "coef": 0.01 },
+        { "ref": "SL-PEKERJA", "coef": 0.01 }
+      ]
+    }
+  ]
+}

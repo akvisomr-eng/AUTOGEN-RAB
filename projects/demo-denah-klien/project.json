@@ -1,0 +1,45 @@
+{
+  "id": "PRJ-1797814587",
+  "rate_files": [
+    "./spec/rates/ahsp-interior.json",
+    "./spec/rates/ahsp-struktur.json",
+    "./spec/rates/ahsp-elektrikal.json",
+    "./spec/rates/ahsp-plumbing.json"
+  ],
+  "name": "Rumah Klien — dari Denah DXF (otomatis)",
+  "client": "Konten Contoh",
+  "location": "Mojokerto, Jawa Timur",
+  "notes": "Dibuat otomatis dari denah (denah-l1.dxf).",
+  "cost_policy": {
+    "overhead_pct": 8.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000.0
+  },
+  "modules": [
+    {
+      "kind": "interior",
+      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien.json",
+      "enabled": true,
+      "label": "interior"
+    },
+    {
+      "kind": "struktur",
+      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien-struktur.json",
+      "enabled": true,
+      "label": "struktur"
+    },
+    {
+      "kind": "elektrikal",
+      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien-elektrikal.json",
+      "enabled": true,
+      "label": "elektrikal"
+    },
+    {
+      "kind": "plumbing",
+      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien-plumbing.json",
+      "enabled": true,
+      "label": "plumbing"
+    }
+  ]
+}

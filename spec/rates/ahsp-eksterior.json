@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "id": "RATES-EKSTERIOR-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan eksterior, atap & lanskap",
+    "currency": "IDR",
+    "basis": "Harga material + upah eksterior/atap/lanskap Jawa Timur, Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Pekerjaan atap dihitung per m2 bidang miring (sudah termasuk faktor kemiringan di modul)."
+  },
+  "groups": [
+    { "code": "X1", "name": "Pekerjaan Atap" },
+    { "code": "X2", "name": "Pekerjaan Fasad & Dinding Luar" },
+    { "code": "X3", "name": "Pekerjaan Tapak / Hardscape" },
+    { "code": "X4", "name": "Pekerjaan Lanskap & Pagar" }
+  ],
+  "labor": [
+    { "code": "XL-PEKERJA", "name": "Pekerja",       "unit": "OH", "price": 130000 },
+    { "code": "XL-TUKANG",  "name": "Tukang batu",   "unit": "OH", "price": 165000 },
+    { "code": "XL-KAYU",    "name": "Tukang kayu",   "unit": "OH", "price": 165000 },
+    { "code": "XL-BESI",    "name": "Tukang besi",   "unit": "OH", "price": 170000 },
+    { "code": "XL-MANDOR",  "name": "Mandor",        "unit": "OH", "price": 200000 }
+  ],
+  "material": [
+    { "code": "X-GENTENG",   "name": "Genteng beton flat",           "unit": "bh",  "price": 9500 },
+    { "code": "X-NOK",       "name": "Genteng nok / jurai",          "unit": "bh",  "price": 22000 },
+    { "code": "X-RENGKA",    "name": "Rangka baja ringan C75",       "unit": "m2",  "price": 68000 },
+    { "code": "X-METAL",     "name": "Atap metal sheet 0,4 mm",      "unit": "m2",  "price": 145000 },
+    { "code": "X-POLY",      "name": "Polycarbonate 5 mm",           "unit": "m2",  "price": 220000 },
+    { "code": "X-HOLLOW",    "name": "Hollow galvanis 40x40",        "unit": "btg", "price": 95000 },
+    { "code": "X-TALANG",    "name": "Talang PVC 4 inci",            "unit": "m",   "price": 45000 },
+    { "code": "X-BRACKET",   "name": "Bracket talang",               "unit": "bh",  "price": 4500 },
+    { "code": "X-LISPLANG",  "name": "Lisplang GRC 200 mm",          "unit": "m",   "price": 52000 },
+    { "code": "X-SEMEN",     "name": "Semen Portland 50 kg",         "unit": "sak", "price": 72000 },
+    { "code": "X-PASIR",     "name": "Pasir pasang",                 "unit": "m3",  "price": 265000 },
+    { "code": "X-CAT-FASAD", "name": "Cat fasad elastomer",          "unit": "kg",  "price": 72000 },
+    { "code": "X-PAVING",    "name": "Paving block K-300 6 cm",      "unit": "m2",  "price": 85000 },
+    { "code": "X-KANSTIN",   "name": "Kanstin beton 10x20",          "unit": "bh",  "price": 32000 },
+    { "code": "X-BATA",      "name": "Bata ringan + perekat",        "unit": "m2",  "price": 78000 },
+    { "code": "X-TOPSOIL",   "name": "Tanah subur / top soil",       "unit": "m3",  "price": 195000 },
+    { "code": "X-RUMPUT",    "name": "Rumput gajah mini",            "unit": "m2",  "price": 25000 },
+    { "code": "X-TANAMAN",   "name": "Tanaman hias sedang",          "unit": "btg", "price": 65000 },
+    { "code": "X-PAKU",      "name": "Paku & sekrup atap",           "unit": "kg",  "price": 21000 }
+  ],
+  "work_items": [
+    {
+      "code": "AHSP-EXT-RANGKA-ATAP", "group": "X1", "name": "Rangka atap baja ringan",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 8.1 (baja ringan)", "markup_pct": 14,
+      "components": [
+        { "ref": "X-RENGKA", "coef": 1.05 }, { "ref": "X-PAKU", "coef": 0.1 },
+        { "ref": "XL-BESI", "coef": 0.05 }, { "ref": "XL-PEKERJA", "coef": 0.06 },
+        { "ref": "XL-MANDOR", "coef": 0.006 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-ATAP-GENTENG", "group": "X1", "name": "Penutup atap genteng beton",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 8.2", "markup_pct": 14,
+      "components": [
+        { "ref": "X-GENTENG", "coef": 11.5 }, { "ref": "X-NOK", "coef": 0.35 },
+        { "ref": "XL-KAYU", "coef": 0.06 }, { "ref": "XL-PEKERJA", "coef": 0.08 },
+        { "ref": "XL-MANDOR", "coef": 0.008 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-ATAP-METAL", "group": "X1", "name": "Penutup atap metal sheet",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 8.2", "markup_pct": 14,
+      "components": [
+        { "ref": "X-METAL", "coef": 1.05 }, { "ref": "X-PAKU", "coef": 0.12 },
+        { "ref": "XL-BESI", "coef": 0.05 }, { "ref": "XL-PEKERJA", "coef": 0.06 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-TALANG", "group": "X1", "name": "Talang & pipa tegak air hujan",
+      "unit": "m", "ahsp_ref": "AHSP-2016 8.3", "markup_pct": 15,
+      "components": [
+        { "ref": "X-TALANG", "coef": 1.0 }, { "ref": "X-BRACKET", "coef": 2.0 },
+        { "ref": "XL-PEKERJA", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-LISPLANG", "group": "X1", "name": "Lisplang GRC tepi atap",
+      "unit": "m", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "X-LISPLANG", "coef": 1.05 }, { "ref": "X-PAKU", "coef": 0.05 },
+        { "ref": "XL-KAYU", "coef": 0.06 }, { "ref": "XL-PEKERJA", "coef": 0.04 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-KANOPI", "group": "X1", "name": "Kanopi rangka hollow + polycarbonate",
+      "unit": "m2", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "X-POLY", "coef": 1.05 }, { "ref": "X-HOLLOW", "coef": 0.6 },
+        { "ref": "XL-BESI", "coef": 0.12 }, { "ref": "XL-PEKERJA", "coef": 0.1 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-ACI-FASAD", "group": "X2", "name": "Plester & aci dinding luar",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 5.2", "markup_pct": 12,
+      "components": [
+        { "ref": "X-SEMEN", "coef": 0.15 }, { "ref": "X-PASIR", "coef": 0.022 },
+        { "ref": "XL-TUKANG", "coef": 0.22 }, { "ref": "XL-PEKERJA", "coef": 0.12 },
+        { "ref": "XL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-CAT-FASAD", "group": "X2", "name": "Pengecatan fasad elastomer (2 lapis)",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 5.6", "markup_pct": 12,
+      "components": [
+        { "ref": "X-CAT-FASAD", "coef": 0.35 }, { "ref": "XL-TUKANG", "coef": 0.06 },
+        { "ref": "XL-PEKERJA", "coef": 0.03 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-PAVING", "group": "X3", "name": "Paving block + pasir alas",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 9.1", "markup_pct": 14,
+      "components": [
+        { "ref": "X-PAVING", "coef": 1.05 }, { "ref": "X-PASIR", "coef": 0.08 },
+        { "ref": "XL-TUKANG", "coef": 0.12 }, { "ref": "XL-PEKERJA", "coef": 0.15 },
+        { "ref": "XL-MANDOR", "coef": 0.015 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-KANSTIN", "group": "X3", "name": "Kanstin beton pengunci paving",
+      "unit": "m", "ahsp_ref": "-", "markup_pct": 14,
+      "components": [
+        { "ref": "X-KANSTIN", "coef": 5.0 }, { "ref": "X-SEMEN", "coef": 0.04 },
+        { "ref": "XL-TUKANG", "coef": 0.05 }, { "ref": "XL-PEKERJA", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-PAGAR-BATA", "group": "X4", "name": "Pagar dinding bata ringan + plester",
+      "unit": "m2", "ahsp_ref": "AHSP-2016 4.1", "markup_pct": 13,
+      "components": [
+        { "ref": "X-BATA", "coef": 1.0 }, { "ref": "X-SEMEN", "coef": 0.12 },
+        { "ref": "X-PASIR", "coef": 0.02 }, { "ref": "XL-TUKANG", "coef": 0.3 },
+        { "ref": "XL-PEKERJA", "coef": 0.2 }
+      ]
+    },
+    {
+      "code": "AHSP-EXT-TAMAN", "group": "X4", "name": "Lanskap: top soil + rumput + tanaman",
+      "unit": "m2", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "X-TOPSOIL", "coef": 0.12 }, { "ref": "X-RUMPUT", "coef": 0.9 },
+        { "ref": "X-TANAMAN", "coef": 0.15 }, { "ref": "XL-PEKERJA", "coef": 0.12 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "kind": "piping",
+    "spec_version": "1.0",
+    "id": "PRJ-PIP-2026-09",
+    "name": "Piping Utilitas Air Proses - WTP Mini",
+    "client": "CV Sumber Rejeki",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Piping & Utilitas",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-piping.json",
+    "note": "Takeoff dari pipe line list hasil desain proses. Tidak ada analisis tegangan pipa."
+  },
+  "defaults": { "support_spacing_m": 3.0, "material": "CS Sch-40" },
+  "lines": [
+    { "id": "L-01", "service": "Air baku dari sumur", "nps": 100, "material": "CS Sch-40",
+      "length_m": 85, "valves": 3, "insulation": false, "support_spacing_m": 3.0 },
+    { "id": "L-02", "service": "Air bersih ke tandon", "nps": 80, "material": "CS Sch-40",
+      "length_m": 62, "valves": 2, "insulation": false, "support_spacing_m": 3.0 },
+    { "id": "L-03", "service": "Backwash filter", "nps": 50, "material": "CS Sch-40",
+      "length_m": 28, "valves": 2, "insulation": false, "support_spacing_m": 2.5 },
+    { "id": "L-04", "service": "Line steam (insulasi)", "nps": 50, "material": "A106 Gr.B",
+      "length_m": 40, "valves": 1, "insulation": true, "insul_od_m": 0.22,
+      "support_spacing_m": 2.5 },
+    { "id": "L-05", "service": "Header distribusi", "nps": 150, "material": "CS Sch-40",
+      "length_m": 34, "valves": 1, "insulation": false, "support_spacing_m": 4.0 }
+  ],
+  "testing": { "hydrotest": true, "flushing": true }
+}

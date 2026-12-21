@@ -1,0 +1,12 @@
+{
+  "id": "PRJ-2026-101",
+  "name": "Paket Jalan & Jembatan Kedungwaru",
+  "client": "Dinas PUPR Kabupaten Mojokerto",
+  "location": "Mojosari - Kedungwaru, Mojokerto",
+  "notes": "Contoh proyek infrastruktur: peningkatan jalan 1,2 km + jembatan bentang 30 m.",
+  "cost_policy": { "overhead_pct": 10, "contingency_pct": 5, "ppn_pct": 11, "rounding": 1000 },
+  "modules": [
+    { "kind": "jalan", "spec": "spec/examples/jalan-project.json" },
+    { "kind": "jembatan", "spec": "spec/examples/jembatan-project.json" }
+  ]
+}

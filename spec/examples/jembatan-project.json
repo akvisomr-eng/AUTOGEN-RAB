@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "kind": "jembatan",
+    "spec_version": "1.0",
+    "id": "PRJ-JBT-2026-04",
+    "name": "Jembatan Kali Brantas Desa Kedungwaru - Bentang 30 m",
+    "client": "Dinas PU Bina Marga Kabupaten Mojokerto",
+    "location": "Kedungwaru, Mojokerto, Jawa Timur",
+    "discipline": "Jembatan",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-jembatan.json",
+    "note": "Bangunan atas PCI girder 30 m, 5 girder. Dimensi dari desain; modul menghitung kuantitas dan gambar skematik."
+  },
+
+  "bridge": {
+    "span_m": 30,
+    "width_m": 8.0,
+    "sidewalk_m": 1.0,
+    "deck_thickness_mm": 250,
+    "deck_rebar_kg_m3": 120,
+    "girder_count": 5,
+    "girder_type": "pc_i",
+    "girder_length_m": 30,
+    "girder_height_mm": 1500,
+    "girder_web_mm": 200,
+    "girder_flange_mm": 600,
+    "girder_bottom_width_mm": 600,
+    "diaphragm_volume_m3": 0.28,
+    "bearing_count": 10
+  },
+
+  "abutments": [
+    {
+      "id": "A1", "name": "Abutment Kiri", "type": "abutment",
+      "width_m": 8.0, "wall_height_m": 6.0, "wall_thickness_m": 1.0,
+      "footing_length_m": 6.0, "footing_width_m": 9.0, "footing_thickness_m": 1.2,
+      "wing_wall": { "length_m": 3.0, "height_m": 6.0, "thickness_m": 0.4 },
+      "rebar_kg_m3": 140,
+      "pile": { "dia_mm": 400, "depth_m": 18, "count": 12 }
+    },
+    {
+      "id": "A2", "name": "Abutment Kanan", "type": "abutment",
+      "width_m": 8.0, "wall_height_m": 5.5, "wall_thickness_m": 1.0,
+      "footing_length_m": 6.0, "footing_width_m": 9.0, "footing_thickness_m": 1.2,
+      "wing_wall": { "length_m": 3.0, "height_m": 5.5, "thickness_m": 0.4 },
+      "rebar_kg_m3": 140,
+      "pile": { "dia_mm": 400, "depth_m": 16, "count": 12 }
+    }
+  ],
+
+  "piers": [],
+
+  "finishing": {
+    "railing_m": 60,
+    "expansion_joint_count": 2,
+    "asphalt_m2": 300
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "meta": {
+    "kind": "elektrikal",
+    "spec_version": "1.0",
+    "id": "PRJ-ELK-2026-07",
+    "name": "Elektrikal Rumah Bapak Santoso",
+    "client": "Bapak Santoso",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Elektrikal & Penerangan",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-elektrikal.json",
+    "note": "Titik lampu & stop kontak diturunkan dari fungsi dan luas tiap ruang. Bila modul interior/model tidak menyediakan data ruang, dipakai 'assumed_rooms' sebagai asumsi yang dicatat di audit trail."
+  },
+  "points": {
+    "area_per_light_point_m2": 9.0,
+    "light_density_scale": 1.0,
+    "outlets_per_function": {
+      "bedroom": 3,
+      "living": 4,
+      "kitchen": 4,
+      "bathroom": 1
+    }
+  },
+  "load": {
+    "va_per_light_point": 60,
+    "va_per_outlet": 200
+  },
+  "protection": {
+    "grounding": 1,
+    "lightning": true
+  },
+  "assumed_rooms": 6,
+  "assumed_area_per_room_m2": 12
+}

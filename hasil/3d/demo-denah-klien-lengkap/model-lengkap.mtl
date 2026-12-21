@@ -1,0 +1,73 @@
+# AutoGen material
+newmtl M_wall
+Kd 0.933 0.941 0.957
+Ka 0.2 0.2 0.2
+newmtl M_window
+Kd 0.525 0.773 0.910
+Ka 0.2 0.2 0.2
+newmtl M_door
+Kd 0.690 0.463 0.235
+Ka 0.2 0.2 0.2
+newmtl M_floor
+Kd 0.776 0.690 0.580
+Ka 0.2 0.2 0.2
+newmtl M_furniture
+Kd 0.502 0.408 0.290
+Ka 0.2 0.2 0.2
+newmtl M_roof
+Kd 0.667 0.298 0.227
+Ka 0.2 0.2 0.2
+newmtl M_footing
+Kd 0.706 0.706 0.706
+Ka 0.2 0.2 0.2
+newmtl M_sloof
+Kd 0.706 0.706 0.706
+Ka 0.2 0.2 0.2
+newmtl M_beam
+Kd 0.706 0.706 0.706
+Ka 0.2 0.2 0.2
+newmtl M_column
+Kd 0.706 0.706 0.706
+Ka 0.2 0.2 0.2
+newmtl M_panel
+Kd 0.424 0.463 0.533
+Ka 0.2 0.2 0.2
+newmtl M_lampu
+Kd 1.000 0.886 0.541
+Ka 0.2 0.2 0.2
+newmtl M_saklar
+Kd 0.914 0.933 0.961
+Ka 0.2 0.2 0.2
+newmtl M_stop_kontak
+Kd 0.784 0.839 0.910
+Ka 0.2 0.2 0.2
+newmtl M_tandon
+Kd 0.337 0.627 0.839
+Ka 0.2 0.2 0.2
+newmtl M_tandon_kaki
+Kd 0.424 0.463 0.533
+Ka 0.2 0.2 0.2
+newmtl M_saniter_floor_drain
+Kd 0.961 0.973 0.988
+Ka 0.2 0.2 0.2
+newmtl M_saniter_tap
+Kd 0.961 0.973 0.988
+Ka 0.2 0.2 0.2
+newmtl M_saniter_sink
+Kd 0.961 0.973 0.988
+Ka 0.2 0.2 0.2
+newmtl M_saniter_closet
+Kd 0.961 0.973 0.988
+Ka 0.2 0.2 0.2
+newmtl M_saniter_washbasin
+Kd 0.961 0.973 0.988
+Ka 0.2 0.2 0.2
+newmtl M_saniter_shower
+Kd 0.961 0.973 0.988
+Ka 0.2 0.2 0.2
+newmtl M_septic
+Kd 0.545 0.502 0.424
+Ka 0.2 0.2 0.2
+newmtl M_resapan
+Kd 0.545 0.502 0.424
+Ka 0.2 0.2 0.2

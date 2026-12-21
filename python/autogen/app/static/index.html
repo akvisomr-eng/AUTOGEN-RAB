@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AutoGen RAB · Dashboard Multi-Disiplin</title>
+<style>
+  :root{
+    --bg:#0a0f1e; --bg2:#0e1526; --panel:#121b2f; --panel2:#17223a;
+    --line:#22304d; --line2:#2c3d5e; --txt:#e8eefc; --dim:#93a4c4; --dim2:#6b7d9e;
+    --acc:#4f8cff; --acc-d:#2a5fd0; --ok:#22d3a6; --warn:#f6b73c; --bad:#ff5d6c;
+    --vio:#a78bfa; --shadow:0 10px 34px rgba(0,0,0,.42);
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 12% -12%, #16305e 0%, transparent 62%),
+      radial-gradient(900px 460px at 92% 4%, #1a2a52 0%, transparent 58%),
+      var(--bg);
+    color:var(--txt); font:14px/1.5 "Segoe UI",Inter,system-ui,-apple-system,Arial,sans-serif;
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--acc); text-decoration:none}
+  h1,h2,h3,h4{margin:0; font-weight:650; letter-spacing:-.2px}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+
+  /* ---------- topbar ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:40; display:flex; align-items:center; gap:18px;
+    padding:12px 22px; background:rgba(10,15,30,.86); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .mark{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(145deg,#4f8cff,#22d3a6); color:#06101f; font-weight:800; font-size:17px;
+    box-shadow:0 6px 18px rgba(79,140,255,.35);
+  }
+  .brand b{font-size:15.5px; letter-spacing:.2px}
+  .brand small{display:block; color:var(--dim); font-size:11.5px; letter-spacing:.4px; text-transform:uppercase}
+  .top-right{margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+  .pill{
+    display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:999px;
+    background:var(--panel); border:1px solid var(--line); color:var(--dim); font-size:12px; white-space:nowrap;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--dim2)}
+  .dot.on{background:var(--ok); box-shadow:0 0 0 4px rgba(34,211,166,.16)}
+  .dot.err{background:var(--bad); box-shadow:0 0 0 4px rgba(255,93,108,.16)}
+
+  /* ---------- shell ---------- */
+  .shell{display:grid; grid-template-columns:308px minmax(0,1fr); gap:20px; padding:20px 22px 40px; max-width:1720px; margin:0 auto}
+  @media (max-width:1080px){ .shell{grid-template-columns:1fr} .rail{position:static!important; max-height:none!important} }
+
+  .rail{position:sticky; top:74px; align-self:start; display:flex; flex-direction:column; gap:14px; max-height:calc(100vh - 96px); overflow:auto; padding-right:2px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--bg2)); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow)}
+  .card-pad{padding:15px 16px}
+  .card h4{font-size:11.5px; text-transform:uppercase; letter-spacing:.9px; color:var(--dim2); margin-bottom:11px; display:flex; align-items:center; gap:8px}
+
+  .proj{width:100%; text-align:left; display:block; padding:11px 12px; margin-bottom:8px; border-radius:11px; cursor:pointer;
+        background:var(--panel2); border:1px solid transparent; color:var(--txt); transition:.15s; font:inherit}
+  .proj:hover{border-color:var(--line2); transform:translateY(-1px)}
+  .proj.sel{border-color:var(--acc); background:linear-gradient(180deg,rgba(79,140,255,.20),rgba(79,140,255,.06)); box-shadow:0 0 0 1px rgba(79,140,255,.32) inset}
+  .proj b{display:block; font-size:13px; font-weight:600; line-height:1.35}
+  .proj span{display:block; color:var(--dim2); font-size:11px; margin-top:3px}
+
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .field{display:flex; flex-direction:column; gap:4px}
+  .field label{font-size:10.5px; color:var(--dim2); text-transform:uppercase; letter-spacing:.6px}
+  .field input{background:#0b1322; border:1px solid var(--line); border-radius:9px; color:var(--txt);
+               padding:8px 9px; font:inherit; font-size:13px}
+  .field input:focus{outline:none; border-color:var(--acc); box-shadow:0 0 0 3px rgba(79,140,255,.16)}
+
+  .modlist{display:flex; flex-direction:column; gap:2px; max-height:230px; overflow:auto}
+  .modrow{display:flex; align-items:center; gap:9px; padding:6px 4px; border-radius:8px}
+  .modrow:hover{background:rgba(255,255,255,.03)}
+  .modrow input{accent-color:var(--acc); width:15px; height:15px}
+  .modrow span{font-size:12.5px; color:var(--dim)}
+  .modrow i{font-style:normal; font-size:11px; color:var(--dim2); margin-left:auto}
+
+  .btn{width:100%; padding:11px 14px; border-radius:11px; border:1px solid var(--acc-d); cursor:pointer;
+       background:linear-gradient(180deg,#5b95ff,#2f6be0); color:#fff; font:inherit; font-weight:650; letter-spacing:.2px;
+       box-shadow:0 8px 20px rgba(47,107,224,.34); transition:.15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.55; cursor:progress; box-shadow:none}
+  .btn.ghost{background:var(--panel2); border-color:var(--line2); color:var(--txt); box-shadow:none}
+  .hint{font-size:11px; color:var(--dim2); line-height:1.45}
+
+  /* ---------- hero / kpi ---------- */
+  .hero{display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:16px}
+  .hero h1{font-size:23px; line-height:1.25}
+  .hero .meta{color:var(--dim); font-size:12.5px; margin-top:5px; display:flex; gap:14px; flex-wrap:wrap}
+  .badges{display:flex; gap:7px; flex-wrap:wrap; margin-top:10px}
+
+  .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; margin-bottom:18px}
+  .kpi{position:relative; overflow:hidden; padding:13px 15px; border-radius:13px; background:linear-gradient(160deg,var(--panel2),#101a2e); border:1px solid var(--line)}
+  .kpi::after{content:""; position:absolute; inset:0 auto 0 0; width:3px; background:var(--acc)}
+  .kpi.g::after{background:var(--ok)} .kpi.w::after{background:var(--warn)} .kpi.v::after{background:var(--vio)}
+  .kpi label{display:block; font-size:10.5px; letter-spacing:.8px; text-transform:uppercase; color:var(--dim2)}
+  .kpi b{display:block; font-weight:700; margin-top:5px; letter-spacing:-.5px;
+         font-size:19px; white-space:nowrap}
+  .kpi small{display:block; color:var(--dim); font-size:11px; margin-top:3px}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex; gap:6px; border-bottom:1px solid var(--line); margin-bottom:16px; flex-wrap:wrap}
+  .tab{background:none; border:none; border-bottom:2px solid transparent; color:var(--dim); padding:10px 14px;
+       font:inherit; font-weight:600; cursor:pointer; border-radius:8px 8px 0 0}
+  .tab:hover{color:var(--txt); background:rgba(255,255,255,.03)}
+  .tab[aria-selected="true"]{color:#fff; border-bottom-color:var(--acc); background:linear-gradient(180deg,rgba(79,140,255,.16),transparent)}
+  .tab i{font-style:normal; font-size:11px; background:var(--panel2); border:1px solid var(--line); padding:1px 6px; border-radius:999px; margin-left:6px; color:var(--dim)}
+  section[hidden]{display:none!important}
+
+  /* ---------- module cards ---------- */
+  .grouphead{display:flex; align-items:center; gap:12px; margin:20px 0 10px}
+  .grouphead:first-child{margin-top:0}
+  .grouphead h3{font-size:13px; text-transform:uppercase; letter-spacing:1px; color:var(--dim)}
+  .grouphead .rule{flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent)}
+  .grouphead .sum{font-size:12px; color:var(--dim)}
+
+  .mgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:13px}
+  .mcard{display:flex; flex-direction:column; gap:10px; padding:15px; border-radius:13px;
+         background:linear-gradient(165deg,var(--panel2),#0f182b); border:1px solid var(--line); transition:.16s}
+  .mcard:hover{transform:translateY(-2px); border-color:var(--line2); box-shadow:0 14px 30px rgba(0,0,0,.34)}
+  .mcard.off{opacity:.62}
+  .mhead{display:flex; align-items:flex-start; gap:11px}
+  .micon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px;
+         background:rgba(79,140,255,.14); border:1px solid rgba(79,140,255,.32); color:#9fc0ff; flex:none}
+  .mhead b{font-size:14px; display:block; line-height:1.3}
+  .mhead span{font-size:11px; color:var(--dim2); letter-spacing:.4px}
+  .mhead .badge{margin-left:auto}
+  .mdesc{font-size:12px; color:var(--dim); line-height:1.45; margin:0}
+  .ports{display:flex; flex-wrap:wrap; gap:5px}
+  .chip{font-size:10.5px; padding:3px 8px; border-radius:999px; border:1px solid var(--line2); color:var(--dim); background:#0d1626; white-space:nowrap}
+  .chip.out{border-color:rgba(34,211,166,.45); color:#7dffd8; background:rgba(34,211,166,.10)}
+  .chip.in{border-color:rgba(167,139,250,.45); color:#c9b8ff; background:rgba(167,139,250,.10)}
+  .chip.plainmeg{color:var(--dim2)}
+  .mstats{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--dim)}
+  .mstats b{font-size:14px; color:var(--txt)}
+  .bar{height:6px; border-radius:99px; background:#0b1322; overflow:hidden; border:1px solid var(--line)}
+  .bar i{display:block; height:100%; background:linear-gradient(90deg,var(--acc),var(--ok))}
+  .badge{font-size:10.5px; padding:3px 8px; border-radius:999px; border:1px solid var(--line2); color:var(--dim); white-space:nowrap}
+  .badge.ok{border-color:rgba(34,211,166,.5); color:#7dffd8; background:rgba(34,211,166,.1)}
+  .badge.bad{border-color:rgba(255,93,108,.5); color:#ffb3bb; background:rgba(255,93,108,.1)}
+  .badge.warn{border-color:rgba(246,183,60,.5); color:#ffdb9a; background:rgba(246,183,60,.1)}
+  .badge.acc{border-color:rgba(79,140,255,.5); color:#b6d0ff; background:rgba(79,140,255,.12)}
+
+  /* ---------- tables ---------- */
+  .tablewrap{overflow:auto; border:1px solid var(--line); border-radius:13px; background:var(--panel); max-height:70vh}
+  table{width:100%; border-collapse:collapse; font-size:12.6px}
+  thead th{position:sticky; top:0; z-index:2; background:#101a2e; text-align:left; padding:10px 11px;
+           font-size:10.5px; letter-spacing:.7px; text-transform:uppercase; color:var(--dim2);
+           border-bottom:1px solid var(--line); white-space:nowrap; font-weight:600}
+  tbody td{padding:9px 11px; border-bottom:1px solid rgba(34,48,77,.55); vertical-align:top}
+  tbody tr:hover{background:rgba(79,140,255,.05)}
+  tbody tr:last-child td{border-bottom:none}
+  .num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .tfoot td{background:#0d1626; font-weight:700; border-top:1px solid var(--line2); position:sticky; bottom:0}
+  .sub{display:block; color:var(--dim2); font-size:11px; margin-top:2px}
+  .tag{font-size:10px; padding:2px 6px; border-radius:6px; background:#0d1626; border:1px solid var(--line); color:var(--dim); white-space:nowrap}
+  .tag.b{color:#b6d0ff; border-color:rgba(79,140,255,.4)}
+  .tag.g{color:#7dffd8; border-color:rgba(34,211,166,.4)}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex; gap:9px; flex-wrap:wrap; align-items:center; margin-bottom:12px}
+  .toolbar input[type=search],.toolbar select{background:#0b1322; border:1px solid var(--line); color:var(--txt);
+        border-radius:9px; padding:8px 11px; font:inherit; font-size:12.5px; min-width:150px}
+  .toolbar input[type=search]{min-width:250px}
+  .toolbar select:focus,.toolbar input:focus{outline:none; border-color:var(--acc)}
+  .toolbar .spacer{flex:1}
+  .toolbar .res{font-size:12px; color:var(--dim2)}
+
+  /* ---------- integration ---------- */
+  .intgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:13px; margin-bottom:16px}
+  .facts{display:grid; grid-template-columns:1fr 1fr; gap:9px}
+  .fact{background:#0d1626; border:1px solid var(--line); border-radius:10px; padding:9px 11px}
+  .fact label{display:block; font-size:10px; letter-spacing:.6px; text-transform:uppercase; color:var(--dim2)}
+  .fact b{font-size:14px; display:block; margin-top:2px}
+  .chain{display:flex; flex-direction:column; gap:9px}
+  .link{display:grid; grid-template-columns:132px 1fr 132px; gap:11px; align-items:center;
+        background:#0d1626; border:1px solid var(--line); border-radius:11px; padding:10px 12px}
+  .link .node{font-size:11.5px; font-weight:650; padding:5px 9px; border-radius:8px; text-align:center;
+              border:1px solid rgba(79,140,255,.4); background:rgba(79,140,255,.12); color:#c3d7ff; overflow:hidden; text-overflow:ellipsis}
+  .link .node.t{border-color:rgba(34,211,166,.42); background:rgba(34,211,166,.10); color:#a9ffe6}
+  .link .mid{min-width:0}
+  .link .mid b{font-size:12.5px; display:block}
+  .link .mid span{font-size:11px; color:var(--dim2); display:block; margin-top:2px}
+  .link .qty{font-size:11px; color:var(--acc); font-variant-numeric:tabular-nums}
+  .arrowrow{display:flex; align-items:center; gap:8px; color:var(--dim2); font-size:11px}
+  .empty{padding:30px; text-align:center; color:var(--dim2); font-size:13px}
+
+  /* ---------- files ---------- */
+  .filelist{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:9px}
+  .file{display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:11px; background:var(--panel2);
+        border:1px solid var(--line); color:var(--txt); font-size:12.5px; transition:.15s}
+  .file:hover{border-color:var(--acc); transform:translateY(-1px)}
+  .file .ext{font-size:9.5px; font-weight:700; letter-spacing:.5px; width:36px; height:26px; border-radius:6px;
+             display:grid; place-items:center; background:#0b1322; border:1px solid var(--line2); color:var(--dim)}
+  .file .ext.xlsx{color:#7dffd8; border-color:rgba(34,211,166,.4)}
+  .file .ext.dxf{color:#b6d0ff; border-color:rgba(79,140,255,.4)}
+  .file .ext.json{color:#ffdb9a; border-color:rgba(246,183,60,.4)}
+  .file span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+  /* ---------- denah -> 3D ---------- */
+  .steps{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px}
+  .step{display:flex; align-items:center; gap:9px; padding:9px 13px; border-radius:11px;
+        background:var(--panel2); border:1px solid var(--line); font-size:12.5px; color:var(--dim)}
+  .step.on{border-color:var(--acc); color:#fff; background:linear-gradient(180deg,rgba(79,140,255,.18),rgba(79,140,255,.05))}
+  .step.done{border-color:rgba(34,211,166,.5); color:#a9ffe6}
+  .step b{display:grid; place-items:center; width:20px;height:20px;border-radius:50%;
+          background:#0b1322; border:1px solid var(--line2); font-size:11px}
+  .drop{border:1.5px dashed var(--line2); border-radius:13px; padding:26px 18px; text-align:center;
+        background:#0c1526; transition:.15s; cursor:pointer}
+  .drop:hover,.drop.over{border-color:var(--acc); background:rgba(79,140,255,.07)}
+  .drop b{display:block; font-size:14px; margin-bottom:4px}
+  .drop span{color:var(--dim2); font-size:12px}
+  .drop input{display:none}
+  .split{display:grid; grid-template-columns:minmax(280px,1fr) minmax(320px,1.15fr); gap:14px}
+  @media (max-width:900px){ .split{grid-template-columns:1fr} }
+  .imgbox{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff;
+          display:grid; place-items:center; min-height:220px}
+  .imgbox img{width:100%; height:auto; display:block}
+  .roomtable{width:100%; border-collapse:collapse; font-size:12.4px}
+  .roomtable th{text-align:left; font-size:10px; letter-spacing:.6px; text-transform:uppercase;
+                color:var(--dim2); padding:6px 8px; border-bottom:1px solid var(--line)}
+  .roomtable td{padding:5px 6px; border-bottom:1px solid rgba(34,48,77,.5)}
+  .roomtable input,.roomtable select{width:100%; background:#0b1322; border:1px solid var(--line);
+      color:var(--txt); border-radius:7px; padding:5px 7px; font:inherit; font-size:12.2px}
+  .roomtable input:focus,.roomtable select:focus{outline:none; border-color:var(--acc)}
+  .toggles{display:flex; flex-wrap:wrap; gap:12px; margin:10px 0}
+  .tg{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--dim)}
+  .tg input{accent-color:var(--acc); width:15px;height:15px}
+  .modelsvg{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0b1020}
+  .modelsvg img{width:100%; display:block}
+  .dlgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:9px; margin-top:10px}
+  .howto{background:#0b1322; border:1px solid var(--line); border-radius:11px; padding:12px 14px;
+         font-size:12.2px; color:var(--dim); line-height:1.65}
+  .howto code{color:#c3d7ff; background:#0d1626; padding:1px 5px; border-radius:5px}
+  .kpis.small{grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin-bottom:12px}
+  .kpis.small .kpi b{font-size:15px}
+
+  /* ---------- misc ---------- */
+  .note{border-radius:11px; padding:11px 13px; font-size:12.3px; line-height:1.5; border:1px solid; margin-bottom:11px}
+  .note.warn{background:rgba(246,183,60,.08); border-color:rgba(246,183,60,.4); color:#ffdfa6}
+  .note.bad{background:rgba(255,93,108,.08); border-color:rgba(255,93,108,.42); color:#ffc2c8}
+  .note.ok{background:rgba(34,211,166,.07); border-color:rgba(34,211,166,.36); color:#a9ffe6}
+  .chip{background:rgba(96,165,250,.10);border:1px solid rgba(96,165,250,.32);color:#cfe3ff;
+    border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer}
+  .chip:hover{background:rgba(96,165,250,.2)}
+  .chip.on{background:#2563eb;border-color:#2563eb;color:#fff}
+  .note.info{background:rgba(96,165,250,.08); border-color:rgba(96,165,250,.36); color:#cfe3ff}
+  .note b{display:block; margin-bottom:3px}
+  .note ul{margin:4px 0 0; padding-left:18px} .note li{margin:2px 0}
+  footer{max-width:1720px; margin:0 auto; padding:14px 22px 34px; color:var(--dim2); font-size:11.5px;
+         display:flex; gap:16px; flex-wrap:wrap; border-top:1px solid var(--line)}
+  .spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+           animation:sp .7s linear infinite; display:inline-block; vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .skel{height:64px; border-radius:11px; background:linear-gradient(90deg,#131c30,#1a2540,#131c30);
+        background-size:200% 100%; animation:sk 1.3s linear infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#24314d;border-radius:9px}
+  ::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">AR</div>
+    <div>
+      <b>AutoGen RAB</b>
+      <small>Enterprise · Dashboard Multi-Disiplin</small>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="pill"><span class="dot" id="apiDot"></span><span id="apiState">menghubungkan…</span></span>
+    <span class="pill" id="pillModules">— modul</span>
+    <span class="pill" id="pillProjects">— proyek</span>
+    <span class="pill mono" id="pillVersion">v1.0</span>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="card card-pad">
+      <h4>Proyek</h4>
+      <div id="projectList"><div class="skel" style="height:52px;margin-bottom:8px"></div><div class="skel" style="height:52px"></div></div>
+    </div>
+
+    <div class="card card-pad">
+      <h4>Modul yang dijalankan</h4>
+      <div class="modlist" id="modulePicker"><div class="hint">Memuat modul…</div></div>
+      <div class="hint" style="margin-top:8px">Urutan eksekusi ditentukan otomatis dari kontrak <code>provides</code>/<code>requires</code>.</div>
+    </div>
+
+    <div class="card card-pad">
+      <h4>Kebijakan Biaya</h4>
+      <div class="grid2">
+        <div class="field"><label>Overhead %</label><input id="polOverhead" type="number" step="0.5" min="0" value="8"></div>
+        <div class="field"><label>Kontingensi %</label><input id="polCont" type="number" step="0.5" min="0" value="5"></div>
+        <div class="field"><label>PPN %</label><input id="polPpn" type="number" step="0.5" min="0" value="11"></div>
+        <div class="field"><label>Pembulatan</label><input id="polRound" type="number" step="1000" min="1" value="1000"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="runBtn">Hitung RAB Terintegrasi</button>
+    <div class="hint" id="railStatus">Pilih proyek lalu jalankan perhitungan.</div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div style="min-width:0;flex:1">
+        <h1 id="projectName">Belum ada proyek dipilih</h1>
+        <div class="meta" id="projectMeta"></div>
+        <div class="badges" id="projectBadges"></div>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis">
+      <div class="kpi"><label>Grand Total</label><b>—</b><small>termasuk overhead, kontingensi, PPN</small></div>
+      <div class="kpi g"><label>Subtotal</label><b>—</b><small>harga pokok pekerjaan</small></div>
+      <div class="kpi w"><label>Item RAB</label><b>—</b><small>baris harga</small></div>
+      <div class="kpi v"><label>Modul Aktif</label><b>—</b><small>disiplin dijalankan</small></div>
+      <div class="kpi"><label>Tautan Integrasi</label><b>—</b><small>turunan lintas modul</small></div>
+      <div class="kpi g"><label>Elemen Model</label><b>—</b><small>objek BIM terhitung</small></div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="dash" aria-selected="true">Dashboard <i id="tabN1">0</i></button>
+      <button class="tab" role="tab" data-tab="rab" aria-selected="false">RAB Detail <i id="tabN2">0</i></button>
+      <button class="tab" role="tab" data-tab="int" aria-selected="false">Integrasi &amp; Audit <i id="tabN3">0</i></button>
+      <button class="tab" role="tab" data-tab="files" aria-selected="false">Berkas Keluaran <i id="tabN4">0</i></button>
+      <button class="tab" role="tab" data-tab="denah" aria-selected="false">Denah → 3D <i id="tabN5">✨</i></button>
+      <button class="tab" role="tab" data-tab="model3d" aria-selected="false">Model 3D Interaktif <i id="tabN6">360°</i></button>
+    </nav>
+
+    <section id="tab-dash">
+      <div id="dashNotes"></div>
+      <div id="moduleGroups"><div class="skel" style="height:150px"></div></div>
+    </section>
+
+    <section id="tab-rab" hidden>
+      <div class="toolbar">
+        <input type="search" id="fSearch" placeholder="Cari uraian / kode AHSP / ruang…">
+        <select id="fModule"><option value="">Semua modul</option></select>
+        <select id="fGroup"><option value="">Semua kelompok</option></select>
+        <span class="spacer"></span>
+        <span class="res" id="rabRes">—</span>
+        <button class="btn ghost" id="csvBtn" style="width:auto;padding:8px 12px;font-size:12.5px">Unduh CSV</button>
+      </div>
+      <div class="tablewrap">
+        <table id="rabTable">
+          <thead><tr>
+            <th style="width:38px">#</th><th>Modul</th><th>Kelompok / Uraian</th><th>Asal / Turunan</th>
+            <th class="num">Volume</th><th>Sat.</th><th class="num">Harga Satuan</th><th class="num">Jumlah</th>
+          </tr></thead>
+          <tbody id="rabBody"><tr><td colspan="8" class="empty">Belum ada hasil. Jalankan perhitungan.</td></tr></tbody>
+          <tfoot id="rabFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <section id="tab-int" hidden>
+      <div id="intNotes"></div>
+      <div class="intgrid">
+        <div class="card card-pad">
+          <h4>Model Proyek Bersama</h4>
+          <div id="modelFacts"><div class="hint">Belum ada data model.</div></div>
+        </div>
+        <div class="card card-pad">
+          <h4>Kontrak Port</h4>
+          <div class="tablewrap" style="max-height:340px">
+            <table><thead><tr><th>Port</th><th>Penyedia</th><th>Pemakai</th></tr></thead>
+            <tbody id="portBody"><tr><td colspan="3" class="empty">—</td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+      <h3 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:6px 0 10px">
+        Jejak Audit Turunan Lintas Modul</h3>
+      <div class="chain" id="chainBody"><div class="empty">Belum ada jejak integrasi pada run ini.</div></div>
+    </section>
+
+    <section id="tab-denah" hidden>
+      <div class="steps" id="denahSteps">
+        <div class="step on" data-step="1"><b>1</b> Unggah denah</div>
+        <div class="step" data-step="2"><b>2</b> Verifikasi &amp; parameter</div>
+        <div class="step" data-step="3"><b>3</b> Model 3D + RAB</div>
+      </div>
+      <div id="denahNotes"></div>
+
+      <div class="card card-pad" id="denahStep1">
+        <h4>Langkah 1 — masukkan gambar denah</h4>
+        <label class="drop" id="dropZone">
+          <b>Klik untuk pilih berkas, atau tarik ke sini</b>
+          <span>DXF · PDF · PNG · JPG · BMP · TIF &nbsp;|&nbsp; DWG perlu konverter ODA (atau simpan sebagai DXF)</span>
+          <input type="file" id="fileInput" accept=".dxf,.pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.dwg">
+        </label>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:center">
+          <button class="btn ghost" id="sampleBtn" style="width:auto;padding:9px 14px">Pakai denah contoh (DXF)</button>
+          <span class="hint" id="uploadHint">Belum ada berkas.</span>
+        </div>
+        <details style="margin-top:12px">
+          <summary class="hint" style="cursor:pointer">Parameter pembacaan (skala &amp; kalibrasi)</summary>
+          <div class="grid2" style="margin-top:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+            <div class="field"><label>Skala raster (mm/px)</label><input id="pMmPx" type="number" step="0.1" placeholder="mis. 20"></div>
+            <div class="field"><label>Panjang acuan (px)</label><input id="pKnownPx" type="number" step="0.1" placeholder="mis. 480"></div>
+            <div class="field"><label>Panjang acuan (mm)</label><input id="pKnownMm" type="number" step="1" placeholder="mis. 9600"></div>
+            <div class="field"><label>Skala plot PDF (1:n)</label><input id="pPlot" type="number" step="1" value="100"></div>
+            <div class="field"><label>Halaman PDF</label><input id="pPage" type="number" step="1" value="0"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card card-pad" id="denahStep2" hidden>
+        <h4>Langkah 2 — verifikasi hasil baca (wajib)</h4>
+        <div class="split">
+          <div>
+            <div class="imgbox" id="denahPreview"><span class="hint">Pratinjau denah</span></div>
+            <div class="hint" style="margin-top:8px">Garis biru = dinding terbaca. Periksa apakah semua dinding terdeteksi.</div>
+          </div>
+          <div>
+            <div class="kpis small" id="denahStats"></div>
+            <div style="max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:11px">
+              <table class="roomtable">
+                <thead><tr><th style="width:52px">Ruang</th><th>Nama (boleh diubah)</th><th style="width:120px">Fungsi</th><th style="width:70px" class="num">m²</th></tr></thead>
+                <tbody id="roomEditor"></tbody>
+              </table>
+            </div>
+            <div class="grid2" style="margin-top:10px;grid-template-columns:1.4fr 1fr 1fr">
+              <div class="field"><label>Nama proyek</label><input id="pName" type="text" placeholder="Rumah Bapak X"></div>
+              <div class="field"><label>Tinggi dinding (mm)</label><input id="pWallH" type="number" step="50" value="3200"></div>
+              <div class="field"><label>Tinggi plafon (mm)</label><input id="pCeilH" type="number" step="50" value="2800"></div>
+            </div>
+            <div class="toggles">
+              <label class="tg"><input type="checkbox" id="oRoof"> Atap pelana</label>
+              <label class="tg"><input type="checkbox" id="oCeiling"> Plafon</label>
+              <label class="tg"><input type="checkbox" id="oFurn" checked> Furnitur</label>
+              <label class="tg"><input type="checkbox" id="oDoor" checked> Daun pintu</label>
+              <label class="tg"><input type="checkbox" id="oGlass" checked> Kaca jendela</label>
+              <label class="tg"><input type="checkbox" id="oLabels" checked> Label ruang</label>
+            </div>
+            <p class="hint" style="margin:8px 0 0">Furnitur = massa standar per fungsi ruang
+              (kasur, lemari, meja dapur, kloset, mesin cuci) supaya model punya skala —
+              bukan furnitur yang dibaca dari gambar.</p>
+            <button class="btn" id="build3dBtn">Bangun model 3D</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad" id="denahStep3" hidden>
+        <h4>Langkah 3 — model 3D siap dipakai di SketchUp</h4>
+        <div class="modelsvg" id="modelPreview"></div>
+        <div class="kpis small" id="modelStats" style="margin-top:12px"></div>
+        <div class="dlgrid" id="modelFiles"></div>
+        <div class="howto" style="margin-top:12px">
+          <b style="color:#fff">Cara membuka di SketchUp (2 pilihan)</b><br>
+          <b>A. Skrip native (paling baik)</b> — buka SketchUp → <code>Window → Ruby Console</code> →
+          ketik <code>load 'PATH/denah-xxx.rb'</code> (garis miring <code>/</code>).
+          Dinding langsung menjadi solid, ada layer (AUTOGEN-DINDING, -LANTAI, -PINTU, …),
+          label ruang, dan 3 scene kamera.<br>
+          <b>B. Impor COLLADA</b> — <code>File → Import → .dae</code> (meter, Z ke atas).
+          Cocok kalau tidak ingin menyentuh Ruby Console.<br>
+          <span class="hint">.obj disediakan untuk software lain (Blender/Rhino/3ds Max).</span>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;align-items:flex-end">
+          <div class="field" style="min-width:260px;flex:1">
+            <label>Nama proyek untuk RAB</label>
+            <input id="pName2" type="text" placeholder="Nama proyek">
+          </div>
+          <button class="btn" id="mkProjectBtn" style="width:auto;padding:10px 16px">Jadikan proyek &amp; hitung RAB</button>
+          <button class="btn ghost" id="viewer3dBtn" style="width:auto;padding:10px 16px"
+            onclick="openDraftInViewer()">Lihat di viewer 3D interaktif (struktur &amp; MEP)</button>
+          <button class="btn ghost" id="againBtn" style="width:auto;padding:10px 16px">Ulangi dengan berkas lain</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-model3d" hidden>
+      <div class="card card-pad" style="margin-bottom:14px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+          <div class="field" style="min-width:230px">
+            <label>Proyek</label>
+            <select id="v3Project"><option value="">Memuat…</option></select>
+          </div>
+          <div class="field" style="min-width:150px">
+            <label>&nbsp;</label>
+            <button class="btn" id="v3Load" style="width:100%">Muat model 3D</button>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;padding-bottom:6px">
+            <label class="tg"><input type="checkbox" id="v3Roof"> Atap</label>
+            <label class="tg"><input type="checkbox" id="v3Ceiling"> Plafon</label>
+            <label class="tg"><input type="checkbox" id="v3Furn" checked> Furnitur</label>
+            <label class="tg"><input type="checkbox" id="v3Struct" checked> Struktur</label>
+            <label class="tg"><input type="checkbox" id="v3Rebar" checked> Pembesian</label>
+            <label class="tg"><input type="checkbox" id="v3Mep" checked> MEP</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding:12px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <span id="v3Cameras" style="display:flex;gap:6px;flex-wrap:wrap"></span>
+          <span style="flex:1"></span>
+          <button class="btn ghost" id="v3Spin" style="width:auto;padding:7px 12px">Putar 360°</button>
+          <button class="btn ghost" id="v3Ghost" style="width:auto;padding:7px 12px">Dinding tembus pandang</button>
+          <button class="btn ghost" id="v3Reset" style="width:auto;padding:7px 12px">Reset kamera</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 250px;gap:12px">
+          <div style="position:relative;height:620px;border-radius:14px;overflow:hidden;border:1px solid var(--line)">
+            <canvas id="viewer3dCanvas" style="width:100%;height:100%;display:block;cursor:grab"></canvas>
+            <div id="v3Hint" style="position:absolute;left:12px;bottom:12px;font-size:11px;color:#9fb3d1;background:rgba(8,16,28,.66);padding:6px 10px;border-radius:8px">
+              Geser = orbit 360° · roda = zoom · Shift/klik kanan = geser tampilan
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;letter-spacing:.12em;color:var(--dim);margin-bottom:8px">LAPISAN</div>
+            <div id="v3Layers" style="display:flex;flex-direction:column;gap:6px;font-size:12px"></div>
+            <div style="font-size:11px;letter-spacing:.12em;color:var(--dim);margin:14px 0 8px">MODEL</div>
+            <div id="v3Stats" style="font-size:12px;color:#cfe0f7;display:flex;flex-direction:column;gap:5px"></div>
+            <div id="v3Downloads" class="dlgrid" style="margin-top:12px"></div>
+          </div>
+        </div>
+        <div id="v3Notes" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section id="tab-files" hidden>
+      <div class="card card-pad" style="margin-bottom:14px" id="xlsxCard"></div>
+      <div class="filelist" id="fileList"><div class="empty">Belum ada berkas.</div></div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <span><b style="color:var(--dim)">AutoGen RAB v1.0</b> — satu model proyek, satu mesin RAB, banyak disiplin.</span>
+  <span>Angka pada UI diambil langsung dari mesin RAB yang sama dengan CLI (<code>autogen rab</code>) — tidak ada perhitungan ganda di browser.</span>
+  <span>Satuan: IDR · Volume bersih + waste sesuai kartu AHSP.</span>
+</footer>
+
+<script src="/static/viewer3d.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   AutoGen RAB · dashboard multi-disiplin
+   Data 100% berasal dari API Python (core/pipeline.py). Browser hanya
+   menampilkan; tidak ada rumus harga di sisi klien.
+   ===================================================================== */
+const S = {
+  projects: [], modules: [], run: null, tab: "dash",
+  sel: null, running: false,
+  filter: { q: "", mod: "", group: "" },
+  denah: { ingest: null, draft: null, model: null, step: 1, busy: false, lastFile: null }
+};
+const ROOM_FN = ["unknown", "living", "bedroom", "kitchen", "bathroom", "laundry",
+                 "office", "service", "corridor", "dining", "storage"];
+const ROOM_FN_LABEL = { unknown: "belum diisi", living: "ruang tamu", bedroom: "kamar tidur",
+  kitchen: "dapur", bathroom: "kamar mandi", laundry: "cuci", office: "kerja",
+  service: "servis", corridor: "koridor", dining: "makan", storage: "gudang" };
+const GROUP_LABEL = { arsitektur: "Arsitektur & Finishing", struktur: "Struktur & Pondasi",
+                      mep: "MEP — Mekanikal, Elektrikal, Plumbing", sipil: "Sipil & Prasarana" };
+const GROUP_ORDER = ["arsitektur", "struktur", "mep", "sipil"];
+
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rp  = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+const num = (n, d = 2) => (Number(n) || 0).toLocaleString("id-ID", { maximumFractionDigits: d });
+const pct = (n) => (Number(n) * 100).toFixed(1).replace(".", ",") + "%";
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const txt = await res.text();
+  let data;
+  try { data = JSON.parse(txt); } catch (e) { throw new Error("Respons bukan JSON: " + txt.slice(0, 160)); }
+  if (!res.ok || data.error) throw new Error(data.error || ("HTTP " + res.status));
+  return data;
+}
+
+/* ------------------------------ bootstrap ---------------------------- */
+async function boot() {
+  try {
+    const [pj, md] = await Promise.all([api("/api/projects"), api("/api/modules")]);
+    S.projects = pj.projects || [];
+    S.modules  = md.modules || [];
+    $("#apiDot").className = "dot on";
+    $("#apiState").textContent = "API tersambung";
+    $("#pillModules").textContent = S.modules.length + " modul";
+    $("#pillProjects").textContent = S.projects.length + " proyek";
+    $("#pillVersion").textContent = "v" + (md.version || "1.0");
+    renderProjects();
+    renderPicker();
+    const prefer = S.projects.find(p => p.slug === "demo-rumah-santoso") || S.projects[0];
+    if (prefer) selectProject(prefer.slug, true);
+  } catch (e) {
+    $("#apiDot").className = "dot err";
+    $("#apiState").textContent = "API tidak tersedia";
+    $("#moduleGroups").innerHTML = `<div class="note bad"><b>Gagal memuat API</b>${esc(e.message)}
+      <br>Jalankan server: <code>python3 -m autogen.cli serve --port 8080</code></div>`;
+  }
+}
+
+function renderProjects() {
+  $("#projectList").innerHTML = S.projects.map(p => `
+    <button class="proj${S.sel === p.slug ? " sel" : ""}" data-slug="${esc(p.slug)}">
+      <b>${esc(p.name || p.slug)}</b>
+      <span>${esc(p.client || "-")} · ${esc(p.location || "-")}</span>
+      <span>${(p.modules || []).length} modul · ${esc((p.modules || []).join(" + "))}</span>
+    </button>`).join("");
+  $$("#projectList .proj").forEach(b => b.onclick = () => selectProject(b.dataset.slug, true));
+}
+
+function renderPicker() {
+  $("#modulePicker").innerHTML = S.modules.map(m => `
+    <label class="modrow" title="${esc(m.description)}">
+      <input type="checkbox" value="${esc(m.kind)}" checked>
+      <span>${esc(m.icon || "•")} ${esc(m.label)}</span>
+      <i>${esc(m.group || "")}</i>
+    </label>`).join("");
+}
+
+function selectProject(slug, autorun) {
+  S.sel = slug;
+  renderProjects();
+  const p = S.projects.find(x => x.slug === slug);
+  $("#projectName").textContent = p ? (p.name || slug) : slug;
+  $("#projectMeta").innerHTML = p ? [
+    esc(p.client || "—"), esc(p.location || "—"),
+    `<span class="mono">${esc(slug)}</span>`
+  ].map(x => `<span>${x}</span>`).join("") : "";
+  $("#projectBadges").innerHTML = p ? (p.modules || []).map(k =>
+    `<span class="badge acc">${esc(k)}</span>`).join("") : "";
+  if (p && p.cost_policy) {
+    const cp = p.cost_policy;
+    if (cp.overhead_pct != null) $("#polOverhead").value = cp.overhead_pct;
+    if (cp.contingency_pct != null) $("#polCont").value = cp.contingency_pct;
+    if (cp.ppn_pct != null) $("#polPpn").value = cp.ppn_pct;
+    if (cp.rounding != null) $("#polRound").value = cp.rounding;
+  }
+  // centang hanya modul yang dipakai proyek
+  const used = new Set(p ? (p.modules || []) : []);
+  $$("#modulePicker input").forEach(cb => { cb.checked = used.size ? used.has(cb.value) : true; });
+  if (autorun) run();
+}
+
+/* -------------------------------- run -------------------------------- */
+async function run() {
+  if (!S.sel || S.running) return;
+  S.running = true;
+  const btn = $("#runBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Menghitung…`;
+  $("#railStatus").innerHTML = "Menjalankan modul dengan urutan topologis…";
+  try {
+    const mods = $$("#modulePicker input:checked").map(c => c.value);
+    const body = {
+      slug: S.sel,
+      modules: mods.length ? mods : null,
+      cost_policy: {
+        overhead_pct: Number($("#polOverhead").value || 0),
+        contingency_pct: Number($("#polCont").value || 0),
+        ppn_pct: Number($("#polPpn").value || 0),
+        rounding: Number($("#polRound").value || 1000)
+      }
+    };
+    const data = await api("/api/run", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+    S.run = data;
+    renderAll();
+    const t = data.totals || {};
+    $("#railStatus").innerHTML = `Selesai ${num(data.elapsed_s, 2)} s · ${t.n_items || 0} item · ` +
+      `<b>${rp(t.grand_total_rounded)}</b>`;
+  } catch (e) {
+    $("#railStatus").innerHTML = `<span class="badge bad">Gagal</span> ${esc(e.message)}`;
+  } finally {
+    S.running = false; btn.disabled = false; btn.textContent = "Hitung RAB Terintegrasi";
+  }
+}
+
+/* ------------------------------- render ------------------------------ */
+function renderAll() {
+  renderKpis(); renderDashboard(); renderRAB(); renderIntegration(); renderFiles();
+}
+
+function renderKpis() {
+  const d = S.run; if (!d) return;
+  const t = d.totals || {}, i = d.integration || {};
+  const k = [
+    { c: "",  l: "Grand Total", v: rp(t.grand_total_rounded), s: "termasuk overhead, kontingensi, PPN" },
+    { c: "g", l: "Subtotal", v: rp(t.subtotal), s: `overhead ${rp(t.overhead)} · PPN ${rp(t.ppn)}` },
+    { c: "w", l: "Item RAB", v: num(t.n_items, 0), s: `${(d.modules || []).length} modul dijalankan` },
+    { c: "v", l: "Modul Aktif", v: num(t.n_modules, 0), s: (d.modules || []).map(m => m.kind).join(" · ") },
+    { c: "",  l: "Tautan Integrasi", v: num(i.n_links, 0), s: `${num(i.n_ports, 0)} port data bersama` },
+    { c: "g", l: "Elemen Model", v: num(t.n_elements, 0), s: `waktu hitung ${num(d.elapsed_s, 2)} s` }
+  ];
+  $("#kpis").innerHTML = k.map(x => `<div class="kpi ${x.c}"><label>${x.l}</label>
+     <b>${x.v}</b><small>${esc(x.s)}</small></div>`).join("");
+  $("#tabN1").textContent = (d.modules || []).length;
+  $("#tabN2").textContent = num(t.n_items, 0);
+  $("#tabN3").textContent = num(i.n_links, 0);
+  $("#tabN4").textContent = (d.files || []).length;
+}
+
+function renderDashboard() {
+  const d = S.run;
+  if (!d) return;
+  const notes = [];
+  const errs = d.errors || [];
+  const warns = (d.warnings || []).slice();
+  const iwarns = ((d.integration || {}).warnings || []);
+  if (errs.length) notes.push(`<div class="note bad"><b>Modul gagal dihitung (${errs.length})</b>
+     <ul>${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>`);
+  const semua = warns.concat(iwarns.map(w => "[integrasi] " + w));
+  if (semua.length) notes.push(`<div class="note warn"><b>${semua.length} catatan mesin
+     (informasi, bukan kegagalan)</b><ul>${semua.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>`);
+  if (!notes.length) notes.push(`<div class="note ok"><b>Semua modul berjalan tanpa peringatan</b>
+     ${(d.integration || {}).n_links || 0} turunan lintas modul tercatat pada jejak audit.</div>`);
+  $("#dashNotes").innerHTML = notes.join("");
+
+  const modsByKind = {};
+  (d.modules || []).forEach(m => modsByKind[m.kind] = m);
+  const metaByKind = {};
+  S.modules.forEach(m => metaByKind[m.kind] = m);
+
+  let html = "";
+  GROUP_ORDER.forEach(g => {
+    if (g === "sipil") return;
+    html += renderGroup(g, modsByKind, metaByKind);
+  });
+  html += renderGroup("sipil", modsByKind, metaByKind);
+  html += renderUnused(modsByKind, metaByKind);
+  $("#moduleGroups").innerHTML = html;
+}
+
+function renderGroup(group, modsByKind, metaByKind) {
+  const kinds = (S.run.modules || []).map(m => m.kind)
+    .filter(k => (metaByKind[k] || {}).group === group);
+  if (!kinds.length) return "";
+  const total = kinds.reduce((a, k) => a + (modsByKind[k].cost || 0), 0);
+  return `<div class="grouphead"><h3>${esc(GROUP_LABEL[group] || group)}</h3>
+      <span class="rule"></span>
+      <span class="sum">${kinds.length} modul · ${rp(total)}</span></div>
+    <div class="mgrid">${kinds.map(k => moduleCard(modsByKind[k], metaByKind[k] || {})).join("")}</div>`;
+}
+
+function renderUnused(modsByKind, metaByKind) {
+  const used = new Set((S.run.modules || []).map(m => m.kind));
+  const rest = S.modules.filter(m => !used.has(m.kind));
+  if (!rest.length) return "";
+  return `<div class="grouphead" style="margin-top:24px"><h3>Tersedia, belum dijalankan</h3>
+      <span class="rule"></span><span class="sum">${rest.length} modul siap pakai</span></div>
+    <div class="mgrid">${rest.map(m => `
+      <article class="mcard off">
+        <div class="mhead"><div class="micon">${esc(m.icon || "•")}</div>
+          <div><b>${esc(m.label)}</b><span>${esc(GROUP_LABEL[m.group] || m.group || "—")} · v${esc(m.version || "1.0.0")}</span></div>
+          <span class="badge">idle</span></div>
+        <p class="mdesc">${esc(m.description || "")}</p>
+        <div class="ports">${Object.keys(m.provides || {}).map(p => `<span class="chip out">${esc(p)}</span>`).join("")}
+          ${(m.requires || []).map(p => `<span class="chip in">butuh ${esc(p)}</span>`).join("")}</div>
+        <div class="mstats"><span class="hint">Tambahkan modul ini ke manifest proyek atau centang di panel kiri.</span></div>
+      </article>`).join("")}</div>`;
+}
+
+function moduleCard(m, meta) {
+  const info = m.info || {};
+  const grp = info.group || meta.group || "";
+  const provides = (m.provides || []).map(p => `<span class="chip out">${esc(p)}</span>`).join("");
+  const requires = (info.requires || []).map(p => `<span class="chip in">butuh ${esc(p)}</span>`).join("");
+  const status = m.ok
+    ? `<span class="badge ok">${m.quantities} item</span>`
+    : `<span class="badge bad">gagal</span>`;
+  const warn = (m.warnings || []).length
+    ? `<span class="badge warn">${m.warnings.length} peringatan</span>` : "";
+  const summary = Object.entries(m.summary || {}).filter(([k, v]) =>
+      typeof v === "number" || (typeof v === "string" && v.length < 60)).slice(0, 4)
+    .map(([k, v]) => `<span class="tag">${esc(k.replace(/_m2$|_m3$|_m$/, ""))}: <b>${esc(typeof v === "number" ? num(v, 1) : v)}</b></span>`).join("");
+  return `
+  <article class="mcard">
+    <div class="mhead">
+      <div class="micon">${esc(info.icon || meta.icon || "•")}</div>
+      <div style="min-width:0">
+        <b>${esc(meta.label || m.label)}</b>
+        <span>${esc(GROUP_LABEL[grp] || grp || "—")} · v${esc(info.version || "—")} · ${esc(m.kind)}</span>
+      </div>
+      ${status}
+    </div>
+    <p class="mdesc">${esc(info.description || meta.description || "")}</p>
+    <div class="mstats"><b>${rp(m.cost)}</b><span>${pct(m.share || 0)} dari subtotal</span>
+      <span>· ${m.elements || 0} elemen</span>${warn}</div>
+    <div class="bar"><i style="width:${Math.max(1.5, (m.share || 0) * 100)}%"></i></div>
+    <div class="ports">${provides || `<span class="chip">tanpa port keluaran</span>`}${requires}</div>
+    <div class="ports">${summary}</div>
+    ${m.drawings && m.drawings.length ? `<div class="hint">${m.drawings.length} gambar DXF · ${esc((m.sheets || []).length)} sheet RAB</div>` : ""}
+  </article>`;
+}
+
+/* ------------------------------ RAB table ---------------------------- */
+function fillFilters() {
+  const d = S.run; if (!d) return;
+  const items = d.items || [];
+  const mods = Array.from(new Set(items.map(i => i.discipline)));
+  const groups = Array.from(new Set(items.map(i => i.group + " · " + i.group_name))).sort();
+  $("#fModule").innerHTML = `<option value="">Semua modul</option>` +
+    mods.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join("");
+  $("#fGroup").innerHTML = `<option value="">Semua kelompok</option>` +
+    groups.map(g => `<option value="${esc(g.split(" · ")[0])}">${esc(g)}</option>`).join("");
+}
+
+function renderRAB() {
+  const d = S.run;
+  if (!d) return;
+  fillFilters();
+  const items = (d.items || []).filter(it => {
+    if (S.filter.mod && it.discipline !== S.filter.mod) return false;
+    if (S.filter.group && it.group !== S.filter.group) return false;
+    if (S.filter.q) {
+      const hay = [it.item_name, it.boq_item, it.note, it.room, it.element_id,
+                   it.group_name, it.ahsp_ref].join(" ").toLowerCase();
+      if (!hay.includes(S.filter.q.toLowerCase())) return false;
+    }
+    return true;
+  });
+  const sum = items.reduce((a, i) => a + i.amount, 0);
+  $("#rabRes").textContent = `${items.length} dari ${(d.items || []).length} item · ${rp(sum)}`;
+  $("#rabBody").innerHTML = items.length ? items.map((it, n) => `
+    <tr>
+      <td class="num" style="color:var(--dim2)">${n + 1}</td>
+      <td><span class="tag b">${esc(it.discipline)}</span></td>
+      <td><b style="font-weight:600">${esc(it.item_name)}</b>
+          <span class="sub">${esc(it.group)} · ${esc(it.group_name)} · <code>${esc(it.boq_item)}</code></span></td>
+      <td>${it.note ? `<span class="sub" style="color:var(--dim)">${esc(it.note)}</span>` : ""}
+          ${it.element_id ? `<span class="tag">${esc(it.element_id)}</span>` : ""}
+          ${it.room ? `<span class="tag">${esc(it.room)}</span>` : ""}</td>
+      <td class="num">${num(it.qty, 2)}</td>
+      <td><span class="tag">${esc(it.unit)}</span></td>
+      <td class="num">${rp(it.unit_price)}</td>
+      <td class="num"><b>${rp(it.amount)}</b></td>
+    </tr>`).join("") : `<tr><td colspan="8" class="empty">Tidak ada item yang cocok dengan filter.</td></tr>`;
+  $("#rabFoot").innerHTML = `<tr class="tfoot">
+      <td colspan="7" class="num">Subtotal tampilan</td><td class="num">${rp(sum)}</td></tr>`;
+}
+
+$("#fSearch").addEventListener("input", e => { S.filter.q = e.target.value; renderRAB(); });
+$("#fModule").addEventListener("change", e => { S.filter.mod = e.target.value; renderRAB(); });
+$("#fGroup").addEventListener("change", e => { S.filter.group = e.target.value; renderRAB(); });
+
+$("#csvBtn").addEventListener("click", () => {
+  const d = S.run; if (!d || !d.items) return;
+  const head = ["No", "Modul", "Kelompok", "Kode", "Uraian", "Satuan", "Volume", "Harga Satuan", "Jumlah", "Asal"];
+  const rows = d.items.map((it, n) => [n + 1, it.discipline, it.group + " " + it.group_name,
+    it.boq_item, it.item_name, it.unit, it.qty, it.unit_price, it.amount, it.note || ""]);
+  const csv = [head].concat(rows).map(r => r.map(v =>
+    `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = `RAB-${d.slug}.csv`; a.click();
+  URL.revokeObjectURL(url);
+});
+
+/* ---------------------------- integration ---------------------------- */
+function renderIntegration() {
+  const d = S.run; if (!d) return;
+  const i = d.integration || {};
+  const notes = [];
+  (i.warnings || []).forEach(w => notes.push(`<div class="note warn"><b>Peringatan integrasi</b>${esc(w)}</div>`));
+  if (!(i.warnings || []).length) notes.push(`<div class="note ok"><b>Kontrak port terpenuhi</b>
+      ${i.n_links || 0} turunan otomatis dari ${i.n_ports || 0} port data bersama; tidak ada port yang hilang.</div>`);
+  $("#intNotes").innerHTML = notes.join("");
+
+  const m = i.model || {};
+  const facts = [
+    ["Nama bangunan", m.building_name || "—"],
+    ["Lantai", m.floors != null ? m.floors : "—"],
+    ["Jumlah ruang", m.room_count != null ? m.room_count : "—"],
+    ["Luas lantai (m²)", m.floor_area_m2 != null ? num(m.floor_area_m2, 2) : "—"],
+    ["Ruang basah", m.wet_rooms != null ? m.wet_rooms : "—"],
+    ["Luas atap (m²)", m.roof_area_m2 != null ? num(m.roof_area_m2, 1) : "—"],
+    ["Keliling fasad (m)", m.facade_perimeter_m != null ? num(m.facade_perimeter_m, 1) : "—"],
+    ["Sumber model", m.source || "—"]
+  ];
+  const site = m.site || {};
+  Object.keys(site).forEach(k => facts.push([k.replace(/_m2$|_m$/, "").replace(/_/g, " "),
+      num(site[k], 1) + (k.endsWith("_m2") ? " m²" : k.endsWith("_m") ? " m" : "")]));
+  const UNIT = { _m2: " m²", _m3: " m³", _m: " m" };
+  const st = m.structure || {};
+  Object.keys(st).filter(k => k !== "roof_area_m2").forEach(k => {
+    const u = Object.keys(UNIT).find(s => k.endsWith(s)) || "";
+    facts.push([k.replace(/_m2$|_m3$|_m$/, "").replace(/_/g, " ") ,
+                num(st[k], 2) + (UNIT[u] || "")]);
+  });
+  $("#modelFacts").innerHTML = `<div class="facts">${facts.map(f =>
+    `<div class="fact"><label>${esc(f[0])}</label><b>${esc(f[1])}</b></div>`).join("")}</div>`;
+
+  const ports = i.ports || [];
+  $("#portBody").innerHTML = ports.length ? ports.map(p => {
+    const used = (p.consumers || []).length;
+    return `<tr><td><code>${esc(p.port)}</code></td>
+      <td><span class="tag g">${esc(p.provider)}</span></td>
+      <td>${used ? (p.consumers || []).map(c => `<span class="tag b">${esc(c)}</span>`).join(" ")
+                  : `<span class="hint">belum dipakai</span>`}</td></tr>`;
+  }).join("") : `<tr><td colspan="3" class="empty">—</td></tr>`;
+
+  const ev = i.events || [];
+  $("#chainBody").innerHTML = ev.length ? ev.map(e => `
+    <div class="link">
+      <div class="node" title="${esc(e.source)}">${esc(e.source)}</div>
+      <div class="mid">
+        <b>${esc(e.rule)}</b>
+        <span>${esc(e.detail)}</span>
+      </div>
+      <div class="node t" title="${esc(e.target)}">${esc(e.target)}</div>
+      <div style="grid-column:1/-1" class="arrowrow">
+        <span class="qty">→ ${num(e.qty, 1)} ${esc(e.unit)}</span>
+        <span class="badge ${e.confidence === "tinggi" ? "ok" : e.confidence === "sedang" ? "" : "warn"}">
+          keyakinan ${esc(e.confidence)}</span>
+        ${e.at ? `<span class="hint">dicatat ${esc(String(e.at).slice(11, 19))}</span>` : ""}
+      </div>
+    </div>`).join("") : `<div class="empty">Belum ada jejak integrasi.</div>`;
+}
+
+/* -------------------------------- files ------------------------------ */
+function renderFiles() {
+  const d = S.run; if (!d) return;
+  const files = d.files || [];
+  const xlsx = files.filter(f => f.endsWith(".xlsx") && /RAB-.*\.xlsx$/.test(f));
+  $("#xlsxCard").innerHTML = `
+    <h4>Berkas utama</h4>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${xlsx.length ? xlsx.map(f => `<a class="file" href="/api/files?path=${encodeURIComponent(f)}">
+        <span class="ext xlsx">XLSX</span><span>${esc(f.split("/").pop())}</span></a>`).join("")
+        : `<span class="hint">Tidak ada XLSX pada run ini.</span>`}
+    </div>`;
+  const rank = (f) => f.indexOf(".") >= 0 ? f.split(".").pop().toUpperCase() : "FILE";
+  $("#fileList").innerHTML = files.length ? files.map(f => {
+    const ext = rank(f);
+    return `<a class="file" href="/api/files?path=${encodeURIComponent(f)}">
+      <span class="ext ${ext.toLowerCase()}">${esc(ext)}</span>
+      <span title="${esc(f)}">${esc(f.replace(/^out\/[^/]+\//, ""))}</span></a>`;
+  }).join("") : `<div class="empty">Belum ada berkas.</div>`;
+}
+
+/* ----------------------------- denah -> 3D --------------------------- */
+const D = S.denah;
+
+function setStep(n) {
+  D.step = n;
+  $$("#denahSteps .step").forEach(el => {
+    const k = Number(el.dataset.step);
+    el.classList.toggle("on", k === n);
+    el.classList.toggle("done", k < n);
+  });
+  $("#denahStep1").hidden = n > 1;
+  $("#denahStep2").hidden = n < 2;
+  $("#denahStep3").hidden = n < 3;
+}
+
+function denahNote(html) { $("#denahNotes").innerHTML = html; }
+
+async function ingestFromBase64(filename, b64) {
+  if (D.busy) return;
+  D.busy = true;
+  $("#uploadHint").innerHTML = `<span class="spinner"></span> Membaca ${esc(filename)}…`;
+  denahNote("");
+  try {
+    const opts = {
+      project_name: $("#pName").value || "Denah dari klien",
+      mm_per_px: $("#pMmPx").value || null,
+      known_len_px: $("#pKnownPx").value || null,
+      known_len_mm: $("#pKnownMm").value || null,
+      plot_scale: $("#pPlot").value || 100,
+      page: $("#pPage").value || 0
+    };
+    const data = await api("/api/denah/ingest", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ filename: filename, data_b64: b64, opts: opts })
+    });
+    D.ingest = data;
+    D.draft = data.draft;
+    D.model = null;
+    renderDenahIngest();
+    setStep(2);
+    $("#uploadHint").textContent = `${filename} · ${data.mode}`;
+  } catch (e) {
+    const kalibrasi = /skala belum diketahui|calibrat|skala/i.test(e.message);
+    denahNote(`<div class="note ${kalibrasi ? "warn" : "bad"}">
+      <b>${kalibrasi ? "Gambar raster butuh kalibrasi skala" : "Gagal membaca denah"}</b>
+      ${esc(e.message)}
+      ${kalibrasi ? `<ul>
+        <li><b>Skala raster (mm/px)</b> — kalau Anda tahu resolusi gambar (mis. hasil scan 1:100 @150 dpi ≈ 17 mm/px).</li>
+        <li><b>Panjang acuan</b> — ukur satu dinding yang sudah ada ukurannya di gambar:
+            isi panjangnya dalam piksel (di image editor) dan dalam mm.</li>
+        <li>Denah dari CAD lebih baik diunggah sebagai <b>DXF/PDF</b> — skalanya sudah pasti.</li></ul>
+        <div style="margin-top:8px"><button class="btn ghost" style="width:auto;padding:7px 12px"
+          onclick="retryIngest()">Coba lagi dengan parameter di atas</button></div>` : ""}
+    </div>`);
+    if (kalibrasi) {
+      const det = document.querySelector("#denahStep1 details");
+      if (det) det.open = true;
+      $("#pMmPx").focus();
+    }
+    $("#uploadHint").textContent = "Gagal.";
+  } finally { D.busy = false; }
+}
+
+function fnOf(roomId) {
+  const r = ((D.draft || {}).rooms || []).find(x => x.id === roomId);
+  return (r && r.function) || "unknown";
+}
+
+function renderDenahIngest() {
+  const d = D.ingest; if (!d) return;
+  const conf = d.confidence || {};
+  $("#denahPreview").innerHTML = d.preview
+    ? `<img alt="pratinjau denah" src="${d.preview}">`
+    : `<span class="hint">Server tidak mengirim pratinjau.</span>`;
+  const score = Number(conf.score || 0);
+  const badge = score >= 0.85 ? "ok" : score >= 0.6 ? "warn" : "bad";
+  $("#denahStats").innerHTML = [
+    ["Mode baca", d.mode],
+    ["Ruang terdeteksi", d.rooms.length],
+    ["Dinding", d.walls],
+    ["Dugaan bukaan", d.openings],
+    ["Skor keyakinan", `<span class="badge ${badge}">${score.toFixed(2)}</span>`]
+  ].map(([l, v]) => `<div class="kpi"><label>${l}</label><b style="font-size:15px">${v}</b></div>`).join("");
+  $("#roomEditor").innerHTML = d.rooms.map(r => `
+    <tr>
+      <td><code>${esc(r.id)}</code></td>
+      <td><input data-room="${esc(r.id)}" value="${esc(r.name)}"
+           oninput="guessFunction('${esc(r.id)}', this.value)"></td>
+      <td><select data-fn="${esc(r.id)}">${ROOM_FN.map(f =>
+        `<option value="${f}"${fnOf(r.id) === f ? " selected" : ""}>${ROOM_FN_LABEL[f] || f}</option>`).join("")}</select></td>
+      <td class="num">${num(r.area_m2, 2)}</td>
+    </tr>`).join("");
+  const notes = (conf.notes || []).map(n => `<li>${esc(n)}</li>`).join("");
+  denahNote(`<div class="note ${badge === "ok" ? "ok" : "warn"}">
+      <b>${badge === "ok" ? "Denah terbaca bersih" : "Perlu diperiksa manusia"}</b>
+      ${notes ? `<ul>${notes}</ul>` : "Nama & fungsi ruang di bawah otomatis — sesuaikan bila perlu, lalu bangun model."}
+    </div>`);
+}
+
+window.guessFunction = function (roomId, name) {
+  const n = String(name).toLowerCase();
+  const rules = [["mandi|wc|toilet", "bathroom"], ["dapur|kitchen", "kitchen"],
+    ["tidur|bedroom", "bedroom"], ["tamu|living|keluarga", "living"],
+    ["makan|dining", "dining"], ["cuci|laundry|servis|service", "service"],
+    ["kerja|office|study", "office"], ["koridor|hall|lorong", "corridor"],
+    ["gudang|storage", "storage"]];
+  const sel = document.querySelector(`#roomEditor select[data-fn="${roomId}"]`);
+  if (!sel) return;
+  for (const [re, fn] of rules) {
+    if (new RegExp(re).test(n)) { sel.value = fn; return; }
+  }
+};
+
+async function build3d() {
+  if (!D.draft || D.busy) return;
+  D.busy = true;
+  const btn = $("#build3dBtn");
+  btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Membangun geometri…`;
+  try {
+    const names = {}, funcs = {};
+    $$("#roomEditor input[data-room]").forEach(i => names[i.dataset.room] = i.value);
+    $$("#roomEditor select[data-fn]").forEach(sl => funcs[sl.dataset.fn] = sl.value);
+    const slug = ($("#pName").value || "denah").toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-").replace(/^-|-$/g, "") || "denah";
+    const data = await api("/api/denah/3d", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        draft: D.draft, slug: slug, room_names: names, room_functions: funcs,
+        wall_height_mm: Number($("#pWallH").value || 3200),
+        ceiling_mm: Number($("#pCeilH").value || 2800),
+        roof: $("#oRoof").checked, ceiling: $("#oCeiling").checked,
+        furniture: $("#oFurn").checked, door_leaf: $("#oDoor").checked,
+        window_glass: $("#oGlass").checked, labels: $("#oLabels").checked,
+        human_verified: true, verified_count: Object.keys(names).length
+      })
+    });
+    D.model = data; D.draft = data.draft;
+    renderModel();
+    setStep(3);
+  } catch (e) {
+    denahNote(`<div class="note bad"><b>Gagal membangun model 3D</b>${esc(e.message)}</div>`);
+  } finally {
+    D.busy = false; btn.disabled = false; btn.textContent = "Bangun model 3D";
+  }
+}
+
+function renderModel() {
+  const m = D.model; if (!m) return;
+  const svgB64 = btoa(unescape(encodeURIComponent(m.svg || "")));
+  $("#modelPreview").innerHTML = m.svg
+    ? `<img alt="pratinjau 3D isometrik" src="data:image/svg+xml;base64,${svgB64}">`
+    : `<span class="hint">Pratinjau tidak tersedia.</span>`;
+  if ($("#pName2") && !$("#pName2").value) $("#pName2").value = $("#pName").value || "Proyek dari Denah";
+  const st = m.stats || {};
+  $("#modelStats").innerHTML = [
+    ["Dinding", st.walls], ["Ruang", st.floors], ["Pintu", st.doors],
+    ["Jendela", st.windows], ["Furnitur", st.furniture], ["Atap", st.roofs],
+    ["Luas lantai", num(st.floor_area_m2, 2) + " m²"],
+    ["Ukuran", `${num(st.extent_x_m, 1)}×${num(st.extent_y_m, 1)} m`],
+    ["Waktu bangun", num(m.elapsed_s, 2) + " s"]
+  ].map(([l, v]) => `<div class="kpi"><label>${l}</label><b style="font-size:14px">${v == null ? "-" : v}</b></div>`).join("");
+  const fauto = Number(m.furniture_auto || 0);
+  if ($("#denahNotes")) {
+    denahNote(fauto
+      ? `<div class="note info"><b>${fauto} massa furnitur standar dipasang otomatis</b>
+         mengikuti fungsi ruang yang Anda isi — dapat dihapus per grup di SketchUp
+         (layer AUTOGEN-FURNITUR).</div>`
+      : "");
+  }
+  const EXTFN = { ruby: ["RB", "skrip SketchUp"], dae: ["DAE", "COLLADA"],
+                  obj: ["OBJ", "mesh universal"], svg: ["SVG", "pratinjau vektor"],
+                  json: ["JSON", "data adegan"] };
+  $("#modelFiles").innerHTML = Object.entries(m.files || {}).map(([k, path]) => {
+    const [ext, label] = EXTFN[k] || ["FILE", ""];
+    return `<a class="file" href="/api/files?path=${encodeURIComponent(path)}">
+      <span class="ext ${ext.toLowerCase()}">${ext}</span>
+      <span title="${esc(path)}">${esc(path.split("/").pop())}<br>
+      <small style="color:var(--dim2)">${label}</small></span></a>`;
+  }).join("");
+  const w = (m.warnings || []).map(x => `<li>${esc(x)}</li>`).join("");
+  denahNote(`<div class="note ok"><b>Model 3D selesai dalam ${num(m.elapsed_s, 2)} detik</b>
+     ${st.solids} solid, ${st.faces} permukaan. Dinding sudah berlubang di posisi pintu/jendela
+     (tanpa operasi boolean, jadi tidak pernah gagal).
+     ${w ? `<ul>${w}</ul>` : ""}</div>`);
+}
+
+async function makeProjectFromDenah() {
+  if (!D.draft || D.busy) return;
+  D.busy = true;
+  const btn = $("#mkProjectBtn");
+  btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> Membuat proyek…`;
+  try {
+    const name = ($("#pName2") && $("#pName2").value) || $("#pName").value || "Proyek dari Denah";
+    const slug = name.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-|-$/g, "");
+    const data = await api("/api/denah/project", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ draft: D.draft, name: name, slug: slug,
+                             client: "-", location: "-", modules: ["interior"] })
+    });
+    const pj = await api("/api/projects");
+    S.projects = pj.projects || [];
+    renderProjects();
+    await selectProject(data.slug, true);
+    switchTab("dash");
+  } catch (e) {
+    denahNote(`<div class="note bad"><b>Gagal membuat proyek</b>${esc(e.message)}</div>`);
+  } finally {
+    D.busy = false; btn.disabled = false; btn.textContent = "Jadikan proyek & hitung RAB";
+  }
+}
+
+function bindDenah() {
+  const drop = $("#dropZone"), input = $("#fileInput");
+  drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", e => {
+    e.preventDefault(); drop.classList.remove("over");
+    const f = e.dataTransfer.files[0];
+    if (f) readFile(f);
+  });
+  input.addEventListener("change", e => { if (e.target.files[0]) readFile(e.target.files[0]); });
+
+  $("#sampleBtn").onclick = async () => {
+    try {
+      const s = await api("/api/denah/sample");
+      $("#uploadHint").textContent = "contoh: " + s.filename;
+      if (!$("#pName").value) $("#pName").value = "Rumah dari Denah Contoh";
+      D.lastFile = { name: s.filename, b64: s.data_b64 };
+      await ingestFromBase64(s.filename, s.data_b64);
+    } catch (e) {
+      denahNote(`<div class="note bad"><b>Contoh tidak tersedia</b>${esc(e.message)}</div>`);
+    }
+  };
+  $("#build3dBtn").onclick = build3d;
+  $("#mkProjectBtn").onclick = makeProjectFromDenah;
+  $("#againBtn").onclick = () => { setStep(1); D.ingest = D.draft = D.model = null; denahNote(""); };
+  setStep(1);
+}
+
+window.retryIngest = function () {
+  if (D.lastFile) ingestFromBase64(D.lastFile.name, D.lastFile.b64);
+};
+
+function readFile(file) {
+  const ok = /\.(dxf|pdf|png|jpe?g|bmp|tif?f|dwg)$/i.test(file.name);
+  if (!ok) {
+    denahNote(`<div class="note bad"><b>Format tidak dikenal</b>
+      Berkas <code>${esc(file.name)}</code> bukan denah yang didukung. Pakai DXF/PDF/PNG/JPG/BMP/TIF.</div>`);
+    return;
+  }
+  if (!$("#pName").value) {
+    $("#pName").value = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const b64 = String(reader.result).split(",").pop();
+    D.lastFile = { name: file.name, b64: b64 };
+    ingestFromBase64(file.name, b64);
+  };
+  reader.readAsDataURL(file);
+}
+
+
+/* ============================ VIEWER 3D =============================== */
+const V3 = { viewer: null, model: null, slug: "", busy: false };
+
+function v3Opts() {
+  return {
+    roof: $("#v3Roof").checked, ceiling: $("#v3Ceiling").checked,
+    furniture: $("#v3Furn").checked, structure: $("#v3Struct").checked,
+    rebar: $("#v3Rebar").checked, mep: $("#v3Mep").checked,
+    humans: true, labels: true
+  };
+}
+
+function initViewer3D() {
+  if (!V3.viewer) V3.viewer = AutoGenViewer.mount($("#viewer3dCanvas"));
+  const sel = $("#v3Project");
+  if (!sel.dataset.filled) {
+    sel.dataset.filled = "1";
+    sel.innerHTML = S.projects.map(p =>
+      `<option value="${esc(p.slug)}">${esc(p.name || p.slug)}</option>`).join("") ||
+      `<option value="">(belum ada proyek)</option>`;
+    sel.onchange = () => { V3.model = null; };
+  }
+  if (!V3.model && !V3.busy && sel.value) loadModel3D(sel.value);
+  $("#v3Load").onclick = () => loadModel3D($("#v3Project").value);
+  $("#v3Spin").onclick = () => {
+    if (!V3.viewer) return;
+    V3.viewer.autorotate = !V3.viewer.autorotate;
+    $("#v3Spin").classList.toggle("on", V3.viewer.autorotate);
+    $("#v3Spin").textContent = V3.viewer.autorotate ? "Stop putar" : "Putar 360°";
+  };
+  $("#v3Ghost").onclick = () => {
+    if (!V3.viewer) return;
+    V3.viewer.ghost = !V3.viewer.ghost;
+    $("#v3Ghost").textContent = V3.viewer.ghost ? "Dinding pejal" : "Dinding tembus pandang";
+    V3.viewer._dirty = true;
+  };
+  $("#v3Reset").onclick = () => { if (V3.viewer) V3.viewer.fit(); };
+}
+
+async function loadModel3D(slug) {
+  if (!slug || V3.busy) return;
+  V3.busy = true;
+  initViewer3D();
+  const q = new URLSearchParams({ project: slug });
+  const o = v3Opts();
+  if (o.roof) q.set("roof", "1");
+  if (o.ceiling) q.set("ceiling", "1");
+  q.set("furniture", o.furniture ? "1" : "0");
+  q.set("structure", o.structure ? "1" : "0");
+  q.set("rebar", o.rebar ? "1" : "0");
+  q.set("mep", o.mep ? "1" : "0");
+  $("#v3Notes").innerHTML = `<div class="note info"><b>Membangun model…</b>
+    arsitektur + struktur + pembesian + MEP</div>`;
+  try {
+    const data = await api("/api/3d/model?" + q.toString());
+    V3.model = data.model; V3.slug = slug;
+    V3.viewer.setModel(data.model);
+    renderViewerUI();
+  } catch (e) {
+    $("#v3Notes").innerHTML = `<div class="note bad"><b>Gagal memuat</b>${esc(e.message)}</div>`;
+  } finally {
+    V3.busy = false;
+  }
+}
+
+function renderViewerUI() {
+  const m = V3.model;
+  if (!m) return;
+  const st = m.stats || {};
+  const struct = m.structure || {};
+  const mep = m.mep || {};
+  const el = mep.electrical || {}, pl = mep.plumbing || {}, pi = mep.piping || {};
+
+  // preset kamera
+  $("#v3Cameras").innerHTML = (m.cameras || []).map((c, i) =>
+    `<button class="chip" data-cam="${i}">${esc(c.name)}</button>`).join("");
+  const setGhost = (on) => {
+    V3.viewer.ghost = on;
+    $("#v3Ghost").textContent = on ? "Dinding pejal" : "Dinding tembus pandang";
+    V3.viewer._dirty = true;
+  };
+  window.v3SetGhost = setGhost;
+  $$("#v3Cameras .chip").forEach(b => b.onclick = () => {
+    const cam = m.cameras[Number(b.dataset.cam)];
+    V3.viewer.setCamera(cam);
+    $$("#v3Cameras .chip").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    // preset tertentu butuh dinding tembus pandang agar isinya terbaca
+    if (/struktur/i.test(cam.name)) setGhost(true);
+    else if (/mata manusia/i.test(cam.name)) setGhost(false);
+  });
+
+  // lapisan
+  const avail = V3.viewer.available || [];
+  $("#v3Layers").innerHTML = avail.map(k =>
+    `<label class="tg" style="justify-content:space-between">
+       <span>${esc(AutoGenViewer.LAYER_LABEL[k] || k)}</span>
+       <input type="checkbox" data-layer="${k}" ${V3.viewer.layers[k] ? "checked" : ""}>
+     </label>`).join("");
+  $$("#v3Layers input[data-layer]").forEach(cb => cb.onchange = () => {
+    V3.viewer.layers[cb.dataset.layer] = cb.checked;
+    V3.viewer._dirty = true;
+  });
+
+  // statistik
+  const rows = [
+    ["Benda 3D", st.solids], ["Garis jaringan", (m.lines || []).length],
+    ["Pondasi", struct.footing], ["Kolom", struct.column],
+    ["Sloof / balok", `${struct.sloof || 0} / ${struct.beam || 0}`],
+    ["Batang besi", struct.rebar_lines],
+    ["Titik lampu", el.lampu], ["Stop kontak", el.stop_kontak],
+    ["Kloset / wastafel", `${pl.closet || 0} / ${pl.washbasin || 0}`],
+    ["Air bersih", pl.clean_m ? num(pl.clean_m, 0) + " m" : "—"],
+    ["Manusia (skala)", (m.humans || []).length]
+  ];
+  $("#v3Stats").innerHTML = rows.map(([l, v]) =>
+    `<div style="display:flex;justify-content:space-between;gap:8px">
+       <span style="color:#8fa4c8">${l}</span><b>${v == null ? "—" : v}</b></div>`).join("");
+
+  // unduhan
+  $("#v3Downloads").innerHTML = `<button class="btn ghost" id="v3Export"
+      style="width:100%;padding:9px">Siapkan berkas SketchUp</button>`;
+  $("#v3Export").onclick = () => exportModel3D();
+  $("#v3Notes").innerHTML =
+    `<div class="note info"><b>Model lengkap terbaca</b>
+      ${esc(m.meta.structure_note || "")} ${esc(m.meta.mep_note || "")}</div>`;
+}
+
+async function exportModel3D() {
+  const btn = $("#v3Export");
+  if (btn) { btn.disabled = true; btn.textContent = "Menulis berkas…"; }
+  try {
+    const body = Object.assign({ project: V3.slug }, v3Opts());
+    const r = await api("/api/3d/export", { method: "POST", body: JSON.stringify(body) });
+    const EXT = { ruby: ["RB", "skrip SketchUp"], dae: ["DAE", "COLLADA"],
+                  obj: ["OBJ", "mesh"], svg: ["SVG", "pratinjau"], json: ["JSON", "data model"] };
+    $("#v3Downloads").innerHTML = Object.entries(r.files).map(([k, p]) => {
+      const [tag, sub] = EXT[k] || [k.toUpperCase(), ""];
+      return `<a class="dl" href="/api/files?path=${encodeURIComponent(p)}">
+        <b>${tag}</b><span>${esc(p.split("/").pop())}</span><i>${sub}</i></a>`;
+    }).join("");
+    denahNote(`<div class="note ok"><b>Berkas model lengkap siap</b>
+      Layer SketchUp: AUTOGEN-PONDASI, -SLOOF, -KOLOM, -BALOK, -PEMBESIAN,
+      MEP-ELEKTRIKAL-JALUR, MEP-PLUMBING-PIPA.</div>`);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = "Siapkan berkas SketchUp"; }
+    $("#v3Notes").innerHTML = `<div class="note bad"><b>Gagal ekspor</b>${esc(e.message)}</div>`;
+  }
+}
+
+/* dari tab Denah: buka draft yang sudah diverifikasi di viewer */
+async function openDraftInViewer() {
+  const draft = S.denah.draft;
+  if (!draft) return;
+  await api("/api/3d/model", { method: "POST", body: JSON.stringify({ spec: draft }) })
+    .then(d => {
+      switchTab("model3d");
+      initViewer3D();
+      V3.model = d.model; V3.slug = "";
+      V3.viewer.setModel(d.model);
+      renderViewerUI();
+      $("#v3Project").value = "";
+    })
+    .catch(e => denahNote(`<div class="note bad"><b>Viewer gagal</b>${esc(e.message)}</div>`));
+}
+window.openDraftInViewer = openDraftInViewer;
+
+/* -------------------------------- tabs ------------------------------- */
+function switchTab(name) {
+  S.tab = name;
+  $$(".tab").forEach(x => x.setAttribute("aria-selected", String(x.dataset.tab === name)));
+  ["dash", "rab", "int", "files", "denah", "model3d"].forEach(k =>
+    $("#tab-" + k).hidden = (k !== name));
+  if (name === "rab") renderRAB();
+  if (name === "model3d") initViewer3D();
+}
+$$(".tab").forEach(t => t.onclick = () => switchTab(t.dataset.tab));
+
+$("#runBtn").onclick = run;
+bindDenah();
+boot();
+</script>
+</body>
+</html>

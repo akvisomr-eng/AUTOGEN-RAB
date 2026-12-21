@@ -1,0 +1,22 @@
+# Kerja sementara — jangan masuk repo (hasil akhir tetap di hasil/)
+out/
+dist/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.log
+.DS_Store
+
+# Rahasia — JANGAN PERNAH commit kunci apa pun (.env.example tetap boleh)
+.env
+.env.*
+!.env.example
+
+# CATATAN: hasil/ sengaja DI-COMMIT. Isinya deliverable permanen
+# (RAB .xlsx, gambar DXF, model 3D .rb/.dae/.obj, screenshot) karena
+# folder out/ dan dist/ tidak disimpan oleh lingkungan kerja.
+
+# Unggahan uji dashboard (berulang, bukan sumber)
+inbox/uploads/

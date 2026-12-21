@@ -1,0 +1,27 @@
+{
+  "id": "PRJ-2026-100",
+  "name": "Ruko Griya Mastrip - Interior + Struktur",
+  "client": "CV Sumber Rejeki",
+  "location": "Mojokerto, Jawa Timur",
+  "notes": "Contoh proyek dua disiplin: pekerjaan struktur beton dan pekerjaan interior dihitung dalam satu RAB.",
+  "cost_policy": {
+    "overhead_pct": 8.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000.0
+  },
+  "modules": [
+    {
+      "kind": "interior",
+      "spec": "spec/example-project.json",
+      "enabled": true,
+      "label": "interior"
+    },
+    {
+      "kind": "struktur",
+      "spec": "spec/examples/struktur-project.json",
+      "enabled": true,
+      "label": "struktur"
+    }
+  ]
+}

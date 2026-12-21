@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "id": "RATES-SIPIL-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan sipil & pekerjaan tanah bangunan",
+    "currency": "IDR",
+    "basis": "Harga upah + material sipil Jawa Timur, Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Volume galian diturunkan otomatis dari volume pondasi modul struktur (integrasi antar modul)."
+  },
+  "groups": [
+    { "code": "C1", "name": "Pekerjaan Tanah Bangunan" },
+    { "code": "C2", "name": "Pekerjaan Penunjang Struktur" },
+    { "code": "C3", "name": "Pekerjaan Pengendalian Air" }
+  ],
+  "labor": [
+    { "code": "CL-PEKERJA", "name": "Pekerja",        "unit": "OH",  "price": 130000 },
+    { "code": "CL-TUKANG",  "name": "Tukang batu",    "unit": "OH",  "price": 165000 },
+    { "code": "CL-BESI",    "name": "Tukang besi",    "unit": "OH",  "price": 170000 },
+    { "code": "CL-MANDOR",  "name": "Mandor",         "unit": "OH",  "price": 200000 },
+    { "code": "CL-OP",      "name": "Operator pompa", "unit": "hari","price": 165000 }
+  ],
+  "material": [
+    { "code": "C-SEMEN",    "name": "Semen Portland 50 kg",   "unit": "sak", "price": 72000 },
+    { "code": "C-PASIR",    "name": "Pasir urug / pasang",    "unit": "m3",  "price": 245000 },
+    { "code": "C-SPLIT",    "name": "Split 1-2 cm",           "unit": "m3",  "price": 320000 },
+    { "code": "C-BESI",     "name": "Besi beton",             "unit": "kg",  "price": 15500 },
+    { "code": "C-MULTIPLEK","name": "Multiplek bekisting 12 mm","unit": "lbr","price": 185000 },
+    { "code": "C-KAYU",     "name": "Kayu bekisting",         "unit": "m3",  "price": 3500000 },
+    { "code": "C-UDITCH",   "name": "U-ditch 300x300 mm",     "unit": "bh",  "price": 285000 },
+    { "code": "C-RETRIBUSI", "name": "Retribusi buang tanah / TPS", "unit": "m3", "price": 35000 },
+    { "code": "C-SEWA-DT",  "name": "Sewa dump truck 6 m3",   "unit": "jam", "price": 285000 },
+    { "code": "C-SEWA-POMPA","name": "Sewa pompa dewatering", "unit": "hari","price": 285000 },
+    { "code": "C-GEOTEKSTIL","name": "Geotekstil non-woven",  "unit": "m2",  "price": 18000 }
+  ],
+  "work_items": [
+    {
+      "code": "AHSP-SP-GALIAN-PONDASI", "group": "C1", "name": "Galian tanah pondasi (manual + alat kecil)",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 2.1", "markup_pct": 12,
+      "components": [
+        { "ref": "CL-PEKERJA", "coef": 0.6 }, { "ref": "CL-MANDOR", "coef": 0.06 },
+        { "ref": "C-SEWA-DT", "coef": 0.004 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-URUGAN", "group": "C1", "name": "Urugan kembali + pemadatan per lapis",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 2.2", "markup_pct": 12,
+      "components": [
+        { "ref": "C-PASIR", "coef": 0.35 }, { "ref": "CL-PEKERJA", "coef": 0.35 },
+        { "ref": "CL-MANDOR", "coef": 0.04 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-BUANG-TANAH", "group": "C1", "name": "Buang tanah sisa ke disposal",
+      "unit": "m3", "ahsp_ref": "AHSP-2018 2.3", "markup_pct": 12,
+      "components": [
+        { "ref": "C-SEWA-DT", "coef": 0.05 }, { "ref": "C-RETRIBUSI", "coef": 1.0 },
+        { "ref": "CL-PEKERJA", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-LANTAI-KERJA", "group": "C2", "name": "Lantai kerja beton K-125 t=50 mm",
+      "unit": "m3", "ahsp_ref": "AHSP-2016 6.1", "markup_pct": 12,
+      "components": [
+        { "ref": "C-SEMEN", "coef": 5.5 }, { "ref": "C-PASIR", "coef": 0.6 },
+        { "ref": "C-SPLIT", "coef": 0.8 }, { "ref": "CL-PEKERJA", "coef": 1.2 },
+        { "ref": "CL-MANDOR", "coef": 0.1 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-RETAINING", "group": "C2", "name": "Dinding penahan tanah beton bertulang",
+      "unit": "m3", "ahsp_ref": "AHSP-2016 6.10", "markup_pct": 13,
+      "components": [
+        { "ref": "C-SEMEN", "coef": 7.7 }, { "ref": "C-PASIR", "coef": 0.5 },
+        { "ref": "C-SPLIT", "coef": 0.8 }, { "ref": "C-BESI", "coef": 82 },
+        { "ref": "C-MULTIPLEK", "coef": 0.55 }, { "ref": "C-KAYU", "coef": 0.03 },
+        { "ref": "CL-TUKANG", "coef": 0.6 }, { "ref": "CL-BESI", "coef": 0.5 },
+        { "ref": "CL-PEKERJA", "coef": 1.8 }, { "ref": "CL-MANDOR", "coef": 0.15 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-SALURAN-SITE", "group": "C3", "name": "Saluran site U-ditch 300x300",
+      "unit": "m", "ahsp_ref": "-", "markup_pct": 13,
+      "components": [
+        { "ref": "C-UDITCH", "coef": 1.0 }, { "ref": "C-SEMEN", "coef": 0.1 },
+        { "ref": "C-PASIR", "coef": 0.03 }, { "ref": "CL-TUKANG", "coef": 0.08 },
+        { "ref": "CL-PEKERJA", "coef": 0.12 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-GEOTEKSTIL", "group": "C3", "name": "Pemasangan geotekstil separator",
+      "unit": "m2", "ahsp_ref": "-", "markup_pct": 12,
+      "components": [
+        { "ref": "C-GEOTEKSTIL", "coef": 1.1 }, { "ref": "CL-PEKERJA", "coef": 0.03 }
+      ]
+    },
+    {
+      "code": "AHSP-SP-DEWATERING", "group": "C3", "name": "Dewatering (pompa + operator) per hari",
+      "unit": "hari", "ahsp_ref": "-", "markup_pct": 10,
+      "components": [
+        { "ref": "C-SEWA-POMPA", "coef": 1.0 }, { "ref": "CL-OP", "coef": 1.0 }
+      ]
+    }
+  ]
+}

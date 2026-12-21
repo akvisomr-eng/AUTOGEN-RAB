@@ -1,0 +1,37 @@
+{
+  "meta": {
+    "kind": "struktur",
+    "spec_version": "1.0",
+    "id": "PRJ-STR-2026-10",
+    "name": "Struktur Rumah Bapak Santoso (1 lantai)",
+    "client": "Bapak Santoso",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Struktur Beton Bertulang",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-struktur.json",
+    "note": "Dimensi hasil desain rumah tinggal 1 lantai ±96 m2. Modul menghitung kuantitas, BBS, dan gambar detail."
+  },
+  "floor_area_m2": 96,
+  "defaults": { "grade": "K-250", "cover": 40, "stock_length_m": 12, "concrete_waste_pct": 3 },
+  "members": [
+    { "id": "P1", "name": "Footplat", "type": "pondasi", "level": "Pondasi",
+      "section": { "b": 1000, "l": 1000 }, "thickness": 250, "count": 12,
+      "grade": "K-250", "cover": 50, "rebar": { "dia": 13, "spacing": 150 }, "layers": 1 },
+    { "id": "S1", "name": "Sloof", "type": "sloof", "level": "Pondasi",
+      "section": { "b": 200, "h": 350 }, "length": 6000, "count": 12,
+      "grade": "K-250", "cover": 40,
+      "bottom_rebar": { "n": 4, "dia": 13 }, "top_rebar": { "n": 2, "dia": 10 },
+      "stirrup": { "dia": 8, "spacing": 150 } },
+    { "id": "K1", "name": "Kolom Praktis", "type": "kolom", "level": "L1",
+      "section": { "b": 200, "h": 200 }, "length": 3400, "count": 14,
+      "grade": "K-250", "cover": 30, "main_rebar": { "n": 4, "dia": 13 },
+      "stirrup": { "dia": 8, "spacing": 200 } },
+    { "id": "B1", "name": "Ring Balok", "type": "balok", "level": "L1",
+      "section": { "b": 150, "h": 250 }, "length": 6000, "count": 12,
+      "grade": "K-250", "cover": 30,
+      "bottom_rebar": { "n": 3, "dia": 10 }, "top_rebar": { "n": 2, "dia": 10 },
+      "stirrup": { "dia": 8, "spacing": 200 } }
+  ]
+}

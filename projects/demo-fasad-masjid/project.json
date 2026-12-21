@@ -1,0 +1,21 @@
+{
+  "id": "PRJ-2026-102",
+  "name": "Fasad GRC Masjid Al-Hikmah",
+  "client": "Panitia Pembangunan Masjid Al-Hikmah",
+  "location": "Mojokerto, Jawa Timur",
+  "notes": "Contoh proyek GRC: panel fasad + krawangan, lengkap dengan pola CNC untuk cetakan.",
+  "cost_policy": {
+    "overhead_pct": 10.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000.0
+  },
+  "modules": [
+    {
+      "kind": "grc",
+      "spec": "spec/examples/grc-project.json",
+      "enabled": true,
+      "label": "grc"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# AutoGen material
+newmtl M_wall
+Kd 0.933 0.941 0.957
+Ka 0.2 0.2 0.2
+newmtl M_window
+Kd 0.525 0.773 0.910
+Ka 0.2 0.2 0.2
+newmtl M_door
+Kd 0.690 0.463 0.235
+Ka 0.2 0.2 0.2
+newmtl M_floor
+Kd 0.776 0.690 0.580
+Ka 0.2 0.2 0.2
+newmtl M_roof
+Kd 0.667 0.298 0.227
+Ka 0.2 0.2 0.2

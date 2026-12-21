@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "kind": "plumbing",
+    "spec_version": "1.0",
+    "id": "DEMO-DENAH-KLIEN-PLUMBING",
+    "name": "Rumah Klien — dari Denah DXF (otomatis) — plumbing",
+    "client": "Konten Contoh",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Plumbing & Sanitair",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "/home/user/interior-autogen/spec/rates/ahsp-plumbing.json",
+    "note": "Dibuat otomatis dari denah proyek ini."
+  },
+  "system": {
+    "water_source": "PDAM + tandon",
+    "pressure": "pompa",
+    "occupants": 5,
+    "demand_per_person_lpd": 150,
+    "tank": true,
+    "tank_count": 1
+  },
+  "fixtures_per_wet_room": {
+    "closet": 1,
+    "washbasin": 1,
+    "shower": 1,
+    "floor_drain": 1,
+    "tap": 1
+  },
+  "pipes": {
+    "water_per_wet_room_m": 7.0,
+    "waste_per_wet_room_m": 6.0,
+    "waste_to_septic_m": 8
+  },
+  "septic": {
+    "count": 1,
+    "type": "biofilter"
+  },
+  "infiltration": {
+    "count": 2
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "meta": {
+    "spec_version": "1.0",
+    "id": "PRJ-2026-014",
+    "name": "Interior Rumah Bapak Santoso",
+    "client": "Bpk. Santoso",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Interior Fit-Out",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-interior.json",
+    "designer": "Studio Interior (demo)",
+    "note": "Denah 8.0 x 12.0 m, 2 kamar tidur + 1 kamar mandi. Semua koordinat dalam mm, dinding memakai centerline."
+  },
+
+  "conventions": {
+    "wall_input": "centerline",
+    "wall_height_default": 3200,
+    "opening_offset_origin": "titik A dinding (centerline), diukur ke arah titik B",
+    "opening_position": "center opening = offset + width/2",
+    "ceiling_drop_default": 400,
+    "skirting_height": 100
+  },
+
+  "cost_policy": {
+    "overhead_pct": 8.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000,
+    "ppn_note": "PPN 11% efektif. Sesuaikan bila proyek menggunakan DPP nilai lain atau non-PKP."
+  },
+
+  "finishes": {
+    "TL-6060":  { "name": "Keramik lantai 60x60 matte",        "boq_item": "AHSP-FLR-600", "unit": "m2", "waste_pct": 5 },
+    "TL-3030":  { "name": "Keramik lantai 30x30 anti-slip",    "boq_item": "AHSP-FLR-303", "unit": "m2", "waste_pct": 5 },
+    "SKT-10":   { "name": "Skirting keramik h=100 mm",         "boq_item": "AHSP-FLR-SKT", "unit": "m1", "waste_pct": 3 },
+    "CAT-INT":  { "name": "Cat interior emulsion 2 lapis",     "boq_item": "AHSP-WAL-PNT", "unit": "m2", "waste_pct": 0 },
+    "TIL-3060": { "name": "Keramik dinding 30x60",             "boq_item": "AHSP-WAL-TIL", "unit": "m2", "waste_pct": 6 },
+    "PNL-WPC":  { "name": "Wall panel WPC",                    "boq_item": "AHSP-WAL-PNL", "unit": "m2", "waste_pct": 5 },
+    "GYP-9":    { "name": "Plafon gypsum 9 mm flat",           "boq_item": "AHSP-CLG-GYP", "unit": "m2", "waste_pct": 4 },
+    "LIST-GYP": { "name": "List profil gypsum",                "boq_item": "AHSP-CLG-LIST","unit": "m1", "waste_pct": 3 },
+    "CAT-PLH":  { "name": "Cat plafon 2 lapis",                "boq_item": "AHSP-CLG-PNT", "unit": "m2", "waste_pct": 0 }
+  },
+
+  "levels": [
+    { "id": "L1", "name": "Lantai 1", "elevation": 0, "wall_height": 3200 }
+  ],
+
+  "walls": [
+    { "id": "W01", "level": "L1", "a": [0, 0],       "b": [8000, 0],     "thickness": 150, "height": 3200, "type": "exterior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W02", "level": "L1", "a": [8000, 0],    "b": [8000, 12000], "thickness": 150, "height": 3200, "type": "exterior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W03", "level": "L1", "a": [8000, 12000],"b": [0, 12000],    "thickness": 150, "height": 3200, "type": "exterior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W04", "level": "L1", "a": [0, 12000],   "b": [0, 0],        "thickness": 150, "height": 3200, "type": "exterior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W05", "level": "L1", "a": [0, 4500],    "b": [8000, 4500],  "thickness": 100, "height": 3200, "type": "interior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W06", "level": "L1", "a": [4600, 0],    "b": [4600, 12000], "thickness": 100, "height": 3200, "type": "interior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W07", "level": "L1", "a": [4600, 7000], "b": [8000, 7000],  "thickness": 100, "height": 3200, "type": "interior", "ifc_class": "IfcWallStandardCase" },
+    { "id": "W08", "level": "L1", "a": [0, 8200],    "b": [8000, 8200],  "thickness": 100, "height": 3200, "type": "interior", "ifc_class": "IfcWallStandardCase" }
+  ],
+
+  "openings": [
+    { "id": "OPD-01", "level": "L1", "wall": "W01", "room": "R01", "kind": "door",   "type": "pintu_utama", "offset": 1200, "width": 1000, "height": 2200, "sill": 0,    "leaf": "double", "boq_item": "AHSP-DR-PNL" },
+    { "id": "OPW-01", "level": "L1", "wall": "W01", "room": "R02", "kind": "window", "type": "jendela_aluminium", "offset": 5600, "width": 1500, "height": 1500, "sill": 900, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-02", "level": "L1", "wall": "W02", "room": "R02", "kind": "window", "type": "jendela_aluminium", "offset": 2000, "width": 900,  "height": 1200, "sill": 900, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-03", "level": "L1", "wall": "W02", "room": "R04", "kind": "window", "type": "jendela_aluminium", "offset": 5200, "width": 600,  "height": 600,  "sill": 1800,"boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-04", "level": "L1", "wall": "W02", "room": "R07", "kind": "window", "type": "jendela_aluminium", "offset": 9800, "width": 1200, "height": 1200, "sill": 900, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-05", "level": "L1", "wall": "W03", "room": "R06", "kind": "window", "type": "jendela_aluminium", "offset": 4800, "width": 1800, "height": 1200, "sill": 900, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-06", "level": "L1", "wall": "W03", "room": "R07", "kind": "window", "type": "jendela_aluminium", "offset": 1200, "width": 1200, "height": 1200, "sill": 900, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-07", "level": "L1", "wall": "W04", "room": "R06", "kind": "window", "type": "jendela_aluminium", "offset": 2000, "width": 1500, "height": 1200, "sill": 900, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPW-08", "level": "L1", "wall": "W04", "room": "R01", "kind": "window", "type": "jendela_aluminium", "offset": 8500, "width": 1200, "height": 1500, "sill": 600, "boq_item": "AHSP-WN-ALU" },
+    { "id": "OPD-02", "level": "L1", "wall": "W05", "room": "R03", "kind": "door",   "type": "pintu_interior", "offset": 2200, "width": 800, "height": 2100, "sill": 0, "leaf": "single", "boq_item": "AHSP-DR-PNL" },
+    { "id": "OPD-03", "level": "L1", "wall": "W05", "room": "R04", "kind": "door",   "type": "pintu_kamar_mandi", "offset": 6300, "width": 700, "height": 2100, "sill": 0, "leaf": "single", "boq_item": "AHSP-DR-PNL" },
+    { "id": "OPD-04", "level": "L1", "wall": "W06", "room": "R02", "kind": "door",   "type": "pintu_interior", "offset": 2800, "width": 800, "height": 2100, "sill": 0, "leaf": "single", "boq_item": "AHSP-DR-PNL" },
+    { "id": "OPD-05", "level": "L1", "wall": "W06", "room": "R05", "kind": "door",   "type": "pintu_interior", "offset": 7500, "width": 700, "height": 2100, "sill": 0, "leaf": "single", "boq_item": "AHSP-DR-PNL" },
+    { "id": "OPD-06", "level": "L1", "wall": "W08", "room": "R06", "kind": "door",   "type": "pintu_interior", "offset": 1200, "width": 800, "height": 2100, "sill": 0, "leaf": "single", "boq_item": "AHSP-DR-PNL" },
+    { "id": "OPD-07", "level": "L1", "wall": "W08", "room": "R07", "kind": "door",   "type": "pintu_interior", "offset": 5800, "width": 800, "height": 2100, "sill": 0, "leaf": "single", "boq_item": "AHSP-DR-PNL" }
+  ],
+
+  "rooms": [
+    {
+      "id": "R01", "level": "L1", "name": "Ruang Tamu", "function": "living",
+      "polygon": [[75, 75], [4550, 75], [4550, 4425], [75, 4425]],
+      "floor_finish": "TL-6060", "wall_finish": "CAT-INT", "skirting_finish": "SKT-10",
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2800, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-EL-DWN", "qty": 6, "unit": "unit", "note": "downlight plafon" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 4, "unit": "titik", "note": "stopkontak & saklar" }
+      ]
+    },
+    {
+      "id": "R02", "level": "L1", "name": "Kamar Tidur 1", "function": "bedroom",
+      "polygon": [[4650, 75], [7925, 75], [7925, 4425], [4650, 4425]],
+      "floor_finish": "TL-6060", "wall_finish": "CAT-INT", "skirting_finish": "SKT-10",
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2800, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-EL-DWN", "qty": 4, "unit": "unit", "note": "downlight" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 3, "unit": "titik", "note": "stopkontak & saklar" }
+      ]
+    },
+    {
+      "id": "R03", "level": "L1", "name": "Dapur & Ruang Makan", "function": "kitchen",
+      "polygon": [[75, 4550], [4550, 4550], [4550, 8150], [75, 8150]],
+      "floor_finish": "TL-6060", "wall_finish": "CAT-INT", "skirting_finish": "SKT-10",
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2800, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-WAL-TIL", "qty": 3.0, "unit": "m2", "note": "backsplash keramik dapur" },
+        { "boq_item": "AHSP-EL-DWN", "qty": 4, "unit": "unit", "note": "downlight" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 4, "unit": "titik", "note": "stopkontak & saklar" }
+      ]
+    },
+    {
+      "id": "R04", "level": "L1", "name": "Kamar Mandi", "function": "bathroom",
+      "polygon": [[4650, 4550], [7925, 4550], [7925, 6950], [4650, 6950]],
+      "floor_finish": "TL-3030", "wall_finish": "CAT-INT",
+      "wall_finish_lower": { "finish": "TIL-3060", "height": 2100 },
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2600, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-SAN-FDR", "qty": 2, "unit": "unit", "note": "floor drain" },
+        { "boq_item": "AHSP-SAN-GLS", "qty": 2.4, "unit": "m2", "note": "partisi kaca shower 1200x2000" },
+        { "boq_item": "AHSP-EL-DWN", "qty": 2, "unit": "unit", "note": "downlight" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 2, "unit": "titik", "note": "stopkontak & saklar" }
+      ]
+    },
+    {
+      "id": "R05", "level": "L1", "name": "Area Servis & Laundry", "function": "service",
+      "polygon": [[4650, 7050], [7925, 7050], [7925, 8150], [4650, 8150]],
+      "floor_finish": "TL-3030", "wall_finish": "CAT-INT",
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2600, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-EL-DWN", "qty": 1, "unit": "unit", "note": "downlight" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 2, "unit": "titik", "note": "stopkontak mesin cuci" }
+      ]
+    },
+    {
+      "id": "R06", "level": "L1", "name": "Kamar Tidur Utama", "function": "bedroom",
+      "polygon": [[75, 8250], [4550, 8250], [4550, 11925], [75, 11925]],
+      "floor_finish": "TL-6060", "wall_finish": "CAT-INT", "skirting_finish": "SKT-10",
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2800, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-EL-DWN", "qty": 5, "unit": "unit", "note": "downlight" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 3, "unit": "titik", "note": "stopkontak & saklar" }
+      ]
+    },
+    {
+      "id": "R07", "level": "L1", "name": "Kamar Tidur 2", "function": "bedroom",
+      "polygon": [[4650, 8250], [7925, 8250], [7925, 11925], [4650, 11925]],
+      "floor_finish": "TL-6060", "wall_finish": "CAT-INT", "skirting_finish": "SKT-10",
+      "ceiling": { "type": "flat", "finish": "GYP-9", "height": 2800, "paint": "CAT-PLH", "list": "LIST-GYP" },
+      "extras": [
+        { "boq_item": "AHSP-EL-DWN", "qty": 4, "unit": "unit", "note": "downlight" },
+        { "boq_item": "AHSP-EL-SKT", "qty": 3, "unit": "titik", "note": "stopkontak & saklar" }
+      ]
+    }
+  ],
+
+  "furniture": [
+    { "id": "FUR-01", "room": "R01", "type": "tv_cabinet", "name": "TV Cabinet HPL 2400", "model_code": "TVC-240", "measure": "m1", "dims": [2400, 450, 450], "position": [2200, 260], "rotation": 0, "boq_item": "AHSP-TVC-HPL", "finish": "HPL Putih Doff", "ifc_class": "IfcFurniture" },
+    { "id": "FUR-02", "room": "R01", "type": "wall_panel", "name": "Wall Panel TV Wall", "model_code": "WPC-01", "measure": "m2", "dims": [2400, 40, 2400], "position": [2200, 90], "rotation": 0, "boq_item": "AHSP-WAL-PNL", "finish": "WPC Walnut", "ifc_class": "IfcCovering" },
+    { "id": "FUR-03", "room": "R01", "type": "sofa", "name": "Sofa 3 Seater", "model_code": "SHU-201", "measure": "unit", "dims": [2100, 900, 850], "position": [2200, 3300], "rotation": 180, "boq_item": "AHSP-VND-SOFA", "finish": "Fabric Light Grey", "ifc_class": "IfcFurniture" },
+    { "id": "FUR-04", "room": "R02", "type": "wardrobe", "name": "Wardrobe Built-in 2400", "model_code": "WRD-240", "measure": "m2_front", "dims": [2400, 600, 2400], "position": [5850, 400], "rotation": 0, "boq_item": "AHSP-WRD-HPL", "finish": "HPL Oak", "ifc_class": "IfcFurnishingElement" },
+    { "id": "FUR-05", "room": "R02", "type": "bed", "name": "Spring Bed 160 + Dipan", "model_code": "BED-160", "measure": "unit", "dims": [1900, 2000, 950], "position": [6300, 2700], "rotation": 90, "boq_item": "AHSP-VND-BED", "finish": "Fabric", "ifc_class": "IfcFurniture" },
+    { "id": "FUR-06", "room": "R02", "type": "desk", "name": "Meja Kerja + Kursi", "model_code": "DSK-120", "measure": "unit", "dims": [1200, 600, 750], "position": [5100, 3950], "rotation": 0, "boq_item": "AHSP-VND-DESK", "finish": "HPL White", "ifc_class": "IfcFurniture" },
+    { "id": "FUR-07", "room": "R03", "type": "kitchen_base", "name": "Kitchen Set Bawah + Granit", "model_code": "KIT-300", "measure": "m1", "dims": [3000, 600, 850], "position": [2400, 4900], "rotation": 0, "boq_item": "AHSP-KIT-HPL", "finish": "HPL Grey", "ifc_class": "IfcFurnishingElement" },
+    { "id": "FUR-08", "room": "R03", "type": "wall_cabinet", "name": "Kabinet Atas Dapur", "model_code": "KAB-240", "measure": "m2_front", "dims": [2400, 350, 700], "position": [2400, 4800], "rotation": 0, "elevation": 1450, "boq_item": "AHSP-KAB-ATS", "finish": "HPL Grey", "ifc_class": "IfcFurnishingElement" },
+    { "id": "FUR-09", "room": "R03", "type": "dining_set", "name": "Meja Makan + 4 Kursi", "model_code": "DIN-160", "measure": "unit", "dims": [1600, 900, 750], "position": [2400, 6600], "rotation": 90, "boq_item": "AHSP-VND-DINE", "finish": "Solid Wood", "ifc_class": "IfcFurniture" },
+    { "id": "FUR-10", "room": "R04", "type": "vanity", "name": "Wastafel + Cermin + Kabinet", "model_code": "WSF-080", "measure": "unit", "dims": [800, 450, 850], "position": [7000, 5000], "rotation": 270, "boq_item": "AHSP-SAN-WSF", "finish": "Keramik White", "ifc_class": "IfcSanitaryTerminal" },
+    { "id": "FUR-11", "room": "R04", "type": "closet", "name": "Closet Duduk Monoblok", "model_code": "CLS-01", "measure": "unit", "dims": [400, 700, 750], "position": [5200, 5000], "rotation": 270, "boq_item": "AHSP-SAN-CLS", "finish": "Keramik White", "ifc_class": "IfcSanitaryTerminal" },
+    { "id": "FUR-12", "room": "R04", "type": "shower", "name": "Shower Set + Kran", "model_code": "SHW-01", "measure": "unit", "dims": [300, 300, 2000], "position": [7600, 6600], "rotation": 0, "boq_item": "AHSP-SAN-SHW", "finish": "Chrome", "ifc_class": "IfcSanitaryTerminal" },
+    { "id": "FUR-13", "room": "R06", "type": "wardrobe", "name": "Wardrobe Built-in 3200", "model_code": "WRD-320", "measure": "m2_front", "dims": [3200, 600, 2400], "position": [2400, 11775], "rotation": 180, "boq_item": "AHSP-WRD-HPL", "finish": "HPL Walnut", "ifc_class": "IfcFurnishingElement" },
+    { "id": "FUR-14", "room": "R06", "type": "bed", "name": "Spring Bed 180 + Dipan", "model_code": "BED-180", "measure": "unit", "dims": [2100, 2000, 950], "position": [2500, 10300], "rotation": 90, "boq_item": "AHSP-VND-BED", "finish": "Fabric", "ifc_class": "IfcFurniture" },
+    { "id": "FUR-15", "room": "R07", "type": "wardrobe", "name": "Wardrobe Built-in 1800", "model_code": "WRD-180", "measure": "m2_front", "dims": [1800, 600, 2400], "position": [6000, 11850], "rotation": 180, "boq_item": "AHSP-WRD-HPL", "finish": "HPL Putih", "ifc_class": "IfcFurnishingElement" },
+    { "id": "FUR-16", "room": "R07", "type": "bed", "name": "Spring Bed 120 + Dipan", "model_code": "BED-120", "measure": "unit", "dims": [1400, 2000, 900], "position": [6800, 9500], "rotation": 90, "boq_item": "AHSP-VND-BED", "finish": "Fabric", "ifc_class": "IfcFurniture" }
+  ],
+
+  "project_extras": [
+    { "boq_item": "AHSP-A01", "qty": 1, "unit": "ls", "note": "proteksi & kebersihan selama pelaksanaan" }
+  ]
+}

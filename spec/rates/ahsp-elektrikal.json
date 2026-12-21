@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "id": "RATES-ELEKTRIKAL-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan elektrikal & penerangan",
+    "currency": "IDR",
+    "basis": "Harga material kabel/panel + upah teknisi listrik, Jawa Timur Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Titik = satu titik kerja lengkap (kabel, kotak, fitting/aksesori, pasang). Jumlah titik diturunkan dari data ruang."
+  },
+  "groups": [
+    { "code": "E1", "name": "Pekerjaan Penerangan" },
+    { "code": "E2", "name": "Pekerjaan Daya & Panel" },
+    { "code": "E3", "name": "Pekerjaan Proteksi & Pentanahan" }
+  ],
+  "labor": [
+    { "code": "EL-TEKNISI", "name": "Teknisi listrik", "unit": "OH", "price": 185000 },
+    { "code": "EL-PEKERJA", "name": "Pekerja",         "unit": "OH", "price": 130000 },
+    { "code": "EL-MANDOR",  "name": "Mandor",          "unit": "OH", "price": 200000 }
+  ],
+  "material": [
+    { "code": "E-KABEL-15",  "name": "Kabel NYM 2x1,5 mm2",        "unit": "m",   "price": 9500 },
+    { "code": "E-KABEL-25",  "name": "Kabel NYM 2x2,5 mm2",        "unit": "m",   "price": 14500 },
+    { "code": "E-KABEL-FEED","name": "Kabel NYY 4x6 mm2 (feeder)", "unit": "m",   "price": 85000 },
+    { "code": "E-LAMPU",     "name": "Lampu LED downlight 12 W",   "unit": "bh",  "price": 55000 },
+    { "code": "E-SAKLAR",    "name": "Saklar tunggal/ganda",       "unit": "bh",  "price": 35000 },
+    { "code": "E-OUTLET",    "name": "Stop kontak + tutup",        "unit": "bh",  "price": 45000 },
+    { "code": "E-BOKS",      "name": "Kotak sambung / tee dus",    "unit": "bh",  "price": 8000 },
+    { "code": "E-PIPA-KONDUIT","name": "Pipa conduit PVC 20 mm",   "unit": "m",   "price": 6500 },
+    { "code": "E-PANEL",     "name": "Panel distribusi 8 grup + MCB","unit": "unit","price": 1850000 },
+    { "code": "E-MCB",       "name": "MCB 16 A",                   "unit": "bh",  "price": 85000 },
+    { "code": "E-GROUND",    "name": "Pentanahan: batang + kabel BC","unit": "unit","price": 1400000 },
+    { "code": "E-PETIR",     "name": "Penangkal petir elektrostatis","unit": "unit","price": 4500000 }
+  ],
+  "work_items": [
+    {
+      "code": "AHSP-EL-TITIK-LAMPU", "group": "E1", "name": "Titik lampu (kabel + fitting + pasang)",
+      "unit": "titik", "ahsp_ref": "AHSP-2016 11.1", "markup_pct": 16,
+      "components": [
+        { "ref": "E-KABEL-15", "coef": 12 }, { "ref": "E-LAMPU", "coef": 1 },
+        { "ref": "E-BOKS", "coef": 1 }, { "ref": "E-PIPA-KONDUIT", "coef": 4 },
+        { "ref": "EL-TEKNISI", "coef": 0.06 }, { "ref": "EL-PEKERJA", "coef": 0.04 },
+        { "ref": "EL-MANDOR", "coef": 0.005 }
+      ]
+    },
+    {
+      "code": "AHSP-EL-SAKLAR", "group": "E1", "name": "Titik saklar",
+      "unit": "titik", "ahsp_ref": "AHSP-2016 11.1", "markup_pct": 16,
+      "components": [
+        { "ref": "E-KABEL-15", "coef": 8 }, { "ref": "E-SAKLAR", "coef": 1 },
+        { "ref": "E-BOKS", "coef": 1 }, { "ref": "EL-TEKNISI", "coef": 0.04 },
+        { "ref": "EL-PEKERJA", "coef": 0.03 }
+      ]
+    },
+    {
+      "code": "AHSP-EL-STOPKONTAK", "group": "E2", "name": "Titik stop kontak",
+      "unit": "titik", "ahsp_ref": "AHSP-2016 11.2", "markup_pct": 16,
+      "components": [
+        { "ref": "E-KABEL-25", "coef": 10 }, { "ref": "E-OUTLET", "coef": 1 },
+        { "ref": "E-BOKS", "coef": 1 }, { "ref": "E-PIPA-KONDUIT", "coef": 3 },
+        { "ref": "EL-TEKNISI", "coef": 0.05 }, { "ref": "EL-PEKERJA", "coef": 0.03 }
+      ]
+    },
+    {
+      "code": "AHSP-EL-KABEL-FEEDER", "group": "E2", "name": "Kabel feeder panel ke grup",
+      "unit": "m", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "E-KABEL-FEED", "coef": 1.05 }, { "ref": "E-PIPA-KONDUIT", "coef": 1.0 },
+        { "ref": "EL-TEKNISI", "coef": 0.03 }
+      ]
+    },
+    {
+      "code": "AHSP-EL-PANEL", "group": "E2", "name": "Panel distribusi + MCB grup",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "E-PANEL", "coef": 1 }, { "ref": "E-MCB", "coef": 4 },
+        { "ref": "EL-TEKNISI", "coef": 0.8 }, { "ref": "EL-MANDOR", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-EL-GROUNDING", "group": "E3", "name": "Pentanahan (grounding) 1 titik",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "E-GROUND", "coef": 1 }, { "ref": "EL-TEKNISI", "coef": 0.5 }
+      ]
+    },
+    {
+      "code": "AHSP-EL-PETIR", "group": "E3", "name": "Penangkal petir + instalasi",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "E-PETIR", "coef": 1 }, { "ref": "EL-TEKNISI", "coef": 0.6 },
+        { "ref": "EL-PEKERJA", "coef": 0.4 }
+      ]
+    }
+  ]
+}

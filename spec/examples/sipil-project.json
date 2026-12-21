@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "kind": "sipil",
+    "spec_version": "1.0",
+    "id": "PRJ-SPL-2026-08",
+    "name": "Pekerjaan Sipil & Tanah Rumah Bapak Santoso",
+    "client": "Bapak Santoso",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Sipil & Pekerjaan Tanah",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-sipil.json",
+    "note": "Volume galian diturunkan otomatis dari data pondasi modul struktur. Blok 'assumed_footing' hanya dipakai bila modul struktur tidak dijalankan."
+  },
+  "earthwork": {
+    "working_space_m": 0.4,
+    "backfill_factor": 0.65,
+    "disposal": true
+  },
+  "working_floor": {
+    "thickness_mm": 50,
+    "factor": 1.25
+  },
+  "retaining": [
+    {
+      "id": "RW1",
+      "length_m": 8,
+      "height_m": 1.2,
+      "thickness_m": 0.25
+    }
+  ],
+  "site_drainage": {
+    "length_m": 28,
+    "type": "u_ditch_300"
+  },
+  "dewatering_days": 3,
+  "geotextile_m2": 0,
+  "assumed_footing": {
+    "count": 6,
+    "plan_area_m2": 6.0,
+    "depth_m": 0.3,
+    "volume_m3": 1.4
+  }
+}

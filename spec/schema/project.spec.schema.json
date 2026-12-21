@@ -1,0 +1,233 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://interior-autogen/schema/project.spec.schema.json",
+  "title": "Interior AutoGen - Project Spec",
+  "description": "Satu file JSON = satu proyek interior. Semua panjang dalam milimeter. Dipakai oleh generator Python (BOQ/DXF) dan ekstensi Ruby (SketchUp).",
+  "type": "object",
+  "required": ["meta", "levels", "walls", "rooms"],
+  "additionalProperties": true,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["spec_version", "name", "unit"],
+      "properties": {
+        "spec_version": { "type": "string", "const": "1.0" },
+        "id": { "type": "string", "description": "Kode proyek, dipakai untuk IFC GlobalId" },
+        "name": { "type": "string" },
+        "client": { "type": "string" },
+        "location": { "type": "string" },
+        "discipline": { "type": "string" },
+        "unit": { "type": "string", "enum": ["mm"], "description": "Satuan wajib mm" },
+        "currency": { "type": "string", "default": "IDR" },
+        "date": { "type": "string" },
+        "rate_file": { "type": "string", "description": "Path kartu harga AHSP relatif ke file spec" },
+        "source": { "type": "string", "description": "Asal data (dxf/pdf/raster) bila draft" },
+        "note": { "type": "string" }
+      }
+    },
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "wall_input": { "type": "string", "enum": ["centerline", "face"] },
+        "wall_height_default": { "type": "number", "default": 3200 },
+        "opening_offset_origin": { "type": "string" },
+        "opening_position": { "type": "string" },
+        "ceiling_drop_default": { "type": "number", "default": 400 },
+        "skirting_height": { "type": "number", "default": 100 }
+      }
+    },
+    "cost_policy": {
+      "type": "object",
+      "properties": {
+        "overhead_pct": { "type": "number", "default": 8 },
+        "contingency_pct": { "type": "number", "default": 5 },
+        "ppn_pct": { "type": "number", "default": 11 },
+        "rounding": { "type": "number", "default": 1000 }
+      }
+    },
+    "finishes": {
+      "type": "object",
+      "description": "Katalog finishing. Kode dipakai di rooms/furniture. boq_item harus ada di kartu harga.",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "boq_item"],
+        "properties": {
+          "name": { "type": "string" },
+          "boq_item": { "type": "string" },
+          "unit": { "type": "string", "enum": ["m1", "m2", "unit", "titik", "ls"] },
+          "waste_pct": { "type": "number", "default": 0 },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "description": "mis. L1, L2" },
+          "name": { "type": "string" },
+          "elevation": { "type": "number", "default": 0, "description": "Z lantai dalam mm" },
+          "wall_height": { "type": "number", "default": 3200 }
+        }
+      }
+    },
+    "walls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "a", "b", "thickness"],
+        "properties": {
+          "id": { "type": "string" },
+          "level": { "type": "string" },
+          "a": { "$ref": "#/definitions/point" },
+          "b": { "$ref": "#/definitions/point" },
+          "thickness": { "type": "number", "minimum": 40, "maximum": 600 },
+          "height": { "type": "number" },
+          "type": { "type": "string", "enum": ["exterior", "interior", "partition"] },
+          "ifc_class": { "type": "string", "default": "IfcWallStandardCase" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "openings": {
+      "type": "array",
+      "description": "Bukaan pada dinding. offset diukur dari titik A dinding; tengah opening = offset + width/2.",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "wall", "kind", "offset", "width", "height"],
+        "properties": {
+          "id": { "type": "string" },
+          "level": { "type": "string" },
+          "wall": { "type": "string", "description": "ID dinding induk" },
+          "room": { "type": "string", "description": "Ruang yang dilayani (untuk deduksi finishing)" },
+          "kind": { "type": "string", "enum": ["door", "window", "opening"] },
+          "type": { "type": "string" },
+          "offset": { "type": "number", "minimum": 0 },
+          "width": { "type": "number", "minimum": 1 },
+          "height": { "type": "number", "minimum": 1 },
+          "sill": { "type": "number", "minimum": 0, "default": 0 },
+          "leaf": { "type": "string", "enum": ["single", "double", "sliding", "folding"] },
+          "boq_item": { "type": "string" }
+        }
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "name", "polygon"],
+        "properties": {
+          "id": { "type": "string" },
+          "level": { "type": "string" },
+          "name": { "type": "string" },
+          "function": { "type": "string" },
+          "polygon": {
+            "type": "array",
+            "minItems": 3,
+            "items": { "$ref": "#/definitions/point" },
+            "description": "Poligon ruang pada sisi dalam dinding (face), berlawanan/sehaluan jarum jam keduanya diterima."
+          },
+          "floor_finish": { "type": "string" },
+          "wall_finish": { "type": "string" },
+          "skirting_finish": { "type": "string" },
+          "wall_finish_lower": {
+            "type": "object",
+            "description": "Finishing dinding bagian bawah (mis. keramik KM s/d 2100 mm). Sisanya memakai wall_finish.",
+            "required": ["finish", "height"],
+            "properties": {
+              "finish": { "type": "string" },
+              "height": { "type": "number" }
+            }
+          },
+          "ceiling": {
+            "type": "object",
+            "properties": {
+              "type": { "type": "string", "enum": ["flat", "drop", "void"] },
+              "finish": { "type": "string" },
+              "height": { "type": "number" },
+              "paint": { "type": "string" },
+              "list": { "type": "string" }
+            }
+          },
+          "extras": {
+            "type": "array",
+            "description": "Pekerjaan spesifik ruang yang tidak bisa dihitung dari geometri (backsplash, floor drain, downlight).",
+            "items": {
+              "type": "object",
+              "required": ["boq_item", "qty", "unit"],
+              "properties": {
+                "boq_item": { "type": "string" },
+                "qty": { "type": "number" },
+                "unit": { "type": "string" },
+                "waste_pct": { "type": "number" },
+                "note": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "furniture": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "room", "type", "dims", "position", "measure"],
+        "properties": {
+          "id": { "type": "string" },
+          "room": { "type": "string" },
+          "type": {
+            "type": "string",
+            "description": "Menentukan builder parametrik di Ruby",
+            "enum": ["wardrobe", "wall_cabinet", "kitchen_base", "tv_cabinet", "bed", "sofa",
+                     "desk", "dining_set", "vanity", "closet", "shower", "wall_panel", "generic"]
+          },
+          "name": { "type": "string" },
+          "model_code": { "type": "string" },
+          "measure": {
+            "type": "string",
+            "enum": ["m1", "m2", "m2_front", "unit", "m3"],
+            "description": "Dasar pengukuran BOQ: m2_front = lebar x tinggi (bidang depan kabinet)"
+          },
+          "dims": {
+            "type": "array", "minItems": 3, "maxItems": 3,
+            "items": { "type": "number" },
+            "description": "[panjang x, kedalaman y, tinggi z] mm"
+          },
+          "position": { "$ref": "#/definitions/point", "description": "Titik tengah footprint (mm)" },
+          "rotation": { "type": "number", "default": 0, "description": "Derajat berlawanan jarum jam" },
+          "elevation": { "type": "number", "default": 0, "description": "Z dasar item (kabinet dinding)" },
+          "finish": { "type": "string" },
+          "boq_item": { "type": "string" },
+          "ifc_class": { "type": "string" },
+          "qty": { "type": "number", "default": 1 }
+        }
+      }
+    },
+    "project_extras": {
+      "type": "array",
+      "description": "Pekerjaan level proyek: proteksi, mobilisasi, cleaning.",
+      "items": {
+        "type": "object",
+        "required": ["boq_item", "qty", "unit"],
+        "properties": {
+          "boq_item": { "type": "string" },
+          "qty": { "type": "number" },
+          "unit": { "type": "string" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" },
+      "description": "[x, y] dalam mm"
+    }
+  }
+}

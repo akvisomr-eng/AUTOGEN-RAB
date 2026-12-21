@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "id": "RATES-JEMBATAN-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan jembatan (bangunan atas & bawah sederhana)",
+    "currency": "IDR",
+    "basis": "Harga material + upah + sewa alat jembatan, Jawa Timur Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Girder prategang dihitung per m3 termasuk strand, duct, dan grouting."
+  },
+
+  "groups": [
+    { "code": "B1", "name": "Bangunan Atas" },
+    { "code": "B2", "name": "Bangunan Bawah" },
+    { "code": "B3", "name": "Pondasi Dalam" },
+    { "code": "B4", "name": "Perletakan & Aksesoris" },
+    { "code": "B5", "name": "Finishing & Perlengkapan" }
+  ],
+
+  "labor": [
+    { "code": "BL-PEKERJA", "name": "Pekerja",              "unit": "OH",  "price": 130000 },
+    { "code": "BL-TUKANG",  "name": "Tukang batu",          "unit": "OH",  "price": 165000 },
+    { "code": "BL-BESI",    "name": "Tukang besi",          "unit": "OH",  "price": 170000 },
+    { "code": "BL-KAYU",    "name": "Tukang kayu",          "unit": "OH",  "price": 165000 },
+    { "code": "BL-MANDOR",  "name": "Mandor",               "unit": "OH",  "price": 200000 },
+    { "code": "BL-OP",      "name": "Operator alat berat",  "unit": "jam", "price": 75000 }
+  ],
+
+  "material": [
+    { "code": "B-SEMEN",   "name": "Semen Portland 50 kg",         "unit": "sak",  "price": 72000 },
+    { "code": "B-PASIR",   "name": "Pasir beton",                  "unit": "m3",   "price": 285000 },
+    { "code": "B-SPLIT",   "name": "Split 1-2 cm",                 "unit": "m3",   "price": 320000 },
+    { "code": "B-BESI",    "name": "Besi beton",                   "unit": "kg",   "price": 15500 },
+    { "code": "B-KAWAT",   "name": "Kawat beton",                  "unit": "kg",   "price": 32000 },
+    { "code": "B-MULTIPLEK","name": "Multiplek film 12 mm",        "unit": "lbr",  "price": 185000 },
+    { "code": "B-KAYU",    "name": "Kayu bekisting 5/7",           "unit": "m3",   "price": 3600000 },
+    { "code": "B-PAKU",    "name": "Paku",                         "unit": "kg",   "price": 21000 },
+    { "code": "B-OIL",     "name": "Minyak bekisting",             "unit": "ltr",  "price": 38000 },
+    { "code": "B-STRAND",  "name": "Strand prategang 7-wire",      "unit": "kg",   "price": 32000 },
+    { "code": "B-DUCT",    "name": "Duct & grouting tendon",       "unit": "m",    "price": 48000 },
+    { "code": "B-ANCHOR",  "name": "Angkur hidup/mati tendon",     "unit": "set",  "price": 850000 },
+    { "code": "B-PILE",    "name": "Tiang pancang beton D400",     "unit": "m",    "price": 285000 },
+    { "code": "B-BEARING", "name": "Elastomer bearing pad",        "unit": "bh",   "price": 1250000 },
+    { "code": "B-EXPJ",    "name": "Expansion joint 80 mm",        "unit": "m",    "price": 1450000 },
+    { "code": "B-RAIL",    "name": "Railing jembatan galvanis",    "unit": "m",    "price": 685000 },
+    { "code": "B-WP",      "name": "Waterproofing membran",        "unit": "m2",   "price": 68000 },
+    { "code": "B-AC",      "name": "Campuran aspal AC-WC",         "unit": "ton",  "price": 1650000 },
+
+    { "code": "E-HAMMER",  "name": "Sewa drop hammer + crane",     "unit": "jam",  "price": 685000 },
+    { "code": "E-CRANE",   "name": "Sewa crane 25 ton",            "unit": "jam",  "price": 585000 },
+    { "code": "E-PUMP",    "name": "Sewa concrete pump",           "unit": "jam",  "price": 465000 }
+  ],
+
+  "work_items": [
+    {
+      "code": "AHSP-JBT-BETON", "group": "B2", "name": "Beton struktural K-350 jembatan",
+      "unit": "m3", "ahsp_ref": "Spesifikasi Jembatan Bina Marga 2018", "markup_pct": 14,
+      "components": [
+        { "ref": "B-SEMEN", "coef": 9.0 },
+        { "ref": "B-PASIR", "coef": 0.48 },
+        { "ref": "B-SPLIT", "coef": 0.79 },
+        { "ref": "BL-TUKANG", "coef": 0.275 },
+        { "ref": "BL-PEKERJA", "coef": 1.65 },
+        { "ref": "BL-MANDOR", "coef": 0.083 },
+        { "ref": "E-PUMP", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-BEKISTING", "group": "B2", "name": "Bekisting struktur jembatan",
+      "unit": "m2", "ahsp_ref": "Spesifikasi Jembatan 2018", "markup_pct": 14,
+      "components": [
+        { "ref": "B-MULTIPLEK", "coef": 0.14 },
+        { "ref": "B-KAYU", "coef": 0.008 },
+        { "ref": "B-PAKU", "coef": 0.4 },
+        { "ref": "B-OIL", "coef": 0.2 },
+        { "ref": "BL-KAYU", "coef": 0.4 },
+        { "ref": "BL-PEKERJA", "coef": 0.25 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-BESI", "group": "B2", "name": "Pembesian struktur jembatan",
+      "unit": "kg", "ahsp_ref": "Spesifikasi Jembatan 2018", "markup_pct": 12,
+      "components": [
+        { "ref": "B-BESI", "coef": 1.05 },
+        { "ref": "B-KAWAT", "coef": 0.015 },
+        { "ref": "BL-BESI", "coef": 0.008 },
+        { "ref": "BL-PEKERJA", "coef": 0.007 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-GIRDER-PC", "group": "B1", "name": "Girder beton prategang (PC-I / box)",
+      "unit": "m3", "ahsp_ref": "Spesifikasi Jembatan 2018 - PCI Girder", "markup_pct": 16,
+      "components": [
+        { "ref": "B-SEMEN", "coef": 9.6 },
+        { "ref": "B-PASIR", "coef": 0.47 },
+        { "ref": "B-SPLIT", "coef": 0.78 },
+        { "ref": "B-STRAND", "coef": 105 },
+        { "ref": "B-DUCT", "coef": 6.5 },
+        { "ref": "B-ANCHOR", "coef": 0.32 },
+        { "ref": "BL-TUKANG", "coef": 0.4 },
+        { "ref": "BL-BESI", "coef": 1.1 },
+        { "ref": "BL-PEKERJA", "coef": 2.2 },
+        { "ref": "E-CRANE", "coef": 0.35 },
+        { "ref": "BL-MANDOR", "coef": 0.1 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-PANCANG", "group": "B3", "name": "Tiang pancang beton D400 (termasuk pemancangan)",
+      "unit": "m", "ahsp_ref": "Spesifikasi Jembatan 2018 - Pondasi Dalam", "markup_pct": 14,
+      "components": [
+        { "ref": "B-PILE", "coef": 1.02 },
+        { "ref": "E-HAMMER", "coef": 0.09 },
+        { "ref": "E-CRANE", "coef": 0.05 },
+        { "ref": "BL-OP", "coef": 0.14 },
+        { "ref": "BL-PEKERJA", "coef": 0.35 },
+        { "ref": "BL-MANDOR", "coef": 0.03 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-BEARING", "group": "B4", "name": "Perletakan elastomer (termasuk setting)",
+      "unit": "bh", "ahsp_ref": "Spesifikasi Jembatan 2018 - Perletakan", "markup_pct": 16,
+      "components": [
+        { "ref": "B-BEARING", "coef": 1.0 },
+        { "ref": "BL-PEKERJA", "coef": 0.4 },
+        { "ref": "BL-MANDOR", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-EXPANSION", "group": "B4", "name": "Expansion joint 80 mm",
+      "unit": "m", "ahsp_ref": "Spesifikasi Jembatan 2018 - Siar Muai", "markup_pct": 16,
+      "components": [
+        { "ref": "B-EXPJ", "coef": 1.0 },
+        { "ref": "BL-PEKERJA", "coef": 0.3 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-RAILING", "group": "B5", "name": "Railing / pagar pengaman jembatan",
+      "unit": "m", "ahsp_ref": "Spesifikasi Jembatan 2018 - Perlengkapan", "markup_pct": 16,
+      "components": [
+        { "ref": "B-RAIL", "coef": 1.0 },
+        { "ref": "BL-PEKERJA", "coef": 0.12 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-WATERPROOF", "group": "B5", "name": "Waterproofing lantai jembatan",
+      "unit": "m2", "ahsp_ref": "Spesifikasi Jembatan 2018 - Waterproofing", "markup_pct": 16,
+      "components": [
+        { "ref": "B-WP", "coef": 1.1 },
+        { "ref": "BL-PEKERJA", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-JBT-ASPAL", "group": "B5", "name": "Lapis aus aspal lantai jembatan (5 cm)",
+      "unit": "m2", "ahsp_ref": "Spesifikasi Jembatan 2018", "markup_pct": 12,
+      "components": [
+        { "ref": "B-AC", "coef": 0.116 },
+        { "ref": "BL-PEKERJA", "coef": 0.03 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# AUTOGEN-RAB (Python enterprise) — jalankan seluruh pytest tiap push ke
+# main dan tiap pull request. Status hijau di GitHub = 114 tes lulus.
+# (Menggantikan workflow GitHub Pages aplikasi React lama, yang memang
+#  ikut tergantikan saat main diganti total dengan repo Python ini.)
+name: Tes Python (pytest)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: python/requirements.txt
+
+      - name: Siapkan Ruby (tes ekspor SketchUp .rb)
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+
+      - name: Pasang dependensi
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r python/requirements.txt pytest
+
+      - name: Jalankan tes
+        working-directory: python
+        run: python -m pytest tests -q

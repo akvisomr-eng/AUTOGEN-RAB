@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "kind": "grc",
+    "spec_version": "1.0",
+    "id": "PRJ-GRC-2026-01",
+    "name": "GRC Fasad & Krawangan Masjid Al-Hikmah",
+    "client": "Panitia Pembangunan Masjid Al-Hikmah",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "GRC / Ornamen Fasad",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-20",
+    "rate_file": "spec/rates/ahsp-grc.json",
+    "note": "Panel fasad GRC 25 mm + krawangan ornamen bulat. Pola CNC dipakai untuk membuat cetakan."
+  },
+
+  "material": {
+    "density_kg_m3": 1850,
+    "waste_pct": 5,
+    "default_thickness": 25,
+    "board": {
+      "w": 2440,
+      "h": 1220,
+      "kerf": 6,
+      "margin": 15,
+      "mold_thickness": 20,
+      "tool_dia": 6,
+      "feed": 1800,
+      "plunge": 400,
+      "rpm": 16000
+    }
+  },
+
+  "installation": {
+    "sealant_factor": 0.5,
+    "scaffold_required": true
+  },
+
+  "panels": [
+    {
+      "id": "GP-01",
+      "name": "Panel Fasad Tipe A",
+      "level": "L1",
+      "shape": { "kind": "rect", "w": 1200, "h": 600 },
+      "thickness": 25,
+      "qty": 48,
+      "pattern": { "kind": "grid", "cols": 5, "rows": 2, "hole": "circle", "d": 40, "margin": 120 },
+      "mold": { "id": "M-01", "reuse": 20 },
+      "finish": { "coating": "COAT-EXT-01" },
+      "anchors_per_panel": 4,
+      "reinforcement_kg_m2": 2.6,
+      "ifc_class": "IfcCovering"
+    },
+    {
+      "id": "GP-02",
+      "name": "Panel Fasad Tipe B (perforated)",
+      "level": "L1",
+      "shape": { "kind": "rect", "w": 1200, "h": 900 },
+      "thickness": 25,
+      "qty": 24,
+      "pattern": { "kind": "grid", "cols": 6, "rows": 3, "hole": "circle", "d": 50, "margin": 110 },
+      "mold": { "id": "M-02", "reuse": 20 },
+      "finish": { "coating": "COAT-EXT-02" },
+      "anchors_per_panel": 4,
+      "reinforcement_kg_m2": 3.0
+    },
+    {
+      "id": "GP-03",
+      "name": "Krawangan Ornamen Bulat",
+      "level": "L2",
+      "shape": { "kind": "circle", "d": 1800 },
+      "thickness": 30,
+      "qty": 4,
+      "pattern": { "kind": "ring", "rings": 3, "spokes": 12, "hole": "circle", "d": 160, "inner_margin": 380 },
+      "mold": { "id": "M-03", "reuse": 4 },
+      "finish": { "coating": "COAT-EXT-01" },
+      "anchors_per_panel": 6,
+      "reinforcement_kg_m2": 4.5
+    },
+    {
+      "id": "GP-04",
+      "name": "Shading Louvre Vertikal",
+      "level": "L2",
+      "shape": { "kind": "rect", "w": 2400, "h": 600 },
+      "thickness": 20,
+      "qty": 30,
+      "pattern": { "kind": "none" },
+      "mold": { "id": "M-04", "reuse": 15 },
+      "finish": { "coating": "COAT-EXT-02" },
+      "anchors_per_panel": 4,
+      "reinforcement_kg_m2": 2.0,
+      "grain": true
+    },
+    {
+      "id": "GP-05",
+      "name": "Panel Border Motif Hexagon",
+      "level": "L1",
+      "shape": {
+        "kind": "polygon",
+        "points": [[300, 0], [600, 173], [600, 520], [300, 693], [0, 520], [0, 173]]
+      },
+      "thickness": 20,
+      "qty": 60,
+      "pattern": { "kind": "grid", "cols": 3, "rows": 1, "hole": "circle", "d": 30, "margin": 120 },
+      "mold": { "id": "M-05", "reuse": 30 },
+      "finish": { "coating": "COAT-EXT-01" },
+      "anchors_per_panel": 2,
+      "reinforcement_kg_m2": 2.4
+    }
+  ]
+}

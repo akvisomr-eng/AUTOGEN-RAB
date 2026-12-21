@@ -1,0 +1,633 @@
+{
+  "name": "Interior Rumah Bapak Santoso",
+  "stats": {
+    "solids": 46,
+    "walls": 8,
+    "floors": 7,
+    "ceilings": 0,
+    "doors": 7,
+    "windows": 8,
+    "furniture": 16,
+    "roofs": 0,
+    "faces": 504,
+    "vertices": 2016,
+    "floor_area_m2": 89.77,
+    "wall_length_m": 71.4,
+    "extent_x_m": 8.15,
+    "extent_y_m": 12.22,
+    "height_m": 3.32
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "name": "Lantai 1",
+      "elevation_mm": 0.0,
+      "wall_height_mm": 3200.0
+    }
+  ],
+  "warnings": [],
+  "labels": [
+    {
+      "text": "Ruang Tamu",
+      "x": 2312.5,
+      "y": 2250.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Kamar Tidur 1",
+      "x": 6287.5,
+      "y": 2250.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Dapur & Ruang Makan",
+      "x": 2312.5,
+      "y": 6350.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Kamar Mandi",
+      "x": 6287.5,
+      "y": 5750.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Area Servis & Laundry",
+      "x": 6287.5,
+      "y": 7600.0,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Kamar Tidur Utama",
+      "x": 2312.5,
+      "y": 10087.5,
+      "z": 100.0,
+      "kind": "room"
+    },
+    {
+      "text": "Kamar Tidur 2",
+      "x": 6287.5,
+      "y": 10087.5,
+      "z": 100.0,
+      "kind": "room"
+    }
+  ],
+  "solids": [
+    {
+      "kind": "wall",
+      "name": "W01",
+      "ifc": "IfcWallStandardCase",
+      "faces": 36,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-01",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W01",
+        "sill_mm": 0.0,
+        "height_mm": 2200.0,
+        "width_mm": 1000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-01",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W01",
+        "sill_mm": 900.0,
+        "height_mm": 1500.0,
+        "width_mm": 1500.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W02",
+      "ifc": "IfcWallStandardCase",
+      "faces": 60,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 12000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-02",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W02",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 900.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-03",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W02",
+        "sill_mm": 1800.0,
+        "height_mm": 600.0,
+        "width_mm": 600.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-04",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W02",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W03",
+      "ifc": "IfcWallStandardCase",
+      "faces": 42,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-06",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W03",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-05",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W03",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1800.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W04",
+      "ifc": "IfcWallStandardCase",
+      "faces": 42,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 150.0,
+        "length_mm": 12000.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-07",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W04",
+        "sill_mm": 900.0,
+        "height_mm": 1200.0,
+        "width_mm": 1500.0
+      }
+    },
+    {
+      "kind": "window",
+      "name": "OPW-08",
+      "ifc": "IfcWindow",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W04",
+        "sill_mm": 600.0,
+        "height_mm": 1500.0,
+        "width_mm": 1200.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W05",
+      "ifc": "IfcWallStandardCase",
+      "faces": 30,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-02",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W05",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-03",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W05",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 700.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W06",
+      "ifc": "IfcWallStandardCase",
+      "faces": 30,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 12000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-04",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W06",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-05",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W06",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 700.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W07",
+      "ifc": "IfcWallStandardCase",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 3400.0
+      }
+    },
+    {
+      "kind": "wall",
+      "name": "W08",
+      "ifc": "IfcWallStandardCase",
+      "faces": 30,
+      "meta": {
+        "level": "L1",
+        "height_mm": 3200.0,
+        "thickness_mm": 100.0,
+        "length_mm": 8000.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-06",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W08",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "door",
+      "name": "OPD-07",
+      "ifc": "IfcDoor",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "wall": "W08",
+        "sill_mm": 0.0,
+        "height_mm": 2100.0,
+        "width_mm": 800.0
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R01",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R01",
+        "function": "living",
+        "area_m2": 19.46625
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R02",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R02",
+        "function": "bedroom",
+        "area_m2": 14.24625
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R03",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R03",
+        "function": "kitchen",
+        "area_m2": 16.11
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R04",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R04",
+        "function": "bathroom",
+        "area_m2": 7.859999999999999
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R05",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R05",
+        "function": "service",
+        "area_m2": 3.6025
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R06",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R06",
+        "function": "bedroom",
+        "area_m2": 16.445625
+      }
+    },
+    {
+      "kind": "floor",
+      "name": "R07",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "room": "R07",
+        "function": "bedroom",
+        "area_m2": 12.035625
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "TV Cabinet HPL 2400",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "tv_cabinet",
+        "room": "R01"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Wall Panel TV Wall",
+      "ifc": "IfcCovering",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "wall_panel",
+        "room": "R01"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Sofa 3 Seater",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "sofa",
+        "room": "R01"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Wardrobe Built-in 2400",
+      "ifc": "IfcFurnishingElement",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "wardrobe",
+        "room": "R02"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Spring Bed 160 + Dipan",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "bed",
+        "room": "R02"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Meja Kerja + Kursi",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "desk",
+        "room": "R02"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Kitchen Set Bawah + Granit",
+      "ifc": "IfcFurnishingElement",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "kitchen_base",
+        "room": "R03"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Kabinet Atas Dapur",
+      "ifc": "IfcFurnishingElement",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "wall_cabinet",
+        "room": "R03"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Meja Makan + 4 Kursi",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "dining_set",
+        "room": "R03"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Wastafel + Cermin + Kabinet",
+      "ifc": "IfcSanitaryTerminal",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "vanity",
+        "room": "R04"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Closet Duduk Monoblok",
+      "ifc": "IfcSanitaryTerminal",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "closet",
+        "room": "R04"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Shower Set + Kran",
+      "ifc": "IfcSanitaryTerminal",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "shower",
+        "room": "R04"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Wardrobe Built-in 3200",
+      "ifc": "IfcFurnishingElement",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "wardrobe",
+        "room": "R06"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Spring Bed 180 + Dipan",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "bed",
+        "room": "R06"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Wardrobe Built-in 1800",
+      "ifc": "IfcFurnishingElement",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "wardrobe",
+        "room": "R07"
+      }
+    },
+    {
+      "kind": "furniture",
+      "name": "Spring Bed 120 + Dipan",
+      "ifc": "IfcFurniture",
+      "faces": 6,
+      "meta": {
+        "level": "L1",
+        "type": "bed",
+        "room": "R07"
+      }
+    }
+  ]
+}

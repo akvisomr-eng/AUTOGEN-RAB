@@ -1,0 +1,127 @@
+{
+  "meta": {
+    "id": "RATES-GRC-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan GRC / ornamen / fasad",
+    "currency": "IDR",
+    "basis": "Harga pasar GRC precast + upah spesialis cetak Jawa Timur, Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Campuran GRC standar: semen:sand = 1:1, fiber AR-glass 5% dari berat semen, w/c 0,30. Koefisien per m3 GRC."
+  },
+
+  "groups": [
+    { "code": "G0", "name": "Pekerjaan Persiapan & Pola" },
+    { "code": "G1", "name": "Pekerjaan Material GRC (Mix)" },
+    { "code": "G2", "name": "Pekerjaan Cetakan / Mold" },
+    { "code": "G3", "name": "Pekerjaan Tulangan & Angkur" },
+    { "code": "G4", "name": "Pekerjaan Finishing" },
+    { "code": "G5", "name": "Pekerjaan Instalasi & Angkat" }
+  ],
+
+  "labor": [
+    { "code": "GL-CETAK",  "name": "Tukang cetak GRC (spesialis)", "unit": "OH", "price": 185000 },
+    { "code": "GL-PASANG", "name": "Tukang pasang fasad",           "unit": "OH", "price": 195000 },
+    { "code": "GL-FINISH", "name": "Tukang finishing/coating",      "unit": "OH", "price": 175000 },
+    { "code": "GL-CNC",    "name": "Operator CNC + programmer",     "unit": "OH", "price": 250000 },
+    { "code": "GL-MANDOR", "name": "Mandor",                        "unit": "OH", "price": 200000 },
+    { "code": "GL-PEKERJA","name": "Pekerja",                       "unit": "OH", "price": 130000 }
+  ],
+
+  "material": [
+    { "code": "G-CEM",     "name": "Semen Portland",                      "unit": "kg",  "price": 1440 },
+    { "code": "G-SAND",    "name": "Pasir silika ayak",                   "unit": "kg",  "price": 400 },
+    { "code": "G-FIBER",   "name": "Serat AR-glass",                      "unit": "kg",  "price": 95000 },
+    { "code": "G-WATER",   "name": "Air",                                 "unit": "ltr", "price": 20 },
+    { "code": "G-ADMIX",   "name": "Superplasticizer",                    "unit": "ltr", "price": 45000 },
+    { "code": "G-POLYMER", "name": "Polymer / acrylic co-binder",         "unit": "ltr", "price": 65000 },
+    { "code": "G-MOLD",    "name": "Bahan cetakan (resin/EPS/plywood)",   "unit": "m2",  "price": 185000 },
+    { "code": "G-MOLDREL", "name": "Mold release agent",                  "unit": "ltr", "price": 85000 },
+    { "code": "G-MESH",    "name": "Wire mesh / tulangan GRC",            "unit": "kg",  "price": 32000 },
+    { "code": "G-ANCHOR",  "name": "Angkur + insert stainless",           "unit": "titik","price": 38000 },
+    { "code": "G-SEAL",    "name": "Sealant PU + backer rod",             "unit": "m",   "price": 32000 },
+    { "code": "G-PRIMER",  "name": "Primer / alkali sealer",              "unit": "m2",  "price": 28000 },
+    { "code": "G-TOPCOAT", "name": "Top coat acrylic / cat fasad",        "unit": "m2",  "price": 46000 },
+    { "code": "G-SCAF",    "name": "Scaffolding & akses kerja (sewa)",    "unit": "m2",  "price": 35000 },
+    { "code": "G-TOOL",    "name": "Mata CNC & consumable mesin",         "unit": "m2",  "price": 12000 },
+    { "code": "G-LIFTING", "name": "Alat angkat / hoist (sewa)",          "unit": "unit", "price": 2500000 }
+  ],
+
+  "work_items": [
+    {
+      "code": "AHSP-GRC-BODY", "group": "G1", "name": "Beton GRC precast (mix 1:1 + fiber 5%)",
+      "unit": "m3", "ahsp_ref": "GRC-MIX-STD", "markup_pct": 18,
+      "components": [
+        { "ref": "G-CEM", "coef": 700 },
+        { "ref": "G-SAND", "coef": 700 },
+        { "ref": "G-FIBER", "coef": 35 },
+        { "ref": "G-WATER", "coef": 280 },
+        { "ref": "G-ADMIX", "coef": 8 },
+        { "ref": "G-POLYMER", "coef": 10 },
+        { "ref": "GL-CETAK", "coef": 3.0 },
+        { "ref": "GL-PEKERJA", "coef": 2.0 },
+        { "ref": "GL-MANDOR", "coef": 0.3 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-MOLD", "group": "G2", "name": "Pembuatan cetakan (amortisasi per m2 cetakan)",
+      "unit": "m2", "ahsp_ref": "GRC-MOLD", "markup_pct": 20,
+      "components": [
+        { "ref": "G-MOLD", "coef": 1.0 },
+        { "ref": "G-MOLDREL", "coef": 0.15 },
+        { "ref": "GL-CETAK", "coef": 0.45 },
+        { "ref": "GL-MANDOR", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-CNC", "group": "G0", "name": "Pembuatan pola CNC (cut & drill mold)",
+      "unit": "m2", "ahsp_ref": "GRC-CNC", "markup_pct": 22,
+      "components": [
+        { "ref": "GL-CNC", "coef": 0.02 },
+        { "ref": "G-TOOL", "coef": 1.0 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-FINISH", "group": "G4", "name": "Finishing: primer + top coat fasad",
+      "unit": "m2", "ahsp_ref": "GRC-FINISH", "markup_pct": 18,
+      "components": [
+        { "ref": "G-PRIMER", "coef": 1.0 },
+        { "ref": "G-TOPCOAT", "coef": 1.0 },
+        { "ref": "GL-FINISH", "coef": 0.06 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-REBAR", "group": "G3", "name": "Tulangan wire mesh GRC",
+      "unit": "kg", "ahsp_ref": "GRC-REBAR", "markup_pct": 16,
+      "components": [
+        { "ref": "G-MESH", "coef": 1.0 },
+        { "ref": "GL-PEKERJA", "coef": 0.004 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-ANCHOR", "group": "G3", "name": "Angkur + insert stainless per titik",
+      "unit": "titik", "ahsp_ref": "GRC-ANCHOR", "markup_pct": 18,
+      "components": [
+        { "ref": "G-ANCHOR", "coef": 1.0 },
+        { "ref": "GL-PASANG", "coef": 0.05 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-SEAL", "group": "G4", "name": "Sealant nat antar panel",
+      "unit": "m", "ahsp_ref": "GRC-SEAL", "markup_pct": 20,
+      "components": [
+        { "ref": "G-SEAL", "coef": 1.0 },
+        { "ref": "GL-PASANG", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-GRC-INSTALL", "group": "G5", "name": "Angkat, pasang & setting panel GRC",
+      "unit": "m2", "ahsp_ref": "GRC-INSTALL", "markup_pct": 18,
+      "components": [
+        { "ref": "GL-PASANG", "coef": 0.15 },
+        { "ref": "GL-PEKERJA", "coef": 0.10 },
+        { "ref": "G-SCAF", "coef": 0.30 },
+        { "ref": "GL-MANDOR", "coef": 0.015 }
+      ]
+    }
+  ]
+}

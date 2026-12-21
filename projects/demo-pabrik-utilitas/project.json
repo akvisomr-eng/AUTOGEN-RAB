@@ -1,0 +1,76 @@
+{
+  "id": "PRJ-2026-201",
+  "name": "WTP & Utilitas Pabrik - Piping + Sipil + Elektrikal",
+  "client": "CV Sumber Rejeki",
+  "location": "Mojokerto, Jawa Timur",
+  "notes": "Demo industri: piping + sipil + elektrikal. Modul struktur sengaja tidak dijalankan untuk menunjukkan degradasi anggun — sipil memakai 'assumed_footing' dan mencatatnya sebagai asumsi di jejak audit.",
+  "cost_policy": {
+    "overhead_pct": 10.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000.0
+  },
+  "model": {
+    "building": {
+      "name": "Rumah Pompa & WTP",
+      "floors": 1,
+      "levels": [
+        {
+          "id": "L1",
+          "elevation": 0,
+          "height_m": 5.0
+        }
+      ],
+      "rooms": [
+        {
+          "id": "P1",
+          "name": "Ruang Pompa",
+          "function": "service",
+          "area_m2": 24,
+          "level": "L1",
+          "wet": true
+        },
+        {
+          "id": "P2",
+          "name": "Ruang Panel",
+          "function": "office",
+          "area_m2": 12,
+          "level": "L1",
+          "wet": false
+        },
+        {
+          "id": "P3",
+          "name": "Gudang Bahan Kimia",
+          "function": "service",
+          "area_m2": 18,
+          "level": "L1",
+          "wet": false
+        }
+      ]
+    },
+    "site": {
+      "plot_area_m2": 400,
+      "built_area_m2": 54
+    }
+  },
+  "modules": [
+    {
+      "kind": "sipil",
+      "spec": "spec/examples/sipil-project.json",
+      "enabled": true,
+      "label": "sipil"
+    },
+    {
+      "kind": "elektrikal",
+      "spec": "spec/examples/elektrikal-project.json",
+      "enabled": true,
+      "label": "elektrikal"
+    },
+    {
+      "kind": "piping",
+      "spec": "spec/examples/piping-project.json",
+      "enabled": true,
+      "label": "piping"
+    }
+  ]
+}

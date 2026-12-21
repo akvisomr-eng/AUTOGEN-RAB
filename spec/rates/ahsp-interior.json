@@ -1,0 +1,971 @@
+{
+  "meta": {
+    "id": "RATES-JATIM-2026-12",
+    "title": "Kartu Harga Satuan Pekerjaan Interior - Jawa Timur",
+    "currency": "IDR",
+    "basis": "AHSP Permen PUPR 28/PRT/M/2016 (disesuaikan), harga pasar Mojokerto/Surabaya Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Angka bersifat referensi demo. Ganti dengan harga supplier & upah aktual proyek Anda. Koefisien komponen = konsumsi per 1 satuan pekerjaan."
+  },
+  "groups": [
+    {
+      "code": "A",
+      "name": "Pekerjaan Persiapan & Proteksi"
+    },
+    {
+      "code": "B",
+      "name": "Pekerjaan Lantai"
+    },
+    {
+      "code": "C",
+      "name": "Pekerjaan Dinding"
+    },
+    {
+      "code": "D",
+      "name": "Pekerjaan Plafon"
+    },
+    {
+      "code": "E",
+      "name": "Pekerjaan Kusen, Pintu & Jendela"
+    },
+    {
+      "code": "F",
+      "name": "Pekerjaan Furnitur & Kabinet"
+    },
+    {
+      "code": "G",
+      "name": "Pekerjaan Sanitair"
+    },
+    {
+      "code": "H",
+      "name": "Pekerjaan Kelistrikan & Pencahayaan"
+    }
+  ],
+  "labor": [
+    {
+      "code": "L01",
+      "name": "Pekerja",
+      "unit": "OH",
+      "price": 130000
+    },
+    {
+      "code": "L02",
+      "name": "Tukang Batu",
+      "unit": "OH",
+      "price": 165000
+    },
+    {
+      "code": "L03",
+      "name": "Tukang Kayu",
+      "unit": "OH",
+      "price": 175000
+    },
+    {
+      "code": "L04",
+      "name": "Tukang Cat",
+      "unit": "OH",
+      "price": 160000
+    },
+    {
+      "code": "L05",
+      "name": "Tukang Besi / Alum",
+      "unit": "OH",
+      "price": 170000
+    },
+    {
+      "code": "L06",
+      "name": "Kepala Tukang",
+      "unit": "OH",
+      "price": 190000
+    },
+    {
+      "code": "L07",
+      "name": "Mandor",
+      "unit": "OH",
+      "price": 200000
+    }
+  ],
+  "material": [
+    {
+      "code": "M01",
+      "name": "Keramik lantai 60x60 matte",
+      "unit": "m2",
+      "price": 118000
+    },
+    {
+      "code": "M02",
+      "name": "Keramik lantai 30x30 anti-slip",
+      "unit": "m2",
+      "price": 76000
+    },
+    {
+      "code": "M03",
+      "name": "Keramik dinding 30x60",
+      "unit": "m2",
+      "price": 98000
+    },
+    {
+      "code": "M04",
+      "name": "Semen Portland 50 kg",
+      "unit": "sak",
+      "price": 72000
+    },
+    {
+      "code": "M05",
+      "name": "Pasir pasang",
+      "unit": "m3",
+      "price": 320000
+    },
+    {
+      "code": "M06",
+      "name": "Nat / grout pengisi",
+      "unit": "kg",
+      "price": 26000
+    },
+    {
+      "code": "M07",
+      "name": "Skirting keramik 10x60",
+      "unit": "m1",
+      "price": 42000
+    },
+    {
+      "code": "M08",
+      "name": "Cat interior waterbased 5 kg",
+      "unit": "galon",
+      "price": 168000
+    },
+    {
+      "code": "M09",
+      "name": "Plamir / alkali resisting primer 4 kg",
+      "unit": "galon",
+      "price": 132000
+    },
+    {
+      "code": "M10",
+      "name": "Papan gypsum 9 mm 1200x2400",
+      "unit": "lbr",
+      "price": 79000
+    },
+    {
+      "code": "M11",
+      "name": "Rangka hollow galvanis 20x40x0.3 (4 m)",
+      "unit": "btg",
+      "price": 33000
+    },
+    {
+      "code": "M12",
+      "name": "Sekrup, paku, compound & tape",
+      "unit": "set",
+      "price": 24000
+    },
+    {
+      "code": "M13",
+      "name": "Profil list gypsum 5 cm (4 m)",
+      "unit": "btg",
+      "price": 28000
+    },
+    {
+      "code": "M14",
+      "name": "Kusen + daun pintu panel engineering",
+      "unit": "set",
+      "price": 1680000
+    },
+    {
+      "code": "M15",
+      "name": "Hardware pintu (engsel, handle, kunci)",
+      "unit": "set",
+      "price": 265000
+    },
+    {
+      "code": "M16",
+      "name": "Kusen aluminium + kaca bening 5 mm",
+      "unit": "m2",
+      "price": 890000
+    },
+    {
+      "code": "M17",
+      "name": "Sealant / silicon",
+      "unit": "btg",
+      "price": 55000
+    },
+    {
+      "code": "M18",
+      "name": "HPL lembaran 1200x2400",
+      "unit": "lbr",
+      "price": 285000
+    },
+    {
+      "code": "M19",
+      "name": "Multiplek / blockboard 18 mm",
+      "unit": "lbr",
+      "price": 295000
+    },
+    {
+      "code": "M20",
+      "name": "Engsel, rel, handle kabinet",
+      "unit": "set",
+      "price": 320000
+    },
+    {
+      "code": "M21",
+      "name": "Granit / solid surface countertop",
+      "unit": "m1",
+      "price": 1150000
+    },
+    {
+      "code": "M22",
+      "name": "Closet duduk monoblok + fitting",
+      "unit": "unit",
+      "price": 1850000
+    },
+    {
+      "code": "M23",
+      "name": "Shower set + kran",
+      "unit": "set",
+      "price": 920000
+    },
+    {
+      "code": "M24",
+      "name": "Wastafel + cermin + kabinet",
+      "unit": "set",
+      "price": 1520000
+    },
+    {
+      "code": "M25",
+      "name": "Floor drain stainless",
+      "unit": "unit",
+      "price": 85000
+    },
+    {
+      "code": "M26",
+      "name": "Kaca tempered 8 mm + fitting shower",
+      "unit": "m2",
+      "price": 1350000
+    },
+    {
+      "code": "M27",
+      "name": "Wall panel WPC + aksesoris",
+      "unit": "m2",
+      "price": 395000
+    },
+    {
+      "code": "M28",
+      "name": "Downlight LED 18 W",
+      "unit": "unit",
+      "price": 148000
+    },
+    {
+      "code": "M29",
+      "name": "Saklar / stopkontak + instalasi titik",
+      "unit": "titik",
+      "price": 165000
+    },
+    {
+      "code": "M30",
+      "name": "Plastik pelindung, terpal & consumable",
+      "unit": "ls",
+      "price": 850000
+    },
+    {
+      "code": "M31",
+      "name": "Sofa 3 seater (pengadaan)",
+      "unit": "unit",
+      "price": 6500000
+    },
+    {
+      "code": "M32",
+      "name": "Spring bed 160x200 + dipan (pengadaan)",
+      "unit": "unit",
+      "price": 7200000
+    },
+    {
+      "code": "M33",
+      "name": "Meja kerja + kursi (pengadaan)",
+      "unit": "unit",
+      "price": 3400000
+    },
+    {
+      "code": "M34",
+      "name": "Meja makan + 4 kursi (pengadaan)",
+      "unit": "unit",
+      "price": 8500000
+    }
+  ],
+  "work_items": [
+    {
+      "code": "AHSP-A01",
+      "group": "A",
+      "name": "Proteksi, kebersihan & mobilisasi alat",
+      "unit": "ls",
+      "ahsp_ref": "-",
+      "markup_pct": 10,
+      "components": [
+        {
+          "ref": "M30",
+          "coef": 1
+        },
+        {
+          "ref": "L01",
+          "coef": 4
+        }
+      ]
+    },
+    {
+      "code": "AHSP-FLR-600",
+      "group": "B",
+      "name": "Pasang keramik lantai 60x60 (spesi 1:3)",
+      "unit": "m2",
+      "ahsp_ref": "A.4.4.4.5",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M01",
+          "coef": 1.05
+        },
+        {
+          "ref": "M04",
+          "coef": 0.19
+        },
+        {
+          "ref": "M05",
+          "coef": 0.025
+        },
+        {
+          "ref": "M06",
+          "coef": 0.15
+        },
+        {
+          "ref": "L01",
+          "coef": 0.15
+        },
+        {
+          "ref": "L02",
+          "coef": 0.12
+        },
+        {
+          "ref": "L06",
+          "coef": 0.02
+        },
+        {
+          "ref": "L07",
+          "coef": 0.01
+        }
+      ]
+    },
+    {
+      "code": "AHSP-FLR-303",
+      "group": "B",
+      "name": "Pasang keramik lantai 30x30 anti-slip (area basah)",
+      "unit": "m2",
+      "ahsp_ref": "A.4.4.4.5",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M02",
+          "coef": 1.05
+        },
+        {
+          "ref": "M04",
+          "coef": 0.19
+        },
+        {
+          "ref": "M05",
+          "coef": 0.025
+        },
+        {
+          "ref": "M06",
+          "coef": 0.15
+        },
+        {
+          "ref": "L01",
+          "coef": 0.15
+        },
+        {
+          "ref": "L02",
+          "coef": 0.12
+        },
+        {
+          "ref": "L06",
+          "coef": 0.02
+        },
+        {
+          "ref": "L07",
+          "coef": 0.01
+        }
+      ]
+    },
+    {
+      "code": "AHSP-FLR-SKT",
+      "group": "B",
+      "name": "Pasang skirting keramik h=10 cm",
+      "unit": "m1",
+      "ahsp_ref": "A.4.4.4.9",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M07",
+          "coef": 1.05
+        },
+        {
+          "ref": "M04",
+          "coef": 0.05
+        },
+        {
+          "ref": "L02",
+          "coef": 0.06
+        },
+        {
+          "ref": "L01",
+          "coef": 0.03
+        }
+      ]
+    },
+    {
+      "code": "AHSP-WAL-PNT",
+      "group": "C",
+      "name": "Cat interior emulsion 2 lapis (incl. plamir 1x)",
+      "unit": "m2",
+      "ahsp_ref": "A.4.7.1.3",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M08",
+          "coef": 0.045
+        },
+        {
+          "ref": "M09",
+          "coef": 0.02
+        },
+        {
+          "ref": "L04",
+          "coef": 0.06
+        },
+        {
+          "ref": "L01",
+          "coef": 0.02
+        },
+        {
+          "ref": "L07",
+          "coef": 0.004
+        }
+      ]
+    },
+    {
+      "code": "AHSP-WAL-TIL",
+      "group": "C",
+      "name": "Pasang keramik dinding 30x60 (area basah)",
+      "unit": "m2",
+      "ahsp_ref": "A.4.4.5.8",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M03",
+          "coef": 1.06
+        },
+        {
+          "ref": "M04",
+          "coef": 0.12
+        },
+        {
+          "ref": "M05",
+          "coef": 0.01
+        },
+        {
+          "ref": "M06",
+          "coef": 0.12
+        },
+        {
+          "ref": "L01",
+          "coef": 0.12
+        },
+        {
+          "ref": "L02",
+          "coef": 0.16
+        },
+        {
+          "ref": "L07",
+          "coef": 0.01
+        }
+      ]
+    },
+    {
+      "code": "AHSP-WAL-PNL",
+      "group": "C",
+      "name": "Wall panel WPC + aksesoris (TV wall / aksen)",
+      "unit": "m2",
+      "ahsp_ref": "A.4.4.6.2",
+      "markup_pct": 15,
+      "components": [
+        {
+          "ref": "M27",
+          "coef": 1.05
+        },
+        {
+          "ref": "M12",
+          "coef": 0.25
+        },
+        {
+          "ref": "L03",
+          "coef": 0.25
+        },
+        {
+          "ref": "L01",
+          "coef": 0.1
+        }
+      ]
+    },
+    {
+      "code": "AHSP-CLG-GYP",
+      "group": "D",
+      "name": "Plafon gypsum 9 mm + rangka hollow 60x120",
+      "unit": "m2",
+      "ahsp_ref": "A.4.6.2.1",
+      "markup_pct": 13,
+      "components": [
+        {
+          "ref": "M10",
+          "coef": 0.36
+        },
+        {
+          "ref": "M11",
+          "coef": 0.65
+        },
+        {
+          "ref": "M12",
+          "coef": 0.15
+        },
+        {
+          "ref": "L03",
+          "coef": 0.15
+        },
+        {
+          "ref": "L01",
+          "coef": 0.1
+        },
+        {
+          "ref": "L07",
+          "coef": 0.005
+        }
+      ]
+    },
+    {
+      "code": "AHSP-CLG-LIST",
+      "group": "D",
+      "name": "Profil list gypsum tepi plafon",
+      "unit": "m1",
+      "ahsp_ref": "A.4.6.3.2",
+      "markup_pct": 13,
+      "components": [
+        {
+          "ref": "M13",
+          "coef": 0.28
+        },
+        {
+          "ref": "M12",
+          "coef": 0.02
+        },
+        {
+          "ref": "L03",
+          "coef": 0.03
+        }
+      ]
+    },
+    {
+      "code": "AHSP-CLG-PNT",
+      "group": "D",
+      "name": "Cat plafon 2 lapis",
+      "unit": "m2",
+      "ahsp_ref": "A.4.7.1.4",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M08",
+          "coef": 0.04
+        },
+        {
+          "ref": "M09",
+          "coef": 0.018
+        },
+        {
+          "ref": "L04",
+          "coef": 0.045
+        },
+        {
+          "ref": "L01",
+          "coef": 0.015
+        }
+      ]
+    },
+    {
+      "code": "AHSP-DR-PNL",
+      "group": "E",
+      "name": "Pintu panel engineering + kusen + hardware",
+      "unit": "unit",
+      "ahsp_ref": "A.4.5.2.2",
+      "markup_pct": 15,
+      "components": [
+        {
+          "ref": "M14",
+          "coef": 1
+        },
+        {
+          "ref": "M15",
+          "coef": 1
+        },
+        {
+          "ref": "L03",
+          "coef": 0.6
+        },
+        {
+          "ref": "L01",
+          "coef": 0.3
+        }
+      ]
+    },
+    {
+      "code": "AHSP-WN-ALU",
+      "group": "E",
+      "name": "Jendela / pintu aluminium + kaca bening 5 mm",
+      "unit": "m2",
+      "ahsp_ref": "A.4.5.3.5",
+      "markup_pct": 15,
+      "components": [
+        {
+          "ref": "M16",
+          "coef": 1
+        },
+        {
+          "ref": "M17",
+          "coef": 0.4
+        },
+        {
+          "ref": "L05",
+          "coef": 0.4
+        },
+        {
+          "ref": "L01",
+          "coef": 0.2
+        }
+      ]
+    },
+    {
+      "code": "AHSP-WRD-HPL",
+      "group": "F",
+      "name": "Wardrobe built-in HPL (per m2 bidang depan, h=240 cm)",
+      "unit": "m2",
+      "ahsp_ref": "custom",
+      "markup_pct": 18,
+      "components": [
+        {
+          "ref": "M18",
+          "coef": 0.55
+        },
+        {
+          "ref": "M19",
+          "coef": 0.35
+        },
+        {
+          "ref": "M20",
+          "coef": 0.12
+        },
+        {
+          "ref": "L03",
+          "coef": 0.45
+        },
+        {
+          "ref": "L01",
+          "coef": 0.2
+        }
+      ]
+    },
+    {
+      "code": "AHSP-KIT-HPL",
+      "group": "F",
+      "name": "Kitchen set HPL incl. granit countertop (per m1)",
+      "unit": "m1",
+      "ahsp_ref": "custom",
+      "markup_pct": 18,
+      "components": [
+        {
+          "ref": "M18",
+          "coef": 2.2
+        },
+        {
+          "ref": "M19",
+          "coef": 1.4
+        },
+        {
+          "ref": "M20",
+          "coef": 0.5
+        },
+        {
+          "ref": "M21",
+          "coef": 1
+        },
+        {
+          "ref": "L03",
+          "coef": 0.8
+        },
+        {
+          "ref": "L01",
+          "coef": 0.3
+        }
+      ]
+    },
+    {
+      "code": "AHSP-KAB-ATS",
+      "group": "F",
+      "name": "Kabinet dinding atas HPL (per m2 bidang depan)",
+      "unit": "m2",
+      "ahsp_ref": "custom",
+      "markup_pct": 18,
+      "components": [
+        {
+          "ref": "M18",
+          "coef": 0.5
+        },
+        {
+          "ref": "M19",
+          "coef": 0.3
+        },
+        {
+          "ref": "M20",
+          "coef": 0.1
+        },
+        {
+          "ref": "L03",
+          "coef": 0.4
+        }
+      ]
+    },
+    {
+      "code": "AHSP-TVC-HPL",
+      "group": "F",
+      "name": "TV cabinet / credenza HPL (per m1)",
+      "unit": "m1",
+      "ahsp_ref": "custom",
+      "markup_pct": 18,
+      "components": [
+        {
+          "ref": "M18",
+          "coef": 1.1
+        },
+        {
+          "ref": "M19",
+          "coef": 0.7
+        },
+        {
+          "ref": "M20",
+          "coef": 0.3
+        },
+        {
+          "ref": "L03",
+          "coef": 0.4
+        }
+      ]
+    },
+    {
+      "code": "AHSP-VND-SOFA",
+      "group": "F",
+      "name": "Pengadaan sofa 3 seater (vendor)",
+      "unit": "unit",
+      "ahsp_ref": "vendor",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M31",
+          "coef": 1
+        }
+      ]
+    },
+    {
+      "code": "AHSP-VND-BED",
+      "group": "F",
+      "name": "Pengadaan spring bed + dipan (vendor)",
+      "unit": "unit",
+      "ahsp_ref": "vendor",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M32",
+          "coef": 1
+        }
+      ]
+    },
+    {
+      "code": "AHSP-VND-DESK",
+      "group": "F",
+      "name": "Pengadaan meja kerja + kursi (vendor)",
+      "unit": "unit",
+      "ahsp_ref": "vendor",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M33",
+          "coef": 1
+        }
+      ]
+    },
+    {
+      "code": "AHSP-SAN-CLS",
+      "group": "G",
+      "name": "Closet duduk monoblok + instalasi",
+      "unit": "unit",
+      "ahsp_ref": "A.4.8.2.3",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M22",
+          "coef": 1
+        },
+        {
+          "ref": "M17",
+          "coef": 1
+        },
+        {
+          "ref": "L05",
+          "coef": 0.5
+        },
+        {
+          "ref": "L01",
+          "coef": 0.3
+        }
+      ]
+    },
+    {
+      "code": "AHSP-SAN-SHW",
+      "group": "G",
+      "name": "Shower set + kran",
+      "unit": "unit",
+      "ahsp_ref": "A.4.8.2.5",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M23",
+          "coef": 1
+        },
+        {
+          "ref": "L05",
+          "coef": 0.4
+        }
+      ]
+    },
+    {
+      "code": "AHSP-SAN-WSF",
+      "group": "G",
+      "name": "Wastafel + cermin + kabinet",
+      "unit": "unit",
+      "ahsp_ref": "A.4.8.2.4",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M24",
+          "coef": 1
+        },
+        {
+          "ref": "L05",
+          "coef": 0.5
+        },
+        {
+          "ref": "L01",
+          "coef": 0.2
+        }
+      ]
+    },
+    {
+      "code": "AHSP-SAN-GLS",
+      "group": "G",
+      "name": "Partisi kaca shower tempered 8 mm",
+      "unit": "m2",
+      "ahsp_ref": "custom",
+      "markup_pct": 16,
+      "components": [
+        {
+          "ref": "M26",
+          "coef": 1
+        },
+        {
+          "ref": "L05",
+          "coef": 0.35
+        },
+        {
+          "ref": "M17",
+          "coef": 0.35
+        }
+      ]
+    },
+    {
+      "code": "AHSP-SAN-FDR",
+      "group": "G",
+      "name": "Floor drain stainless + waterproofing titik",
+      "unit": "unit",
+      "ahsp_ref": "custom",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M25",
+          "coef": 1
+        },
+        {
+          "ref": "L02",
+          "coef": 0.2
+        }
+      ]
+    },
+    {
+      "code": "AHSP-EL-DWN",
+      "group": "H",
+      "name": "Downlight LED 18 W + titik instalasi",
+      "unit": "unit",
+      "ahsp_ref": "A.4.9.3.2",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M28",
+          "coef": 1
+        },
+        {
+          "ref": "L05",
+          "coef": 0.25
+        },
+        {
+          "ref": "L01",
+          "coef": 0.1
+        }
+      ]
+    },
+    {
+      "code": "AHSP-EL-SKT",
+      "group": "H",
+      "name": "Saklar / stopkontak + instalasi titik",
+      "unit": "titik",
+      "ahsp_ref": "A.4.9.2.3",
+      "markup_pct": 14,
+      "components": [
+        {
+          "ref": "M29",
+          "coef": 1
+        },
+        {
+          "ref": "L05",
+          "coef": 0.2
+        }
+      ]
+    },
+    {
+      "code": "AHSP-VND-DINE",
+      "group": "F",
+      "name": "Pengadaan meja makan + kursi (vendor)",
+      "unit": "unit",
+      "ahsp_ref": "vendor",
+      "markup_pct": 12,
+      "components": [
+        {
+          "ref": "M34",
+          "coef": 1
+        }
+      ]
+    }
+  ]
+}

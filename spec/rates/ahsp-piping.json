@@ -1,0 +1,108 @@
+{
+  "meta": {
+    "id": "RATES-PIPING-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan perpipaan (piping) proses & utilitas",
+    "currency": "IDR",
+    "basis": "Harga pipa baja/fitting + upah fitter & welder, Jawa Timur Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Harga pipa per meter terpasang sudah termasuk fitting, support, dan upah. Diameter nominal (NPS) memilih kode pekerjaan."
+  },
+  "groups": [
+    { "code": "PP1", "name": "Pekerjaan Pipa & Fitting" },
+    { "code": "PP2", "name": "Pekerjaan Support & Aksesoris" },
+    { "code": "PP3", "name": "Pengujian & Komisioning" }
+  ],
+  "labor": [
+    { "code": "PP-FITTER",  "name": "Fitter pipa",       "unit": "OH", "price": 195000 },
+    { "code": "PP-WELDER",  "name": "Welder bersertifikat", "unit": "OH", "price": 265000 },
+    { "code": "PP-PEKERJA", "name": "Pekerja",           "unit": "OH", "price": 130000 },
+    { "code": "PP-MANDOR",  "name": "Supervisor piping", "unit": "OH", "price": 245000 }
+  ],
+  "material": [
+    { "code": "PP-PIPA-50",  "name": "Pipa baja CS Sch-40 NPS 2\"",  "unit": "m",  "price": 95000 },
+    { "code": "PP-PIPA-80",  "name": "Pipa baja CS Sch-40 NPS 3\"",  "unit": "m",  "price": 165000 },
+    { "code": "PP-PIPA-100", "name": "Pipa baja CS Sch-40 NPS 4\"",  "unit": "m",  "price": 215000 },
+    { "code": "PP-PIPA-150", "name": "Pipa baja CS Sch-40 NPS 6\"",  "unit": "m",  "price": 385000 },
+    { "code": "PP-FITTING",  "name": "Fitting baja (elbow/tee/reducer)","unit": "bh","price": 55000 },
+    { "code": "PP-FLANGE",   "name": "Flange + gasket + baut",       "unit": "set","price": 185000 },
+    { "code": "PP-SUPPORT",  "name": "Support pipa (siku + U-bolt)", "unit": "bh", "price": 35000 },
+    { "code": "PP-INSULASI", "name": "Insulasi rockwool + jacketing", "unit": "m2", "price": 185000 },
+    { "code": "PP-VALVE",    "name": "Gate valve NPS 3\"",           "unit": "unit","price": 1850000 },
+    { "code": "PP-CAT",      "name": "Cat epoxy + thinner",          "unit": "kg", "price": 85000 },
+    { "code": "PP-AIR",      "name": "Air untuk hydrotest",          "unit": "m3", "price": 25000 }
+  ],
+  "work_items": [
+    {
+      "code": "AHSP-PP-PIPA-D50", "group": "PP1", "name": "Pipa terpasang NPS 2 inci",
+      "unit": "m", "ahsp_ref": "ASME B31.3 (praktik)", "markup_pct": 18,
+      "components": [
+        { "ref": "PP-PIPA-50", "coef": 1.08 }, { "ref": "PP-FITTING", "coef": 0.25 },
+        { "ref": "PP-FLANGE", "coef": 0.12 }, { "ref": "PP-CAT", "coef": 0.35 },
+        { "ref": "PP-FITTER", "coef": 0.05 }, { "ref": "PP-WELDER", "coef": 0.04 },
+        { "ref": "PP-PEKERJA", "coef": 0.04 }, { "ref": "PP-MANDOR", "coef": 0.005 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-PIPA-D80", "group": "PP1", "name": "Pipa terpasang NPS 3 inci",
+      "unit": "m", "ahsp_ref": "ASME B31.3 (praktik)", "markup_pct": 18,
+      "components": [
+        { "ref": "PP-PIPA-80", "coef": 1.08 }, { "ref": "PP-FITTING", "coef": 0.22 },
+        { "ref": "PP-FLANGE", "coef": 0.1 }, { "ref": "PP-CAT", "coef": 0.5 },
+        { "ref": "PP-FITTER", "coef": 0.06 }, { "ref": "PP-WELDER", "coef": 0.05 },
+        { "ref": "PP-PEKERJA", "coef": 0.05 }, { "ref": "PP-MANDOR", "coef": 0.006 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-PIPA-D100", "group": "PP1", "name": "Pipa terpasang NPS 4 inci",
+      "unit": "m", "ahsp_ref": "ASME B31.3 (praktik)", "markup_pct": 18,
+      "components": [
+        { "ref": "PP-PIPA-100", "coef": 1.08 }, { "ref": "PP-FITTING", "coef": 0.2 },
+        { "ref": "PP-FLANGE", "coef": 0.1 }, { "ref": "PP-CAT", "coef": 0.6 },
+        { "ref": "PP-FITTER", "coef": 0.07 }, { "ref": "PP-WELDER", "coef": 0.06 },
+        { "ref": "PP-PEKERJA", "coef": 0.06 }, { "ref": "PP-MANDOR", "coef": 0.007 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-PIPA-D150", "group": "PP1", "name": "Pipa terpasang NPS 6 inci",
+      "unit": "m", "ahsp_ref": "ASME B31.3 (praktik)", "markup_pct": 18,
+      "components": [
+        { "ref": "PP-PIPA-150", "coef": 1.08 }, { "ref": "PP-FITTING", "coef": 0.18 },
+        { "ref": "PP-FLANGE", "coef": 0.09 }, { "ref": "PP-CAT", "coef": 0.8 },
+        { "ref": "PP-FITTER", "coef": 0.09 }, { "ref": "PP-WELDER", "coef": 0.08 },
+        { "ref": "PP-PEKERJA", "coef": 0.08 }, { "ref": "PP-MANDOR", "coef": 0.009 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-SUPPORT", "group": "PP2", "name": "Support pipa + pemasangan",
+      "unit": "bh", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "PP-SUPPORT", "coef": 1.0 }, { "ref": "PP-FITTER", "coef": 0.03 },
+        { "ref": "PP-PEKERJA", "coef": 0.02 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-VALVE", "group": "PP2", "name": "Valve + flange terpasang",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "PP-VALVE", "coef": 1.0 }, { "ref": "PP-FLANGE", "coef": 2.0 },
+        { "ref": "PP-FITTER", "coef": 0.2 }, { "ref": "PP-PEKERJA", "coef": 0.15 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-INSULASI", "group": "PP2", "name": "Insulasi pipa + jacketing",
+      "unit": "m2", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "PP-INSULASI", "coef": 1.05 }, { "ref": "PP-PEKERJA", "coef": 0.12 }
+      ]
+    },
+    {
+      "code": "AHSP-PP-HYDROTEST", "group": "PP3", "name": "Hydrotest & flushing per meter pipa",
+      "unit": "m", "ahsp_ref": "ASME B31.3", "markup_pct": 12,
+      "components": [
+        { "ref": "PP-AIR", "coef": 0.02 }, { "ref": "PP-FITTER", "coef": 0.01 },
+        { "ref": "PP-MANDOR", "coef": 0.002 }
+      ]
+    }
+  ]
+}

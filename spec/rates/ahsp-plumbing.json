@@ -1,0 +1,135 @@
+{
+  "meta": {
+    "id": "RATES-PLUMBING-JATIM-2026-12",
+    "title": "Kartu harga pekerjaan plumbing & sanitair",
+    "currency": "IDR",
+    "basis": "Harga material pipa/sanitair + upah instalatir, Jawa Timur Desember 2026",
+    "region": "Jawa Timur",
+    "valid_from": "2026-12-01",
+    "note": "Unit alat saniter = per unit terpasang. Panjang pipa dihitung modul dari jumlah ruang basah."
+  },
+  "groups": [
+    { "code": "P1", "name": "Pekerjaan Air Bersih" },
+    { "code": "P2", "name": "Pekerjaan Air Kotor & Air Hujan" },
+    { "code": "P3", "name": "Pekerjaan Sanitair" }
+  ],
+  "labor": [
+    { "code": "PL-INSTALATIR", "name": "Instalatir plumbing", "unit": "OH", "price": 185000 },
+    { "code": "PL-PEKERJA",    "name": "Pekerja",             "unit": "OH", "price": 130000 },
+    { "code": "PL-MANDOR",     "name": "Mandor",              "unit": "OH", "price": 200000 }
+  ],
+  "material": [
+    { "code": "P-PIPA-AIR",   "name": "Pipa PPR PN-10 3/4 inci",      "unit": "m",   "price": 22000 },
+    { "code": "P-FITTING",    "name": "Fitting PPR (elbow/tee/socket)","unit": "bh",  "price": 15000 },
+    { "code": "P-KRAN",       "name": "Kran air kuningan 1/2 inci",    "unit": "bh",  "price": 120000 },
+    { "code": "P-POMPA",      "name": "Pompa air semi jet 250 W",      "unit": "unit","price": 2500000 },
+    { "code": "P-TANDON",     "name": "Tandon PE 1000 liter",          "unit": "unit","price": 1800000 },
+    { "code": "P-PIPA-LIMBAH","name": "Pipa PVC 4 inci kelas AW",      "unit": "m",   "price": 28000 },
+    { "code": "P-FITTING-PVC","name": "Fitting PVC 4 inci",            "unit": "bh",  "price": 18000 },
+    { "code": "P-SEPTIC",     "name": "Septic tank biofilter 2 m3",    "unit": "unit","price": 6500000 },
+    { "code": "P-RESAPAN",    "name": "Bak resapan / sumur peresapan", "unit": "unit","price": 1200000 },
+    { "code": "P-CLOSET",     "name": "Closet duduk monoblok",         "unit": "unit","price": 1250000 },
+    { "code": "P-WASTAFEL",   "name": "Wastafel + kran",               "unit": "unit","price": 850000 },
+    { "code": "P-SHOWER",     "name": "Shower set + kran",             "unit": "unit","price": 650000 },
+    { "code": "P-FLOORDRAIN", "name": "Floor drain 4 inci",            "unit": "bh",  "price": 85000 },
+    { "code": "P-SEAL",       "name": "Sealant & lem PVC",             "unit": "bh",  "price": 32000 }
+  ],
+  "work_items": [
+    {
+      "code": "AHSP-PL-PIPA-AIR", "group": "P1", "name": "Instalasi pipa air bersih",
+      "unit": "m", "ahsp_ref": "AHSP-2016 10.1", "markup_pct": 16,
+      "components": [
+        { "ref": "P-PIPA-AIR", "coef": 1.1 }, { "ref": "P-FITTING", "coef": 0.3 },
+        { "ref": "PL-INSTALATIR", "coef": 0.04 }, { "ref": "PL-PEKERJA", "coef": 0.03 },
+        { "ref": "PL-MANDOR", "coef": 0.003 }
+      ]
+    },
+    {
+      "code": "AHSP-PL-POMPA", "group": "P1", "name": "Pompa air + instalasi",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "P-POMPA", "coef": 1.0 }, { "ref": "PL-INSTALATIR", "coef": 0.5 },
+        { "ref": "PL-PEKERJA", "coef": 0.5 }
+      ]
+    },
+    {
+      "code": "AHSP-PL-TANDON", "group": "P1", "name": "Tandon air + dudukan",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "P-TANDON", "coef": 1.0 }, { "ref": "PL-INSTALATIR", "coef": 0.4 },
+        { "ref": "PL-PEKERJA", "coef": 0.4 }
+      ]
+    },
+    {
+      "code": "AHSP-PL-KRAN", "group": "P1", "name": "Kran air terpasang",
+      "unit": "bh", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "P-KRAN", "coef": 1.0 }, { "ref": "P-SEAL", "coef": 0.2 },
+        { "ref": "PL-INSTALATIR", "coef": 0.12 }
+      ]
+    },
+    {
+      "code": "AHSP-PK-PIPA-LIMBAH", "group": "P2", "name": "Instalasi pipa air kotor / limbah",
+      "unit": "m", "ahsp_ref": "AHSP-2016 10.2", "markup_pct": 16,
+      "components": [
+        { "ref": "P-PIPA-LIMBAH", "coef": 1.1 }, { "ref": "P-FITTING-PVC", "coef": 0.35 },
+        { "ref": "P-SEAL", "coef": 0.15 }, { "ref": "PL-INSTALATIR", "coef": 0.05 },
+        { "ref": "PL-PEKERJA", "coef": 0.04 }
+      ]
+    },
+    {
+      "code": "AHSP-PK-SEPTICTANK", "group": "P2", "name": "Septic tank biofilter + pemasangan",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "P-SEPTIC", "coef": 1.0 }, { "ref": "PL-PEKERJA", "coef": 1.5 },
+        { "ref": "PL-MANDOR", "coef": 0.1 }
+      ]
+    },
+    {
+      "code": "AHSP-PK-RESAPAN", "group": "P2", "name": "Bak resapan air hujan / limbah",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "P-RESAPAN", "coef": 1.0 }, { "ref": "PL-PEKERJA", "coef": 0.8 }
+      ]
+    },
+    {
+      "code": "AHSP-PK-ROOFDRAIN", "group": "P2", "name": "Pipa tegak air hujan + roof drain",
+      "unit": "m", "ahsp_ref": "-", "markup_pct": 16,
+      "components": [
+        { "ref": "P-PIPA-LIMBAH", "coef": 1.05 }, { "ref": "P-FLOORDRAIN", "coef": 0.15 },
+        { "ref": "PL-INSTALATIR", "coef": 0.04 }
+      ]
+    },
+    {
+      "code": "AHSP-SA-CLOSET", "group": "P3", "name": "Closet duduk terpasang",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "P-CLOSET", "coef": 1.0 }, { "ref": "P-SEAL", "coef": 0.5 },
+        { "ref": "PL-INSTALATIR", "coef": 0.25 }
+      ]
+    },
+    {
+      "code": "AHSP-SA-WASTAFEL", "group": "P3", "name": "Wastafel terpasang",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "P-WASTAFEL", "coef": 1.0 }, { "ref": "P-SEAL", "coef": 0.4 },
+        { "ref": "PL-INSTALATIR", "coef": 0.25 }
+      ]
+    },
+    {
+      "code": "AHSP-SA-SHOWER", "group": "P3", "name": "Shower set terpasang",
+      "unit": "unit", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "P-SHOWER", "coef": 1.0 }, { "ref": "P-SEAL", "coef": 0.3 },
+        { "ref": "PL-INSTALATIR", "coef": 0.2 }
+      ]
+    },
+    {
+      "code": "AHSP-SA-FLOORDRAIN", "group": "P3", "name": "Floor drain terpasang",
+      "unit": "bh", "ahsp_ref": "-", "markup_pct": 15,
+      "components": [
+        { "ref": "P-FLOORDRAIN", "coef": 1.0 }, { "ref": "PL-INSTALATIR", "coef": 0.08 }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "id": "PRJ-2026-200",
+  "name": "Rumah Bapak Santoso - Paket Lengkap 6 Disiplin",
+  "client": "Bapak Santoso",
+  "location": "Mojokerto, Jawa Timur",
+  "notes": "Demo integrasi: interior menyalurkan data ruang, struktur menyalurkan data pondasi. Plumbing, elektrikal, eksterior, dan sipil menghitung otomatis dari data itu.",
+  "cost_policy": {
+    "overhead_pct": 8.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000.0
+  },
+  "model": {
+    "building": {
+      "name": "Rumah Tinggal Bapak Santoso",
+      "floors": 1,
+      "wall_height_m": 3.2,
+      "levels": [
+        {
+          "id": "L1",
+          "elevation": 0,
+          "height_m": 3.2
+        }
+      ],
+      "roof": {
+        "type": "pelana",
+        "slope_deg": 30,
+        "material": "genteng_beton",
+        "eave_overhang_m": 0.7
+      },
+      "facade": {
+        "height_m": 3.6,
+        "openings_m2": 18.5
+      },
+      "rooms": [
+        {
+          "id": "R01",
+          "name": "Ruang Tamu",
+          "function": "living",
+          "area_m2": 19.47,
+          "level": "L1",
+          "wet": false
+        },
+        {
+          "id": "R02",
+          "name": "Kamar Tidur 1",
+          "function": "bedroom",
+          "area_m2": 14.25,
+          "level": "L1",
+          "wet": false
+        },
+        {
+          "id": "R03",
+          "name": "Dapur & Ruang Makan",
+          "function": "kitchen",
+          "area_m2": 16.11,
+          "level": "L1",
+          "wet": true
+        },
+        {
+          "id": "R04",
+          "name": "Kamar Mandi",
+          "function": "bathroom",
+          "area_m2": 7.86,
+          "level": "L1",
+          "wet": true
+        },
+        {
+          "id": "R05",
+          "name": "Area Servis & Laundry",
+          "function": "laundry",
+          "area_m2": 3.6,
+          "level": "L1",
+          "wet": true
+        },
+        {
+          "id": "R06",
+          "name": "Kamar Tidur Utama",
+          "function": "bedroom",
+          "area_m2": 16.45,
+          "level": "L1",
+          "wet": false
+        },
+        {
+          "id": "R07",
+          "name": "Kamar Tidur 2",
+          "function": "bedroom",
+          "area_m2": 12.04,
+          "level": "L1",
+          "wet": false
+        }
+      ]
+    },
+    "site": {
+      "plot_area_m2": 200,
+      "built_area_m2": 96,
+      "driveway_m2": 24,
+      "garden_m2": 30,
+      "fence_m": 46
+    }
+  },
+  "modules": [
+    {
+      "kind": "interior",
+      "spec": "spec/example-project.json",
+      "enabled": true,
+      "label": "interior"
+    },
+    {
+      "kind": "struktur",
+      "spec": "spec/examples/struktur-rumah-santoso.json",
+      "enabled": true,
+      "label": "struktur"
+    },
+    {
+      "kind": "eksterior",
+      "spec": "spec/examples/eksterior-project.json",
+      "enabled": true,
+      "label": "eksterior"
+    },
+    {
+      "kind": "plumbing",
+      "spec": "spec/examples/plumbing-project.json",
+      "enabled": true,
+      "label": "plumbing"
+    },
+    {
+      "kind": "elektrikal",
+      "spec": "spec/examples/elektrikal-project.json",
+      "enabled": true,
+      "label": "elektrikal"
+    },
+    {
+      "kind": "sipil",
+      "spec": "spec/examples/sipil-project.json",
+      "enabled": true,
+      "label": "sipil"
+    }
+  ]
+}

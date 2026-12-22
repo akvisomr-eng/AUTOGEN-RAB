@@ -70,6 +70,21 @@ def _portable_abs(p: str, root: str) -> str:
     return p
 
 
+def _root_for(manifest_dir: str) -> str:
+    """Root repo untuk manifest: dari lokasi manifest, lalu dari CWD.
+
+    Manifest hasil generate bisa berada di folder sementara (di luar repo);
+    bila dari lokasinya tidak ditemukan folder spec/, pakai pencarian dari
+    CWD (mis. saat CLI/tes berjalan dari folder python/).
+    """
+    root = find_repo_root(manifest_dir)
+    if not os.path.isdir(os.path.join(root, "spec")):
+        alt = find_repo_root(os.getcwd())
+        if os.path.isdir(os.path.join(alt, "spec")):
+            return alt
+    return root
+
+
 def load_manifest(path: str) -> Dict:
     if not os.path.exists(path):
         raise ProjectError(f"Manifest proyek tidak ditemukan: {path}")
@@ -85,7 +100,7 @@ def load_manifest(path: str) -> Dict:
             "Jalankan dengan manifest: projects/<slug>/project.json "
             "(atau `python3 -m autogen.cli run --project projects/<slug>`).")
 
-    root = find_repo_root(os.path.dirname(path))
+    root = _root_for(os.path.dirname(path))
     data["_path"] = os.path.abspath(path)
     data["_dir"] = os.path.dirname(os.path.abspath(path))
     data["_root"] = root

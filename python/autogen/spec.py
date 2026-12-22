@@ -36,7 +36,18 @@ def load_json(path: str) -> Dict:
 def _resolve(base_dir: str, rel: str) -> str:
     if os.path.isabs(rel):
         return rel
-    for candidate in (rel, os.path.join(base_dir, rel), os.path.join(base_dir, "..", rel)):
+    candidates = [rel, os.path.join(base_dir, rel), os.path.join(base_dir, "..", rel)]
+    # path relatif terhadap root repo ("spec/rates/..."): coba naik dari
+    # folder spec maupun dari CWD sampai ketemu root yang punya berkasnya.
+    for start in (base_dir, os.getcwd()):
+        cur = os.path.abspath(start)
+        for _ in range(6):
+            candidates.append(os.path.join(cur, rel))
+            parent = os.path.dirname(cur)
+            if parent == cur:
+                break
+            cur = parent
+    for candidate in candidates:
         if os.path.exists(candidate):
             return os.path.abspath(candidate)
     return os.path.abspath(os.path.join(base_dir, rel))

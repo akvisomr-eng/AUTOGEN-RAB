@@ -414,7 +414,10 @@ def test_dari_denah_ke_rab(ingest_dxf):
     assert os.path.exists(info["spec"])
     with open(info["spec"], encoding="utf-8") as fh:
         spec = json.load(fh)
-    assert os.path.isabs(spec["meta"]["rate_file"])       # tahan dipindah
+    # tahan dipindah: path RELATIF terhadap root repo dan berkasnya ada
+    # (dulu absolut — justru itulah yang merusak portabilitas antar-mesin)
+    assert not os.path.isabs(spec["meta"]["rate_file"])
+    assert os.path.isfile(os.path.join(ROOT, spec["meta"]["rate_file"]))
     # hitung RAB-nya lewat pipeline nyata (pakai manifest di dalam repo)
     manifest = os.path.join(ROOT, "projects", "_uji_denah_tmp", "project.json")
     os.makedirs(os.path.dirname(manifest), exist_ok=True)

@@ -1,0 +1,19 @@
+{
+  "name": "AutoGen RAB",
+  "short_name": "AutoGen RAB",
+  "description": "Aplikasi RAB multi-disiplin: denah DXF -> struktur, MEP, interior, model 3D, dan RAB lengkap.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1e",
+  "theme_color": "#0a0f1e",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

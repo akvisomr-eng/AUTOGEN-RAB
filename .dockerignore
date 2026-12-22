@@ -1,0 +1,10 @@
+.git
+out
+inbox
+android-app
+node_modules
+__pycache__
+*.pyc
+.pytest_cache
+*.bundle
+local.properties

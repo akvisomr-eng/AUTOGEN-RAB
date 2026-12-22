@@ -405,3 +405,16 @@ def test_api_halaman_dashboard_baru(api):
     assert "Dashboard Multi-Disiplin" in html
     assert "Jejak Audit Turunan Lintas Modul" in html
     assert "Hitung RAB Terintegrasi" in html
+
+
+def test_pwa_manifest_dan_service_worker(api):
+    """PWA (install di Android): manifest + SW root tersaji dengan benar."""
+    with urllib.request.urlopen(api + "/static/manifest.webmanifest", timeout=20) as r:
+        man = json.loads(r.read().decode("utf-8"))
+    assert man["name"] == "AutoGen RAB" and man["display"] == "standalone"
+    with urllib.request.urlopen(api + "/sw.js", timeout=20) as r:
+        sw = r.read().decode("utf-8")
+    assert "autogen-rab" in sw
+    with urllib.request.urlopen(api + "/", timeout=20) as r:
+        html = r.read().decode("utf-8")
+    assert "manifest.webmanifest" in html and "/sw.js" in html

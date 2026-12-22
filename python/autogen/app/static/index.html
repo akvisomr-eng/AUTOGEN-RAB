@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#0a0f1e" />
+<link rel="manifest" href="/static/manifest.webmanifest" />
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
 <title>AutoGen RAB · Dashboard Multi-Disiplin</title>
 <style>
   :root{
@@ -1397,6 +1400,11 @@ $$(".tab").forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 $("#runBtn").onclick = run;
 bindDenah();
 boot();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>

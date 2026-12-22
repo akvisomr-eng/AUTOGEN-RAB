@@ -1,5 +1,6 @@
 # AUTOGEN-RAB (Python enterprise) — jalankan seluruh pytest tiap push ke
-# main dan tiap pull request. Status hijau di GitHub = 114 tes lulus.
+# main dan tiap pull request. Status hijau di GitHub = 117 tes lulus.
+# Versi Python/Ruby disamakan dengan lingkungan pengembangan yang teruji.
 # (Menggantikan workflow GitHub Pages aplikasi React lama, yang memang
 #  ikut tergantikan saat main diganti total dengan repo Python ini.)
 name: Tes Python (pytest)
@@ -17,19 +18,19 @@ jobs:
   pytest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Siapkan Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
           cache-dependency-path: python/requirements.txt
 
       - name: Siapkan Ruby (tes ekspor SketchUp .rb)
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.2"
+          ruby-version: "3.3"
 
       - name: Pasang dependensi
         run: |
@@ -38,4 +39,22 @@ jobs:
 
       - name: Jalankan tes
         working-directory: python
-        run: python -m pytest tests -q
+        env:
+          PYTHONUNBUFFERED: "1"
+          # server tes lokal tidak boleh lewat proxy apa pun
+          NO_PROXY: "127.0.0.1,localhost"
+          no_proxy: "127.0.0.1,localhost"
+        run: |
+          set -o pipefail
+          python -m pytest tests -q --tb=short 2>&1 | tee /tmp/pytest.log
+
+      # Jaga-jaga: kegagalan selalu terbaca di halaman run tanpa login.
+      - name: Ringkasan kegagalan
+        if: failure()
+        run: |
+          {
+            echo "## Hasil pytest (gagal)"
+            echo '```'
+            grep -E "FAILED|ERROR|passed|failed|error" /tmp/pytest.log | tail -40 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

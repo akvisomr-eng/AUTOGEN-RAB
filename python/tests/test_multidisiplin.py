@@ -234,16 +234,19 @@ def test_bobot_kebijakan_biaya(tmp_path):
 @pytest.fixture(scope="module")
 def base_url():
     from autogen.app import server
-    srv = threading.Thread(target=server.serve, kwargs={"host": "127.0.0.1", "port": 8123},
-                           daemon=True)
-    srv.start()
+    from http.server import ThreadingHTTPServer
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    port = httpd.server_address[1]  # port ephemeral: anti-tabrakan di CI
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
     for _ in range(40):
         try:
-            urllib.request.urlopen("http://127.0.0.1:8123/api/health", timeout=1)
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=1)
             break
         except Exception:                                   # noqa: BLE001
             time.sleep(0.1)
-    return "http://127.0.0.1:8123"
+    else:
+        raise RuntimeError(f"Server tes tidak naik di port {port}")
+    return f"http://127.0.0.1:{port}"
 
 
 def _get(url):

@@ -171,3 +171,12 @@ def test_unknown_finish_detected(tmp_path, spec):
     s = load_spec(str(path))
     errs = s.validate()
     assert any("TIDAK-ADA" in e for e in errs)
+
+
+def test_port_dari_env_deploy(monkeypatch):
+    """PaaS menyuntik PORT lewat env — parser serve wajib membacanya."""
+    from autogen.cli import build_parser
+    monkeypatch.setenv("PORT", "9090")
+    assert build_parser().parse_args(["serve"]).port == 9090
+    monkeypatch.delenv("PORT")
+    assert build_parser().parse_args(["serve"]).port == 8080

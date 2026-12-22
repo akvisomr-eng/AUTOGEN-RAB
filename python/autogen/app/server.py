@@ -190,6 +190,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):
                 return self._static("index.html")
+            if path == "/sw.js":
+                # service worker harus di root agar scope-nya "/" (PWA Android)
+                return self._static("sw.js")
             if path.startswith("/static/"):
                 return self._static(path[len("/static/"):])
             if path == "/api/modules":
@@ -277,6 +280,10 @@ class Handler(BaseHTTPRequestHandler):
         if not os.path.abspath(path).startswith(STATIC_DIR) or not os.path.exists(path):
             return self._error(404, "Berkas statis tidak ditemukan.")
         ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        if path.endswith(".webmanifest"):
+            ctype = "application/manifest+json"
+        elif path.endswith(".js"):
+            ctype = "text/javascript; charset=utf-8"
         with open(path, "rb") as fh:
             self._send(200, fh.read(), ctype)
 
@@ -730,7 +737,8 @@ def serve(host: str = "0.0.0.0", port: int = 8080, open_browser: bool = False):
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Aplikasi web RAB multi-disiplin")
     ap.add_argument("--host", default="0.0.0.0")
-    ap.add_argument("--port", type=int, default=8080)
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8080),
+                    help="Port dengar (default: env PORT atau 8080)")
     ap.add_argument("--open", action="store_true", help="buka browser otomatis")
     args = ap.parse_args(argv)
     serve(args.host, args.port, args.open)

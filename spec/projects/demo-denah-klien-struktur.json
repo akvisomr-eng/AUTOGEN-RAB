@@ -10,7 +10,7 @@
     "unit": "mm",
     "currency": "IDR",
     "date": "",
-    "rate_file": "/home/user/interior-autogen/spec/rates/ahsp-struktur.json",
+    "rate_file": "spec/rates/ahsp-struktur.json",
     "note": "Dibuat otomatis dari denah (dimensi lazim rumah 1 lantai). Ganti dengan hasil desain struktur bila ada."
   },
   "floor_area_m2": 1.0,

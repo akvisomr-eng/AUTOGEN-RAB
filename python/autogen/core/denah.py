@@ -590,11 +590,16 @@ def make_project(draft: Dict, projects_dir: str, *, slug: str, name: str,
     draft["meta"]["note"] = ("Draft dari gambar denah — sudah diverifikasi manusia."
                              if draft["meta"].get("verified")
                              else "Draft dari gambar denah, BELUM diverifikasi penuh.")
-    # kartu harga ditulis absolut supaya spec bisa dipindah tanpa rusak
+    # kartu harga ditulis RELATIF terhadap root repo supaya spec portabel
+    # antar-mesin (manifest lama ber-path absolut dirusak saat dipindah).
+    root = repo_root or os.path.dirname(projects_dir)
     rate = draft["meta"].get("rate_file") or "spec/rates/ahsp-interior.json"
-    if not os.path.isabs(rate):
-        root = repo_root or os.path.dirname(projects_dir)
-        draft["meta"]["rate_file"] = os.path.abspath(os.path.join(root, rate))
+    if os.path.isabs(rate):
+        try:
+            rate = os.path.relpath(rate, root)
+        except ValueError:
+            rate = "spec/rates/ahsp-interior.json"
+    draft["meta"]["rate_file"] = rate.replace(os.sep, "/")
     with open(spec_abs, "w", encoding="utf-8") as fh:
         json.dump(_clean(draft), fh, ensure_ascii=False, indent=2)
 
@@ -610,14 +615,13 @@ def make_project(draft: Dict, projects_dir: str, *, slug: str, name: str,
         if kind == "struktur":
             from . import struktur3d
             spec = struktur3d.default_struktur_spec(draft)
-            spec["meta"]["rate_file"] = os.path.abspath(
-                os.path.join(root, "spec/rates/ahsp-struktur.json"))
+            spec["meta"]["rate_file"] = "spec/rates/ahsp-struktur.json"
             rel = f"spec/projects/{slug}-struktur.json"
             path = os.path.join(root, rel)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump(spec, fh, ensure_ascii=False, indent=2)
-            extra_specs[kind] = os.path.abspath(path)
+            extra_specs[kind] = rel
         elif kind in ("elektrikal", "plumbing"):
             src = os.path.join(root, "spec/examples", f"{kind}-project.json")
             if not os.path.isfile(src):
@@ -627,21 +631,20 @@ def make_project(draft: Dict, projects_dir: str, *, slug: str, name: str,
             spec.setdefault("meta", {})
             spec["meta"].update({"id": f"{slug.upper()}-{kind.upper()}", "name": f"{name} — {kind}",
                                  "client": client, "location": location,
-                                 "rate_file": os.path.abspath(
-                                     os.path.join(root, f"spec/rates/ahsp-{kind}.json")),
+                                 "rate_file": f"spec/rates/ahsp-{kind}.json",
                                  "note": "Dibuat otomatis dari denah proyek ini."})
             rel = f"spec/projects/{slug}-{kind}.json"
             path = os.path.join(root, rel)
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "w", encoding="utf-8") as fh:
                 json.dump(spec, fh, ensure_ascii=False, indent=2)
-            extra_specs[kind] = os.path.abspath(path)
+            extra_specs[kind] = rel
 
     rate_list = []
     for k in kinds:
         cand = os.path.join(root, "spec/rates", f"ahsp-{k}.json")
         if os.path.isfile(cand):
-            rate_list.append(cand)
+            rate_list.append(f"spec/rates/ahsp-{k}.json")
     manifest = {
         "id": f"PRJ-{int(time.time())}",
         "rate_files": rate_list,
@@ -649,8 +652,8 @@ def make_project(draft: Dict, projects_dir: str, *, slug: str, name: str,
         "notes": f"Dibuat otomatis dari denah ({draft['meta'].get('source_file', '-')}).",
         "cost_policy": {"overhead_pct": 8, "contingency_pct": 5, "ppn_pct": 11,
                         "rounding": 1000},
-        "modules": [{"kind": k, "spec": os.path.abspath(spec_abs) if k == "interior"
-                     else extra_specs.get(k, os.path.abspath(spec_abs))} for k in kinds],
+        "modules": [{"kind": k, "spec": spec_rel if k == "interior"
+                     else extra_specs.get(k, spec_rel)} for k in kinds],
     }
     with open(os.path.join(pdir, "project.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, ensure_ascii=False, indent=2)

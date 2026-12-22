@@ -9,7 +9,7 @@
     "unit": "mm",
     "currency": "IDR",
     "date": "",
-    "rate_file": "/home/user/interior-autogen/spec/rates/ahsp-interior.json",
+    "rate_file": "spec/rates/ahsp-interior.json",
     "source": "denah-l1.dxf",
     "note": "Draft dari gambar denah — sudah diverifikasi manusia.",
     "unit_check": {

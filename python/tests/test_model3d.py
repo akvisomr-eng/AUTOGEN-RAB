@@ -313,3 +313,36 @@ def test_proyek_denah_bisa_langsung_4_modul(tmp_path):
     for p in bersih:                       # jangan tinggalkan spec uji di repo
         if os.path.exists(p):
             os.remove(p)
+
+
+def test_manifest_demo_portabel():
+    """Manifest ter-commit wajib memakai path RELATIF (CI & mesin lain).
+
+    Regresi CI: project.json lama menyimpan path absolut sandbox
+    (/home/user/...) sehingga /api/3d/model membalas 422 di CI.
+    """
+    from autogen.core.project import load_manifest
+    path = os.path.join(ROOT, "projects", "demo-denah-klien", "project.json")
+    raw = json.load(open(path, encoding="utf-8"))
+    for m in raw["modules"]:
+        assert not os.path.isabs(m["spec"]), m["spec"]
+    for f in raw.get("rate_files", []):
+        assert not os.path.isabs(f), f
+    data = load_manifest(path)
+    for m in data["modules"]:
+        assert os.path.isfile(m["spec"]), m["spec"]
+
+
+def test_load_manifest_remap_absolut_lama(tmp_path):
+    """Manifest lama ber-path absolut dipetakan ke root ini via ekor /spec/."""
+    from autogen.core.project import load_manifest
+    (tmp_path / "spec" / "projects").mkdir(parents=True)
+    (tmp_path / "spec" / "projects" / "x.json").write_text("{}", encoding="utf-8")
+    pdir = tmp_path / "projects" / "demo"
+    pdir.mkdir(parents=True)
+    (pdir / "project.json").write_text(json.dumps({
+        "modules": [{"kind": "interior", "enabled": True,
+                     "spec": "/home/oranglain/spec/projects/x.json"}]}),
+        encoding="utf-8")
+    data = load_manifest(str(pdir / "project.json"))
+    assert data["modules"][0]["spec"] == str(tmp_path / "spec" / "projects" / "x.json")

@@ -49,6 +49,27 @@ class ProjectError(Exception):
     pass
 
 
+def _portable_abs(p: str, root: str) -> str:
+    """Ubah path absolut mesin lain (manifest lama) menjadi path di root ini.
+
+    Manifest hasil generate mesin lain menyimpan path absolut semacam
+    '/home/user/.../spec/projects/x.json' atau 'C:\\\\Users\\\\...\\\\spec\\\\x.json'.
+    Di mesin ini path itu tidak ada; petakan lewat ekor '/spec/...' ke root.
+    """
+    if not os.path.isabs(p):
+        return os.path.join(root, p)
+    if os.path.exists(p):
+        return p
+    marker = "/spec/"
+    norm = p.replace("\\", "/")
+    idx = norm.rfind(marker)
+    if idx >= 0:
+        cand = os.path.join(root, norm[idx + 1:])
+        if os.path.exists(cand):
+            return cand
+    return p
+
+
 def load_manifest(path: str) -> Dict:
     if not os.path.exists(path):
         raise ProjectError(f"Manifest proyek tidak ditemukan: {path}")
@@ -76,7 +97,7 @@ def load_manifest(path: str) -> Dict:
     mods = []
     for m in data.get("modules", []):
         spec_rel = m.get("spec", "")
-        spec_abs = spec_rel if os.path.isabs(spec_rel) else os.path.join(root, spec_rel)
+        spec_abs = _portable_abs(spec_rel, root)
         mods.append({"kind": m["kind"], "spec": spec_abs, "spec_rel": spec_rel,
                      "enabled": bool(m.get("enabled", True)),
                      "label": m.get("label") or m["kind"]})
@@ -87,7 +108,7 @@ def load_manifest(path: str) -> Dict:
 def rate_files(data: Dict) -> List[str]:
     if data.get("rate_files"):
         root = data["_root"]
-        return [f if os.path.isabs(f) else os.path.join(root, f) for f in data["rate_files"]]
+        return [_portable_abs(f, root) for f in data["rate_files"]]
     root = data["_root"]
     files = sorted(glob.glob(os.path.join(root, "spec", "rates", "*.json")))
     if not files:

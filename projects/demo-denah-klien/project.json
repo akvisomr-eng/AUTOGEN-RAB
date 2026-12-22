@@ -19,25 +19,25 @@
   "modules": [
     {
       "kind": "interior",
-      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien.json",
+      "spec": "spec/projects/demo-denah-klien.json",
       "enabled": true,
       "label": "interior"
     },
     {
       "kind": "struktur",
-      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien-struktur.json",
+      "spec": "spec/projects/demo-denah-klien-struktur.json",
       "enabled": true,
       "label": "struktur"
     },
     {
       "kind": "elektrikal",
-      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien-elektrikal.json",
+      "spec": "spec/projects/demo-denah-klien-elektrikal.json",
       "enabled": true,
       "label": "elektrikal"
     },
     {
       "kind": "plumbing",
-      "spec": "/home/user/interior-autogen/spec/projects/demo-denah-klien-plumbing.json",
+      "spec": "spec/projects/demo-denah-klien-plumbing.json",
       "enabled": true,
       "label": "plumbing"
     }

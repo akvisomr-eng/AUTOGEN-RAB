@@ -10,7 +10,7 @@
     "unit": "mm",
     "currency": "IDR",
     "date": "2026-12-20",
-    "rate_file": "/home/user/interior-autogen/spec/rates/ahsp-plumbing.json",
+    "rate_file": "spec/rates/ahsp-plumbing.json",
     "note": "Dibuat otomatis dari denah proyek ini."
   },
   "system": {

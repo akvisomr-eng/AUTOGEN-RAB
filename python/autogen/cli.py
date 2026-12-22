@@ -459,7 +459,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sp = sub.add_parser("serve", help="Jalankan aplikasi web RAB (browser)")
     sp.add_argument("--host", default="0.0.0.0")
-    sp.add_argument("--port", type=int, default=8080)
+    sp.add_argument("--port", type=int, default=int(os.environ.get("PORT") or 8080),
+                    help="Port dengar (default: env PORT atau 8080)")
     sp.add_argument("--open", action="store_true")
     sp.set_defaults(func=cmd_serve)
 

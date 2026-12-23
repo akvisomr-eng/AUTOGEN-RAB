@@ -15,6 +15,7 @@ import os
 from typing import Dict, List, Optional
 
 from . import geometry as G
+from .core.stairs import StairError, compute_stair
 
 
 class SpecError(Exception):
@@ -154,6 +155,7 @@ class Spec:
         self.rooms = data.get("rooms", [])
         self.furniture = data.get("furniture", [])
         self.project_extras = data.get("project_extras", [])
+        self.stairs = data.get("stairs", [])
 
         # index
         self._wall = {w["id"]: w for w in self.walls}
@@ -297,6 +299,48 @@ class Spec:
                 if code and code not in self.finishes:
                     errs.append(f"Ruang {rid}: ceiling.{key} '{code}' tidak ada di daftar finishes.")
 
+        # tangga + pelat lantai (multi-lantai)
+        seen_stair = set()
+        for st in self.stairs:
+            sid = st.get("id", "?")
+            if sid in seen_stair:
+                errs.append(f"ID tangga ganda: {sid}")
+            seen_stair.add(sid)
+            try:
+                g = compute_stair(st, self.levels)
+            except StairError as exc:
+                errs.append(str(exc))
+                continue
+            if not (150 <= g["riser_mm"] <= 200):
+                warns.append(f"Tangga {sid}: tanjakan aktual {g['riser_mm']:.0f} mm "
+                             f"di luar rentang nyaman 150-200 mm.")
+            if g["tread_mm"] < 250:
+                warns.append(f"Tangga {sid}: tread {g['tread_mm']:.0f} mm < 250 mm (pijak sempit).")
+            to_lv = self._level.get(g["to_level"], {})
+            if float(to_lv.get("slab_thickness_mm", 0) or 0) > 0:
+                void = to_lv.get("slab_void") or []
+                if len(void) >= 3:
+                    vpoly = G.parse_polygon(void)
+                    luar = [pt for pt in g["footprint"] if not G.point_in_poly(pt, vpoly)]
+                    if luar:
+                        errs.append(
+                            f"Tangga {sid}: jejak tangga menembus pelat {g['to_level']} "
+                            f"di luar slab_void ({len(luar)} sudut di luar void) — "
+                            f"perbesar slab_void atau geser tangga.")
+                else:
+                    warns.append(
+                        f"Tangga {sid}: pelat {g['to_level']} belum punya slab_void di jejak "
+                        f"tangga — asumsikan pelat terpotong mengikuti jejak tangga (cek benturan).")
+
+        # pelat per level
+        for lv in self.levels:
+            t = float(lv.get("slab_thickness_mm", 0) or 0)
+            if t < 0:
+                errs.append(f"Level {lv.get('id')}: slab_thickness_mm negatif.")
+            elif t > 0 and not self.rooms_of(lv.get("id")) and not lv.get("slab_polygon"):
+                warns.append(f"Level {lv.get('id')}: pelat didefinisikan tapi tidak ada ruang "
+                             f"maupun slab_polygon — luas pelat terhitung 0.")
+
         # kode pekerjaan harus ada di kartu harga
         codes = set()
         for f in self.finishes.values():
@@ -313,6 +357,12 @@ class Spec:
         for r in self.rooms:
             for e in r.get("extras", []):
                 codes.add(e.get("boq_item"))
+        for st in self.stairs:
+            codes.add(st.get("boq_item") or "AHSP-BETON-STR")
+            codes.add(st.get("bekisting_item") or "AHSP-BEKI-STR")
+        if any(float(lv.get("slab_thickness_mm", 0) or 0) > 0 for lv in self.levels):
+            codes.add("AHSP-BETON-STR")
+            codes.add("AHSP-BEKI-STR")
         for code in sorted(c for c in codes if c):
             if self.rates.item(code) is None:
                 errs.append(f"Kode pekerjaan '{code}' dipakai di spec tapi tidak ada di kartu harga.")
@@ -338,9 +388,12 @@ class Spec:
         area = self.floor_area_total()
         n_door = sum(1 for o in self.openings if o.get("kind") == "door")
         n_win = sum(1 for o in self.openings if o.get("kind") == "window")
-        return (f"{self.meta.get('name', 'Proyek')} | {len(self.levels)} lantai | "
+        base = (f"{self.meta.get('name', 'Proyek')} | {len(self.levels)} lantai | "
                 f"{len(self.rooms)} ruang | {area:.2f} m2 | {len(self.walls)} dinding | "
                 f"{n_door} pintu | {n_win} jendela | {len(self.furniture)} item furnitur")
+        if self.stairs:
+            base += f" | {len(self.stairs)} tangga"
+        return base
 
 
 def load_spec(spec_path: str, rate_path: Optional[str] = None) -> Spec:

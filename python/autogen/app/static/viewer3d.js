@@ -26,7 +26,7 @@
     furnitur: ["furniture"],
     atap: ["roof"],
     pondasi: ["footing", "pile", "sloof"],
-    kolom: ["column", "beam", "slab"],
+    kolom: ["column", "beam", "slab", "stair"],
     besi: ["rebar"],
     elektrikal: ["lampu", "saklar", "stop_kontak", "panel", "conduit"],
     plumbing: ["tandon", "tandon_kaki", "septic", "resapan", "pipe",

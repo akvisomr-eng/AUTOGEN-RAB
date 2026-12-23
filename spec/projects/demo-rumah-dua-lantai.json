@@ -1,0 +1,526 @@
+{
+  "meta": {
+    "spec_version": "1.0",
+    "id": "PRJ-2026-215",
+    "name": "Rumah Dua Lantai (Demo Multi-Lantai)",
+    "client": "Bpk. Santoso",
+    "location": "Mojokerto, Jawa Timur",
+    "discipline": "Interior Fit-Out",
+    "unit": "mm",
+    "currency": "IDR",
+    "date": "2026-12-23",
+    "rate_file": "spec/rates/ahsp-interior.json",
+    "designer": "Editor Spec AutoGen RAB",
+    "note": "Demo multi-lantai: 2 lantai 6x4,5 m, pelat L2 120 mm dengan void tangga, tangga lurus TG-01 20 tanjakan. Luas lantai per level dari polygon ruang; void memotong pelat L2."
+  },
+  "conventions": {
+    "wall_input": "centerline",
+    "wall_height_default": 3200,
+    "opening_offset_origin": "titik A dinding (centerline), diukur ke arah titik B",
+    "opening_position": "center opening = offset + width/2",
+    "ceiling_drop_default": 400,
+    "skirting_height": 100
+  },
+  "cost_policy": {
+    "overhead_pct": 8.0,
+    "contingency_pct": 5.0,
+    "ppn_pct": 11.0,
+    "rounding": 1000
+  },
+  "finishes": {
+    "TL-6060": {
+      "name": "Keramik lantai 60x60 matte",
+      "boq_item": "AHSP-FLR-600",
+      "unit": "m2",
+      "waste_pct": 5
+    },
+    "TL-3030": {
+      "name": "Keramik lantai 30x30 anti-slip",
+      "boq_item": "AHSP-FLR-303",
+      "unit": "m2",
+      "waste_pct": 5
+    },
+    "SKT-10": {
+      "name": "Skirting keramik h=100 mm",
+      "boq_item": "AHSP-FLR-SKT",
+      "unit": "m1",
+      "waste_pct": 3
+    },
+    "CAT-INT": {
+      "name": "Cat interior emulsion 2 lapis",
+      "boq_item": "AHSP-WAL-PNT",
+      "unit": "m2",
+      "waste_pct": 0
+    },
+    "TIL-3060": {
+      "name": "Keramik dinding 30x60",
+      "boq_item": "AHSP-WAL-TIL",
+      "unit": "m2",
+      "waste_pct": 6
+    },
+    "GYP-9": {
+      "name": "Plafon gypsum 9 mm flat",
+      "boq_item": "AHSP-CLG-GYP",
+      "unit": "m2",
+      "waste_pct": 4
+    },
+    "LIST-GYP": {
+      "name": "List profil gypsum",
+      "boq_item": "AHSP-CLG-LIST",
+      "unit": "m1",
+      "waste_pct": 3
+    },
+    "CAT-PLH": {
+      "name": "Cat plafon 2 lapis",
+      "boq_item": "AHSP-CLG-PNT",
+      "unit": "m2",
+      "waste_pct": 0
+    }
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "name": "Lantai 1",
+      "elevation": 0,
+      "wall_height": 3200
+    },
+    {
+      "id": "L2",
+      "name": "Lantai 2",
+      "elevation": 3320,
+      "wall_height": 3200,
+      "slab_thickness_mm": 120,
+      "slab_void": [
+        [
+          350,
+          250
+        ],
+        [
+          5450,
+          250
+        ],
+        [
+          5450,
+          1450
+        ],
+        [
+          350,
+          1450
+        ]
+      ]
+    }
+  ],
+  "walls": [
+    {
+      "id": "W01",
+      "level": "L1",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        6000,
+        0
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W02",
+      "level": "L1",
+      "a": [
+        6000,
+        0
+      ],
+      "b": [
+        6000,
+        4500
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W03",
+      "level": "L1",
+      "a": [
+        6000,
+        4500
+      ],
+      "b": [
+        0,
+        4500
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W04",
+      "level": "L1",
+      "a": [
+        0,
+        4500
+      ],
+      "b": [
+        0,
+        0
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W05",
+      "level": "L1",
+      "a": [
+        3000,
+        0
+      ],
+      "b": [
+        3000,
+        4500
+      ],
+      "thickness": 100,
+      "height": 3200,
+      "type": "interior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W11",
+      "level": "L2",
+      "a": [
+        0,
+        0
+      ],
+      "b": [
+        6000,
+        0
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W12",
+      "level": "L2",
+      "a": [
+        6000,
+        0
+      ],
+      "b": [
+        6000,
+        4500
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W13",
+      "level": "L2",
+      "a": [
+        6000,
+        4500
+      ],
+      "b": [
+        0,
+        4500
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W14",
+      "level": "L2",
+      "a": [
+        0,
+        4500
+      ],
+      "b": [
+        0,
+        0
+      ],
+      "thickness": 150,
+      "height": 3200,
+      "type": "exterior",
+      "ifc_class": "IfcWallStandardCase"
+    },
+    {
+      "id": "W15",
+      "level": "L2",
+      "a": [
+        3000,
+        0
+      ],
+      "b": [
+        3000,
+        4500
+      ],
+      "thickness": 100,
+      "height": 3200,
+      "type": "interior",
+      "ifc_class": "IfcWallStandardCase"
+    }
+  ],
+  "openings": [
+    {
+      "id": "OPD-01",
+      "level": "L1",
+      "wall": "W01",
+      "room": "R01",
+      "kind": "door",
+      "type": "pintu_utama",
+      "offset": 1000,
+      "width": 1000,
+      "height": 2200,
+      "sill": 0,
+      "leaf": "double",
+      "boq_item": "AHSP-DR-PNL"
+    },
+    {
+      "id": "OPW-01",
+      "level": "L1",
+      "wall": "W01",
+      "room": "R01",
+      "kind": "window",
+      "type": "jendela_aluminium",
+      "offset": 3500,
+      "width": 1500,
+      "height": 1200,
+      "sill": 900,
+      "boq_item": "AHSP-WN-ALU"
+    },
+    {
+      "id": "OPD-02",
+      "level": "L1",
+      "wall": "W05",
+      "room": "R02",
+      "kind": "door",
+      "type": "pintu_interior",
+      "offset": 1800,
+      "width": 800,
+      "height": 2100,
+      "sill": 0,
+      "leaf": "single",
+      "boq_item": "AHSP-DR-PNL"
+    },
+    {
+      "id": "OPD-11",
+      "level": "L2",
+      "wall": "W11",
+      "room": "R11",
+      "kind": "door",
+      "type": "pintu_interior",
+      "offset": 1000,
+      "width": 1000,
+      "height": 2100,
+      "sill": 0,
+      "leaf": "single",
+      "boq_item": "AHSP-DR-PNL"
+    },
+    {
+      "id": "OPW-11",
+      "level": "L2",
+      "wall": "W12",
+      "room": "R12",
+      "kind": "window",
+      "type": "jendela_aluminium",
+      "offset": 2000,
+      "width": 1200,
+      "height": 1200,
+      "sill": 900,
+      "boq_item": "AHSP-WN-ALU"
+    },
+    {
+      "id": "OPD-12",
+      "level": "L2",
+      "wall": "W15",
+      "room": "R12",
+      "kind": "door",
+      "type": "pintu_interior",
+      "offset": 1800,
+      "width": 800,
+      "height": 2100,
+      "sill": 0,
+      "leaf": "single",
+      "boq_item": "AHSP-DR-PNL"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R01",
+      "level": "L1",
+      "name": "Ruang Utama",
+      "function": "living",
+      "polygon": [
+        [
+          75,
+          75
+        ],
+        [
+          2925,
+          75
+        ],
+        [
+          2925,
+          4425
+        ],
+        [
+          75,
+          4425
+        ]
+      ],
+      "floor_finish": "TL-6060",
+      "wall_finish": "CAT-INT",
+      "skirting_finish": "SKT-10",
+      "ceiling": {
+        "type": "flat",
+        "finish": "GYP-9",
+        "height": 2800,
+        "paint": "CAT-PLH",
+        "list": "LIST-GYP"
+      },
+      "extras": []
+    },
+    {
+      "id": "R02",
+      "level": "L1",
+      "name": "Kamar Tidur",
+      "function": "bedroom",
+      "polygon": [
+        [
+          3075,
+          75
+        ],
+        [
+          5925,
+          75
+        ],
+        [
+          5925,
+          4425
+        ],
+        [
+          3075,
+          4425
+        ]
+      ],
+      "floor_finish": "TL-6060",
+      "wall_finish": "CAT-INT",
+      "skirting_finish": "SKT-10",
+      "ceiling": {
+        "type": "flat",
+        "finish": "GYP-9",
+        "height": 2800,
+        "paint": "CAT-PLH",
+        "list": "LIST-GYP"
+      },
+      "extras": []
+    },
+    {
+      "id": "R11",
+      "level": "L2",
+      "name": "Kamar Tidur Atas",
+      "function": "bedroom",
+      "polygon": [
+        [
+          75,
+          75
+        ],
+        [
+          2925,
+          75
+        ],
+        [
+          2925,
+          4425
+        ],
+        [
+          75,
+          4425
+        ]
+      ],
+      "floor_finish": "TL-6060",
+      "wall_finish": "CAT-INT",
+      "skirting_finish": "SKT-10",
+      "ceiling": {
+        "type": "flat",
+        "finish": "GYP-9",
+        "height": 2800,
+        "paint": "CAT-PLH",
+        "list": "LIST-GYP"
+      },
+      "extras": []
+    },
+    {
+      "id": "R12",
+      "level": "L2",
+      "name": "Ruang Keluarga Atas",
+      "function": "living",
+      "polygon": [
+        [
+          3075,
+          75
+        ],
+        [
+          5925,
+          75
+        ],
+        [
+          5925,
+          4425
+        ],
+        [
+          3075,
+          4425
+        ]
+      ],
+      "floor_finish": "TL-6060",
+      "wall_finish": "CAT-INT",
+      "skirting_finish": "SKT-10",
+      "ceiling": {
+        "type": "flat",
+        "finish": "GYP-9",
+        "height": 2800,
+        "paint": "CAT-PLH",
+        "list": "LIST-GYP"
+      },
+      "extras": []
+    }
+  ],
+  "furniture": [],
+  "project_extras": [
+    {
+      "boq_item": "AHSP-A01",
+      "qty": 1,
+      "unit": "ls",
+      "note": "proteksi & kebersihan selama pelaksanaan"
+    }
+  ],
+  "stairs": [
+    {
+      "id": "TG-01",
+      "from_level": "L1",
+      "to_level": "L2",
+      "start": [
+        500,
+        850
+      ],
+      "bearing_deg": 0,
+      "width_mm": 900,
+      "riser_mm": 170,
+      "tread_mm": 250,
+      "slab_thickness_mm": 120
+    }
+  ]
+}

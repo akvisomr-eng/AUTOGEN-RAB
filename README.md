@@ -34,7 +34,7 @@ jadi tidak mungkin angka RAB berbeda dengan gambar atau dengan CLI.
 
 ```
 $ cd python && python3 -m pytest tests -q
-128 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase + 7 editor spec
+137 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase + 7 editor spec + 9 multi-lantai
 
 $ ./tools/make_all.sh
 ... 8 tahap: validate → build → pytest → ruby mock → modules → RAB 5 proyek
@@ -65,6 +65,7 @@ SELESAI
 | Aplikasi web | dashboard 7 tab (modul, RAB detail, integrasi & audit, berkas, denah→3D, **model 3D interaktif 360°**, **editor spec visual**) + 24 endpoint API — diuji otomatis |
 | Integrasi | 8 tautan turunan lintas modul pada `demo-rumah-santoso`, tiap tautan membawa kuantitas + tingkat keyakinan (tinggi/sedang/asumsi) |
 | **Model 3D interaktif** | viewer canvas tanpa dependensi: orbit 360°, zoom, pan, 6 preset kamera (isometrik/atas/depan/samping/mata manusia 1,6 m/struktur), figur manusia 1,7 m, 9 lapisan on-off; **12 footplat + 29 kolom + 8 sloof + 8 ring balok + 522 garis pembesian + 56 alat MEP + 66 jalur** dalam satu model |
+| **Multi-lantai** | **tangga parametrik** (20 tanjakan × 166 mm, run 4,75 m pada demo) + **pelat lantai dengan void** — validator menolak jejak tangga yang menembus pelat di luar `slab_void`; volume beton & bekisting tangga/pelat masuk BOQ (`AHSP-BETON-STR`/`AHSP-BEKI-STR`, grup I) dan model 3D (anak tangga + pelat ber-void) |
 | **Denah → 3D** | DXF 8 dinding/7 ruang → 7 pintu (celah dinding) + 8 jendela (label `OPW-xx`) + 17 furnitur standar → **model 3D 48 solid / 514 permukaan**; `.rb` valid (`ruby -c`) dan **berjalan di mock SketchUp** (54 grup, layer AUTOGEN-*); `.dae` COLLADA terparse (54 geometry = 54 node, meter, Z_UP); raster terkalibrasi 7 ruang, luas −7,8 % vs vektor (dilaporkan) |
 
 Ukuran kode: **±9.000 baris Python** (core + 10 modul + aplikasi), 2.341 baris Ruby,
@@ -122,7 +123,8 @@ Untuk yang tidak mau menyentuh JSON (roadmap Fase 1.2):
    dinding/skirting/plafon, polygon `x,y; x,y; …` dalam mm), dinding
    (level, tipe, tebal, tinggi, koordinat A/B), bukaan (jenis, dinding,
    offset/lebar/tinggi/ambang), dan furnitur (nama, ruang, satuan ukur, BOQ,
-   dimensi). Baris bisa ditambah/dihapus.
+   dimensi), tangga (level asal/tujuan, titik awal, arah, lebar, tanjakan/
+   tread), dan pelat per level (tebal + `slab_void`). Baris bisa ditambah/dihapus.
 3. **Periksa spec (validasi)** — server menjalankan `Spec.validate()` yang
    sama dengan CLI (semua kartu harga digabung): finishing tak dikenal,
    bukaan melewati dinding, ID ganda, furnitur tanpa ruang, dst. ditolak
@@ -218,7 +220,7 @@ interior-autogen/
 │  ├─ app/     server.py (REST, stdlib) + static/index.html (dashboard)
 │  └─ *.py     pipeline interior v0.1 (spec, boq, dxf_out, xlsx_out, ingest_*)
 ├─ sketchup/   ekstensi SketchUp 2022 (Ruby) + mock test
-├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase + editor spec (128 tes)
+├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase + editor spec + multi-lantai (137 tes)
 ├─ tools/      make_all.sh (8 tahap), build_rbz.rb
 ├─ hasil/      HASIL PERMANEN: rab/*.xlsx · gambar/*.dxf & *.nc · 3d/*.rb/.dae/.obj/.svg · .rbz
 ├─ out/        hasil kerja (sementara, boleh dibersihkan)

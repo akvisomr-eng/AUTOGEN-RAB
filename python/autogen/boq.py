@@ -20,6 +20,7 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 
 from . import geometry as G
+from .core.stairs import StairError, compute_stair, slab_quantities
 from .spec import Spec, SpecError
 
 
@@ -114,6 +115,35 @@ def bim_elements(spec: Spec) -> List[Dict]:
                 "Position": fur.get("position", []),
             },
         })
+
+    # tangga (multi-lantai)
+    for st in spec.stairs:
+        try:
+            g = compute_stair(st, spec.levels)
+        except StairError:
+            continue
+        out.append({
+            "id": st["id"], "ifc_class": "IfcStairFlight", "type": "stair",
+            "name": f"Tangga {st['id']} ({g['from_level']} \u2192 {g['to_level']})",
+            "level": g["to_level"], "room": "", "qty": g["n_treads"], "unit": "unit",
+            "props": {
+                "Risers": g["n_risers"], "RiserHeight": round(g["riser_mm"], 1),
+                "Treads": g["n_treads"], "TreadDepth": g["tread_mm"],
+                "Width": g["width_mm"], "Run": g["run_mm"],
+            },
+        })
+
+    # pelat lantai
+    for lv in spec.levels:
+        sq = slab_quantities(lv, spec.rooms)
+        if sq["thickness_mm"] > 0 and sq["area_m2"] > 0:
+            out.append({
+                "id": f"SLB-{lv.get('id')}", "ifc_class": "IfcSlab", "type": "slab",
+                "name": f"Pelat lantai {lv.get('name', lv.get('id'))}",
+                "level": lv.get("id"), "room": "", "qty": round(sq["net_m2"], 3), "unit": "m2",
+                "props": {"Thickness": sq["thickness_mm"], "VoidArea": round(sq["void_m2"], 3),
+                          "Volume": round(sq["vol_beton_m3"], 3)},
+            })
 
     return out
 
@@ -257,6 +287,38 @@ def charges(spec: Spec) -> List[Dict]:
                            room=fur["room"], source_kind="furniture", source_id=fur["id"],
                            note=f"{fur.get('name', fur['id'])} ({fur.get('model_code', '-')})",
                            waste=0.0, unit=unit))
+
+    # 9. tangga & pelat lantai (multi-lantai)
+    for st in spec.stairs:
+        try:
+            g = compute_stair(st, spec.levels)
+        except StairError:
+            continue
+        out.append(_charge(spec, st.get("boq_item") or "AHSP-BETON-STR", g["vol_beton_m3"],
+                           level=g["to_level"], source_kind="stair", source_id=st["id"],
+                           note=f"tangga {st['id']} {g['from_level']}->{g['to_level']} "
+                                f"({g['n_risers']} tanjakan x {g['riser_mm']:.0f} mm, "
+                                f"run {g['run_mm'] / 1000:.2f} m)",
+                           waste=0.0))
+        out.append(_charge(spec, st.get("bekisting_item") or "AHSP-BEKI-STR", g["bekisting_m2"],
+                           level=g["to_level"], source_kind="stair_formwork",
+                           source_id=st["id"],
+                           note=f"bekisting tangga {st['id']} (soffit miring + riser)",
+                           waste=0.0))
+
+    for lv in spec.levels:
+        sq = slab_quantities(lv, spec.rooms)
+        if sq["thickness_mm"] <= 0 or sq["net_m2"] <= 0:
+            continue
+        lid = lv.get("id")
+        out.append(_charge(spec, "AHSP-BETON-STR", sq["vol_beton_m3"],
+                           level=lid, source_kind="slab", source_id=f"SLB-{lid}",
+                           note=f"pelat {lid} {sq['net_m2']:.2f} m2 x {sq['thickness_mm']:.0f} mm"
+                                + (f" (void {sq['void_m2']:.2f} m2)" if sq["has_void"] else ""),
+                           waste=0.0))
+        out.append(_charge(spec, "AHSP-BEKI-STR", sq["bekisting_m2"],
+                           level=lid, source_kind="slab_formwork", source_id=f"SLB-{lid}",
+                           note=f"bekisting pelat {lid}", waste=0.0))
 
     return out
 

@@ -40,6 +40,10 @@
     {
       "code": "H",
       "name": "Pekerjaan Kelistrikan & Pencahayaan"
+    },
+    {
+      "code": "I",
+      "name": "Pekerjaan Struktur — Tangga & Pelat (multi-lantai)"
     }
   ],
   "labor": [
@@ -290,6 +294,12 @@
       "name": "Meja makan + 4 kursi (pengadaan)",
       "unit": "unit",
       "price": 8500000
+    },
+    {
+      "code": "M35",
+      "name": "Beton siap pakai K-250 (tangga & pelat)",
+      "unit": "m3",
+      "price": 950000
     }
   ],
   "work_items": [
@@ -964,6 +974,58 @@
         {
           "ref": "M34",
           "coef": 1
+        }
+      ]
+    },
+    {
+      "code": "AHSP-BETON-STR",
+      "group": "I",
+      "name": "Beton struktural tangga & pelat lantai (readymix K-250 + pasang)",
+      "unit": "m3",
+      "ahsp_ref": "AHSP-BETON-K250 (struktur)",
+      "markup_pct": 10,
+      "components": [
+        {
+          "ref": "M35",
+          "coef": 1.0
+        },
+        {
+          "ref": "L02",
+          "coef": 0.8
+        },
+        {
+          "ref": "L01",
+          "coef": 1.6
+        },
+        {
+          "ref": "L07",
+          "coef": 0.08
+        }
+      ]
+    },
+    {
+      "code": "AHSP-BEKI-STR",
+      "group": "I",
+      "name": "Bekisting tangga & pelat lantai (pasang + bongkar)",
+      "unit": "m2",
+      "ahsp_ref": "AHSP-BEKISTING-PLAT (struktur)",
+      "markup_pct": 10,
+      "components": [
+        {
+          "ref": "M19",
+          "coef": 0.11
+        },
+        {
+          "ref": "L03",
+          "coef": 0.3
+        },
+        {
+          "ref": "L01",
+          "coef": 0.25
+        },
+        {
+          "ref": "L07",
+          "coef": 0.02
         }
       ]
     }

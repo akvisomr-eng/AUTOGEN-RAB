@@ -121,3 +121,21 @@ Yang **sengaja belum** dikerjakan (tetap butuh modul/integrator terpisah):
 Urutan prioritas berikutnya: (a) library komponen `.skp`, (b) editor spec visual di
 aplikasi (form panel GRC, tabel STA jalan, tabel BBS), (c) impor hasil analisis
 struktur, (d) post-processor CNC yang bisa dipilih per merek mesin.
+
+---
+
+## Pembaruan — Editor spec visual (Fase 1.2, SELESAI)
+
+Tab **Editor Spec** di dashboard sekarang menjadi jalan masuk non-teknis ke
+spec interior — tanpa membuka JSON:
+
+| Kemampuan | Bukti |
+|---|---|
+| Muat spec interior dari `spec/` atau mulai dari template valid | `GET /api/spec`, `GET /api/spec/template` (`core/spec_editor.py`) |
+| Form: proyek & kebijakan biaya, finishing, ruang (+polygon), dinding, bukaan, furnitur; tambah/hapus baris | tab "Editor Spec" di `app/static/index.html` |
+| Validasi server = `Spec.validate()` CLI dengan semua kartu harga digabung | `POST /api/spec/validate`, 7 tes di `tests/test_spec_editor.py` |
+| Simpan hanya ke dalam `spec/` (`spec/projects/<slug>.json` atau timpa berkas asal); spec tidak valid tidak pernah ditulis | `POST /api/spec/save` (422/409), traversal & `spec/rates/` ditolak |
+| Dari spec tersimpan langsung jadi proyek & RAB terhitung | tombol "Buat proyek & hitung RAB" → `POST /api/projects` + `/api/run` |
+
+Sisa Fase 1 yang belum: library komponen `.skp`, tangga/pelat multi-lantai
+penuh, dan skin finishing per ruang di SketchUp.

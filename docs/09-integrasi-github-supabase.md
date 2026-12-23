@@ -71,7 +71,7 @@ python tools\sync_supabase.py
 Skrip bersifat *replace-per-project*: item RAB proyek lama dihapus lalu
 diisi ulang dari summary terbaru, harga/AHSP di-upsert per `(ratebook_id, code)`,
 dan setiap run tercatat di `sync_log`. Tes payload (tanpa jaringan) ada di
-`python/tests/test_supabase_sync.py` (8 tes; total suite 121 tes).
+`python/tests/test_supabase_sync.py` (8 tes; total suite 128 tes).
 
 ## Keamanan — baca ini
 

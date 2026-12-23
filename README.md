@@ -34,7 +34,7 @@ jadi tidak mungkin angka RAB berbeda dengan gambar atau dengan CLI.
 
 ```
 $ cd python && python3 -m pytest tests -q
-121 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase
+128 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase + 7 editor spec
 
 $ ./tools/make_all.sh
 ... 8 tahap: validate → build → pytest → ruby mock → modules → RAB 5 proyek
@@ -62,7 +62,7 @@ SELESAI
 | Roundtrip DXF → spec | 8/8 dinding, 7/7 ruang, 7 pintu + **8 jendela dari label teks**, akurasi luas 98,9 %, skor keyakinan **1,00** |
 | Roundtrip raster → spec | 8/8 dinding, 7/7 ruang, akurasi 95 %, skor 0,95 |
 | Ekstensi SketchUp (mock) | 8/8 dinding, 15/15 bukaan, 16/16 furnitur, 60 elemen IFC, 7 scene — semua lulus |
-| Aplikasi web | dashboard 6 tab (modul, RAB detail, integrasi & audit, berkas, denah→3D, **model 3D interaktif 360°**) + 16 endpoint API — diuji otomatis |
+| Aplikasi web | dashboard 7 tab (modul, RAB detail, integrasi & audit, berkas, denah→3D, **model 3D interaktif 360°**, **editor spec visual**) + 24 endpoint API — diuji otomatis |
 | Integrasi | 8 tautan turunan lintas modul pada `demo-rumah-santoso`, tiap tautan membawa kuantitas + tingkat keyakinan (tinggi/sedang/asumsi) |
 | **Model 3D interaktif** | viewer canvas tanpa dependensi: orbit 360°, zoom, pan, 6 preset kamera (isometrik/atas/depan/samping/mata manusia 1,6 m/struktur), figur manusia 1,7 m, 9 lapisan on-off; **12 footplat + 29 kolom + 8 sloof + 8 ring balok + 522 garis pembesian + 56 alat MEP + 66 jalur** dalam satu model |
 | **Denah → 3D** | DXF 8 dinding/7 ruang → 7 pintu (celah dinding) + 8 jendela (label `OPW-xx`) + 17 furnitur standar → **model 3D 48 solid / 514 permukaan**; `.rb` valid (`ruby -c`) dan **berjalan di mock SketchUp** (54 grup, layer AUTOGEN-*); `.dae` COLLADA terparse (54 geometry = 54 node, meter, Z_UP); raster terkalibrasi 7 ruang, luas −7,8 % vs vektor (dilaporkan) |
@@ -110,6 +110,33 @@ lengkap dengan layer, material, label ruang, dan 3 scene kamera.
 
 DWG: perlu konverter ODA (gratis) atau *Save As → DXF* dari CAD. Kalau belum ada,
 sistem menolak dengan penjelasan — bukan menebak.
+
+### 2.1c Editor Spec visual (tab baru di dashboard)
+
+Untuk yang tidak mau menyentuh JSON (roadmap Fase 1.2):
+
+1. Buka tab **Editor Spec** → **Muat spec** (daftar dari `spec/`, hanya spec
+   interior) atau **Baru dari template** (rumah 6×4,5 m yang sudah valid).
+2. Ubah lewat form: nama/klien/lokasi proyek & kebijakan biaya, kartu
+   finishing (nama, kode BOQ, waste), ruang (nama, fungsi, finishing lantai/
+   dinding/skirting/plafon, polygon `x,y; x,y; …` dalam mm), dinding
+   (level, tipe, tebal, tinggi, koordinat A/B), bukaan (jenis, dinding,
+   offset/lebar/tinggi/ambang), dan furnitur (nama, ruang, satuan ukur, BOQ,
+   dimensi). Baris bisa ditambah/dihapus.
+3. **Periksa spec (validasi)** — server menjalankan `Spec.validate()` yang
+   sama dengan CLI (semua kartu harga digabung): finishing tak dikenal,
+   bukaan melewati dinding, ID ganda, furnitur tanpa ruang, dst. ditolak
+   dengan daftar kesalahan yang menunjuk penyebabnya.
+4. **Simpan spec** — berkas baru masuk ke `spec/projects/<nama>.json`, atau
+   **Timpa berkas asal** untuk spec yang dimuat. Editor hanya boleh menulis
+   di dalam `spec/` (tidak ke `spec/rates/`/`spec/schema/`), dan spec yang
+   belum valid tidak pernah ditulis. Tombol **Buat proyek & hitung RAB**
+   kemudian membuat manifest proyek interior dari berkas itu dan langsung
+   menghitungnya di dashboard.
+
+Batasan v1 (sengaja): posisi/rotasi furnitur bawaan dipertahankan dari spec
+asal (belum bisa digeser), daftar level tidak diedit dari form, dan kode
+finishing baru tetap ditambahkan lewat JSON.
 
 ### 2.2 RAB multi-disiplin dari terminal
 
@@ -191,7 +218,7 @@ interior-autogen/
 │  ├─ app/     server.py (REST, stdlib) + static/index.html (dashboard)
 │  └─ *.py     pipeline interior v0.1 (spec, boq, dxf_out, xlsx_out, ingest_*)
 ├─ sketchup/   ekstensi SketchUp 2022 (Ruby) + mock test
-├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase (121 tes)
+├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase + editor spec (128 tes)
 ├─ tools/      make_all.sh (8 tahap), build_rbz.rb
 ├─ hasil/      HASIL PERMANEN: rab/*.xlsx · gambar/*.dxf & *.nc · 3d/*.rb/.dae/.obj/.svg · .rbz
 ├─ out/        hasil kerja (sementara, boleh dibersihkan)

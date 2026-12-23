@@ -621,6 +621,29 @@
           <p class="hint" style="margin-top:8px">Posisi/rotasi furnitur bawaan dipertahankan dari spec asal (belum bisa digeser di editor ini).</p>
         </div>
 
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Tangga (multi-lantai) <span style="flex:1"></span>
+            <button class="btn ghost" id="edAddStair" style="width:auto;padding:6px 12px;font-size:12px">+ Tambah tangga</button></h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th style="width:62px">ID</th><th>Level asal</th><th>Level tujuan</th>
+              <th style="width:74px">Awal x</th><th style="width:74px">Awal y</th><th style="width:74px">Arah °</th>
+              <th style="width:80px">Lebar</th><th style="width:84px">Tanjakan target</th><th style="width:76px">Tread</th>
+              <th>Kode beton</th><th>Bekisting</th><th style="width:40px"></th></tr></thead>
+            <tbody id="edStairBody"></tbody>
+          </table></div>
+          <p class="hint" style="margin-top:8px">Satu tangga lurus per baris (mm, derajat dari +X). Jumlah tanjakan dihitung server dari beda elevasi kedua level; jejak tangga harus masuk ke <span class="mono">slab_void</span> pelat level tujuan.</p>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Pelat lantai per level</h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th style="width:150px">Level</th><th style="width:130px">Tebal pelat (mm)</th>
+              <th style="min-width:240px">Void pelat — polygon (mm) — x,y; x,y; …</th></tr></thead>
+            <tbody id="edSlabBody"></tbody>
+          </table></div>
+          <p class="hint" style="margin-top:8px">Tebal 0 = tanpa pelat struktur di level itu. Tanpa polygon pelat eksplisit, luas pelat = jumlah luas ruang di levelnya, dikurangi void.</p>
+        </div>
+
         <div class="card card-pad">
           <h4>Periksa, simpan, lalu hitung</h4>
           <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end">
@@ -1639,6 +1662,28 @@ function renderEditor() {
       <td><button class="btn ghost ed-del" title="Hapus furnitur">✕</button></td></tr>`
   ).join("") || `<tr><td colspan="9" class="empty">Tidak ada furnitur.</td></tr>`;
 
+  $("#edStairBody").innerHTML = (sp.stairs || []).map(st => {
+    const s0 = st.start || [0, 0];
+    return `<tr data-id="${esc(st.id)}"><td><b>${esc(st.id)}</b></td>
+      <td><select class="f-from">${edOpts(levelIds, st.from_level)}</select></td>
+      <td><select class="f-to">${edOpts(levelIds, st.to_level)}</select></td>
+      <td><input class="f-sx" type="number" value="${esc(s0[0] ?? 0)}"></td>
+      <td><input class="f-sy" type="number" value="${esc(s0[1] ?? 0)}"></td>
+      <td><input class="f-bearing" type="number" step="5" value="${esc(st.bearing_deg ?? 0)}"></td>
+      <td><input class="f-width" type="number" step="50" value="${esc(st.width_mm ?? 900)}"></td>
+      <td><input class="f-riser" type="number" step="5" value="${esc(st.riser_mm ?? 170)}"></td>
+      <td><input class="f-tread" type="number" step="10" value="${esc(st.tread_mm ?? 250)}"></td>
+      <td><input class="f-boq" value="${esc(st.boq_item || "AHSP-BETON-STR")}"></td>
+      <td><input class="f-beki" value="${esc(st.bekisting_item || "AHSP-BEKI-STR")}"></td>
+      <td><button class="btn ghost ed-del" title="Hapus tangga">✕</button></td></tr>`;
+  }).join("") || `<tr><td colspan="12" class="empty">Tidak ada tangga. Tambah tangga bila spec punya lebih dari satu lantai.</td></tr>`;
+
+  $("#edSlabBody").innerHTML = (sp.levels || []).map(lv => `
+      <tr data-id="${esc(lv.id)}"><td><b>${esc(lv.id)}</b> ${esc(lv.name || "")}</td>
+      <td><input class="f-slabt" type="number" step="10" min="0" value="${esc(lv.slab_thickness_mm ?? 0)}"></td>
+      <td><input class="f-void" value="${esc(edPolyText(lv.slab_void))}" placeholder="kosong = tanpa void"></td></tr>`
+  ).join("") || `<tr><td colspan="3" class="empty">Tidak ada level.</td></tr>`;
+
   $("#edForm").hidden = false;
   if (!$("#edSaveAs").value) $("#edSaveAs").value = edSlug(meta.name);
   edHeaderState();
@@ -1721,6 +1766,31 @@ function collectEditorSpec() {
     const dims = rowVal(tr, ".f-dims").split(/[,\s]+/).map(Number);
     if (dims.length === 3 && dims.every(Number.isFinite)) f.dims = dims;
     return f;
+  });
+
+  base.stairs = $$("#edStairBody tr[data-id]").map(tr => {
+    const st = { ...edById(base.stairs, tr.dataset.id) };
+    st.id = tr.dataset.id;
+    st.from_level = rowVal(tr, ".f-from");
+    st.to_level = rowVal(tr, ".f-to");
+    st.start = [parseFloat(rowVal(tr, ".f-sx")) || 0, parseFloat(rowVal(tr, ".f-sy")) || 0];
+    st.bearing_deg = parseFloat(rowVal(tr, ".f-bearing")) || 0;
+    st.width_mm = parseFloat(rowVal(tr, ".f-width")) || 0;
+    st.riser_mm = parseFloat(rowVal(tr, ".f-riser")) || 170;
+    st.tread_mm = parseFloat(rowVal(tr, ".f-tread")) || 250;
+    st.boq_item = rowVal(tr, ".f-boq").trim();
+    st.bekisting_item = rowVal(tr, ".f-beki").trim();
+    return st;
+  });
+
+  base.levels = (base.levels || []).map(lv => {
+    const tr = $(`#edSlabBody tr[data-id="${lv.id}"]`);
+    if (!tr) return lv;
+    const t = parseFloat(rowVal(tr, ".f-slabt")) || 0;
+    if (t > 0) lv.slab_thickness_mm = t; else delete lv.slab_thickness_mm;
+    const vd = edParsePoly(rowVal(tr, ".f-void"));
+    if (vd.length >= 3) lv.slab_void = vd; else delete lv.slab_void;
+    return lv;
   });
 
   return base;
@@ -1867,6 +1937,27 @@ function edAddRow(kind) {
       <td><button class="btn ghost ed-del" title="Hapus furnitur">✕</button></td>`;
     $("#edFurBody").appendChild(tr);
   }
+  else if (kind === "stairs") {
+    let mx = 0;
+    (sp.stairs || []).forEach(s => { const m = String(s.id).match(/(\d+)$/); if (m) mx = Math.max(mx, parseInt(m[1], 10)); });
+    const id = "TG-" + String(mx + 1).padStart(2, "0");
+    const lvIds = (sp.levels || []).map(l => l.id);
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.innerHTML = `<td><b>${esc(id)}</b></td>
+      <td><select class="f-from">${edOpts(lvIds, lvIds[0])}</select></td>
+      <td><select class="f-to">${edOpts(lvIds, lvIds[1] || lvIds[0])}</select></td>
+      <td><input class="f-sx" type="number" value="500"></td>
+      <td><input class="f-sy" type="number" value="850"></td>
+      <td><input class="f-bearing" type="number" step="5" value="0"></td>
+      <td><input class="f-width" type="number" step="50" value="900"></td>
+      <td><input class="f-riser" type="number" step="5" value="170"></td>
+      <td><input class="f-tread" type="number" step="10" value="250"></td>
+      <td><input class="f-boq" value="AHSP-BETON-STR"></td>
+      <td><input class="f-beki" value="AHSP-BEKI-STR"></td>
+      <td><button class="btn ghost ed-del" title="Hapus tangga">✕</button></td>`;
+    $("#edStairBody").appendChild(tr);
+  }
   edMarkDirty(true);
 }
 
@@ -1877,6 +1968,7 @@ function bindEditor() {
   $("#edAddWall").onclick = () => edAddRow("walls");
   $("#edAddOpening").onclick = () => edAddRow("openings");
   $("#edAddFur").onclick = () => edAddRow("furniture");
+  $("#edAddStair").onclick = () => edAddRow("stairs");
   $("#edValidateBtn").onclick = async () => {
     try { await edValidate(); }
     catch (e) { $("#edResult").innerHTML = `<div class="note bad"><b>Validasi gagal</b>${esc(e.message)}</div>`; }

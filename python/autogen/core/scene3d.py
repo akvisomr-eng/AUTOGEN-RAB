@@ -36,6 +36,8 @@ import os
 from dataclasses import dataclass, field
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
+from .stairs import StairError, compute_stair
+
 Point2 = Tuple[float, float]
 Point3 = Tuple[float, float, float]
 Poly = List[Point3]
@@ -53,6 +55,7 @@ C_WINDOW = (134, 197, 232)
 C_ROOF = (170, 76, 58)
 C_FURN = (128, 104, 74)
 C_SLAB = (170, 170, 170)
+C_STAIR = (146, 146, 156)
 
 FLOOR_COLOR_BY_FUNCTION = {
     "bathroom": C_FLOOR_WET, "kitchen": C_FLOOR_WET, "laundry": C_FLOOR_WET,
@@ -125,6 +128,34 @@ def _prism(poly: Sequence[Point2], z0: float, z1: float) -> List[Poly]:
         j = (i + 1) % n
         faces.append([base[i], base[j], top[j], top[i]])
     return faces
+
+
+def _slab_faces(outer: Sequence[Point2], void: Sequence[Point2],
+                z0: float, z1: float) -> List[Poly]:
+    """Faces pelat: prisma poligon luar; bila void persegi sumbu di dalamnya,
+    pelat digambar sebagai bingkai (4 strip atas/bawah + sisi luar/dalam)."""
+    if void and len(outer) == 4 and len(void) == 4:
+        ox = [p[0] for p in outer]; oy = [p[1] for p in outer]
+        ix = [p[0] for p in void]; iy = [p[1] for p in void]
+        ox0, ox1, oy0, oy1 = min(ox), max(ox), min(oy), max(oy)
+        ix0, ix1, iy0, iy1 = min(ix), max(ix), min(iy), max(iy)
+        if ox0 < ix0 and ix1 < ox1 and oy0 < iy0 and iy1 < oy1:
+            def quad(pts, z):
+                return [(x, y, z) for x, y in pts]
+            strips = [
+                [(ox0, oy0), (ox1, oy0), (ix1, iy0), (ix0, iy0)],   # bawah void
+                [(ix0, iy1), (ix1, iy1), (ox1, oy1), (ox0, oy1)],   # atas void
+                [(ox0, iy0), (ix0, iy0), (ix0, iy1), (ox0, iy1)],   # kiri
+                [(ix1, iy0), (ox1, iy0), (ox1, iy1), (ix1, iy1)],   # kanan
+            ]
+            faces = []
+            for s in strips:
+                faces.append(quad(s, z1))
+                faces.append(quad(s[::-1], z0))
+            faces += _prism(outer, z0, z1)[2:]
+            faces += [f[::-1] for f in _prism(void, z0, z1)[2:]]
+            return faces
+    return _prism(outer, z0, z1)
 
 
 def _unit(a: Point2, b: Point2) -> Point2:
@@ -322,8 +353,9 @@ def build_scene(spec: Dict, opts: Optional[Dict] = None) -> Scene:
             fn = str(room.get("function", "") or "")
             color = FLOOR_COLOR_BY_FUNCTION.get(fn, C_FLOOR)
             pts = [(float(p[0]), float(p[1])) for p in poly]
+            fthick = 20.0 if float(lv.get("slab_thickness_mm", 0) or 0) > 0 else slab
             scene.add(Solid("floor", room.get("id", "R"), "IfcCovering",
-                            color, _prism(pts, z0 - slab, z0),
+                            color, _prism(pts, z0 - fthick, z0),
                             meta={"level": lid, "room": room.get("id"),
                                   "function": fn, "area_m2": _area_m2(pts)}))
             if o.get("labels"):
@@ -331,6 +363,31 @@ def build_scene(spec: Dict, opts: Optional[Dict] = None) -> Scene:
                 scene.labels.append({"text": room.get("name") or room.get("id", "R"),
                                      "x": cx, "y": cy, "z": z0 + 100.0,
                                      "kind": "room"})
+
+        # ---------------------------------------------------------- pelat ---
+        slab_t = float(lv.get("slab_thickness_mm", 0) or 0)
+        if slab_t > 0:
+            sp_raw = lv.get("slab_polygon") or []
+            if len(sp_raw) >= 3:
+                outer = [(float(q[0]), float(q[1])) for q in sp_raw]
+            else:
+                lpts = [(float(q[0]), float(q[1])) for r in rooms
+                        if r.get("level", lid) == lid
+                        for q in (r.get("polygon") or []) if len(q) >= 2]
+                if lpts:
+                    xs = [q[0] for q in lpts]; ys = [q[1] for q in lpts]
+                    outer = [(min(xs), min(ys)), (max(xs), min(ys)),
+                             (max(xs), max(ys)), (min(xs), max(ys))]
+                else:
+                    outer = []
+            if len(outer) >= 3:
+                void_raw = lv.get("slab_void") or []
+                void = ([(float(q[0]), float(q[1])) for q in void_raw]
+                        if len(void_raw) >= 3 else [])
+                scene.add(Solid("slab", f"Pelat {lid}", "IfcSlab", C_SLAB,
+                                _slab_faces(outer, void, z0 - slab_t, z0),
+                                meta={"level": lid, "thickness_mm": slab_t,
+                                      "has_void": bool(void)}))
 
         # ---------------------------------------------------------- plafon --
         if o.get("ceiling"):
@@ -369,6 +426,22 @@ def build_scene(spec: Dict, opts: Optional[Dict] = None) -> Scene:
     # ------------------------------------------------------------- atap ------
     if o.get("roof") and walls:
         scene.solids += _roof_solids(walls, rooms, levels, o, scene)
+
+    # ------------------------------------------------------------ tangga -----
+    for st in spec.get("stairs") or []:
+        try:
+            g = compute_stair(st, levels)
+        except StairError as exc:
+            scene.warnings.append(str(exc))
+            continue
+        for step in g["steps"]:
+            cs = step["corners"]
+            scene.add(Solid("stair", f"{g['id']} anak {step['index']}",
+                            "IfcStairFlight", C_STAIR,
+                            _box_from_base(cs[0], cs[1], cs[2], cs[3],
+                                           step["z_base_mm"], step["z_top_mm"]),
+                            meta={"level": g["from_level"], "stair": g["id"],
+                                  "step": step["index"]}))
 
     scene.stats = _stats(scene)
     return scene
@@ -454,6 +527,8 @@ def _stats(scene: Scene) -> Dict[str, float]:
         "doors": byk.get("door", 0),
         "windows": byk.get("window", 0),
         "furniture": byk.get("furniture", 0),
+        "stairs": byk.get("stair", 0),
+        "slabs": byk.get("slab", 0),
         "roofs": byk.get("roof", 0),
         "faces": sum(len(s.faces) for s in scene.solids),
         "vertices": sum(len(f) for s in scene.solids for f in s.faces),

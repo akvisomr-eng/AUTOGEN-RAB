@@ -34,9 +34,9 @@ def test_rab_item_rows_88_dan_terpetakan():
 
 def test_ratebook_rows_lengkap():
     prices, templates, comps = sync.ratebook_rows(ROOT)
-    assert len(prices) == 224
-    assert len(templates) == 117
-    assert sum(len(v) for v in comps.values()) == 511
+    assert len(prices) == 225
+    assert len(templates) == 119
+    assert sum(len(v) for v in comps.values()) == 519
     assert {p["category"] for p in prices} == {"Bahan", "Upah"}
     # setiap komponen AHSP punya coef positif
     assert all(c["coef"] and c["coef"] > 0 for lst in comps.values() for c in lst)
@@ -54,7 +54,7 @@ def test_dry_run_459_item_6_proyek():
     d = sync.dry_run(ROOT)
     assert len(d["projects"]) == 6
     assert d["rab_items"] == 459
-    assert d["price_library"] == 224
+    assert d["price_library"] == 225
     assert d["modules_catalog"] == 10
     assert d["model3d_stats"]["footing"] == 12
     assert d["model3d_stats"]["rebar_lines"] == 522

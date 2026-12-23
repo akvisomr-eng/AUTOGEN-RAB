@@ -139,3 +139,24 @@ spec interior — tanpa membuka JSON:
 
 Sisa Fase 1 yang belum: library komponen `.skp`, tangga/pelat multi-lantai
 penuh, dan skin finishing per ruang di SketchUp.
+
+---
+
+## Pembaruan — Multi-lantai penuh (Fase 1.1, SELESAI)
+
+| Kemampuan | Bukti |
+|---|---|
+| Tangga parametrik: beda elevasi level \u2192 jumlah tanjakan aktual, run, jejak, volume pelat miring + segitiga anak tangga, bekisting | `core/stairs.py` (`compute_stair`), TG-01 demo: 20 \u00d7 166 mm, run 4,75 m |
+| Pelat lantai per level (`slab_thickness_mm`, `slab_polygon`/`slab_void`), luas bersih dari ruang level, volume & bekisting | `slab_quantities()`, BOQ grup I `AHSP-BETON-STR`/`AHSP-BEKI-STR` (kartu interior + material M35) |
+| Cek benturan void: jejak tangga di luar `slab_void` pelat atas ditolak validator; void hilang = peringatan | `Spec.validate()` bagian tangga+pelat |
+| Model 3D: anak tangga sebagai solid `IfcStairFlight`, pelat `IfcSlab` ber-void digambar sebagai bingkai; layer viewer "Kolom & balok" memuat tangga | `scene3d.build_scene`, `viewer3d.js` |
+| Demo dua lantai end-to-end (validasi \u2192 BOQ \u2192 pipeline 35 item \u2192 model 3D) | `spec/projects/demo-rumah-dua-lantai.json`, `tests/test_multilantai.py` (9 tes) |
+| Editor Spec bisa mengedit tangga & pelat per level | tab Editor Spec: kartu Tangga + Pelat |
+
+Catatan sinkronisasi: kartu harga kini berisi 225 resource / 119 AHSP /
+519 komponen (sebelumnya 224/117/511). Angka di landing & `docs/09`
+tetap angka database Supabase sampai `tools/sync_supabase.py` dijalankan
+ulang dengan kunci publishable.
+
+Sisa Fase 1 yang belum: library komponen `.skp`, tangga di ekstensi
+SketchUp Ruby (`ComponentLib`), dan skin finishing per ruang.

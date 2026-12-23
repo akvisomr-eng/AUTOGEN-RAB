@@ -69,6 +69,7 @@ DEFAULT_OPTS = {
     "roof_slope_deg": 30.0,
     "roof_overhang_mm": 600.0,
     "furniture": True,
+    "wall_skin": False,            # skin finishing per ruang (opt-in)
     "slab_mm": 120.0,              # tebal plat lantai di bawah z=0
     "door_leaf": True,
     "window_glass": True,
@@ -227,6 +228,120 @@ def _opening_boxes(wall: Dict, op: Dict, z0: float, h: float,
     return faces
 
 
+_FINISH_PALETTE = [(233, 229, 219), (214, 205, 190), (176, 196, 188),
+                   (203, 183, 160), (188, 198, 214), (222, 200, 178)]
+
+
+def _finish_color(code: str, finish_name: str = "") -> Tuple[int, int, int]:
+    """Warna representatif per kode finishing (untuk skin dinding)."""
+    s = (str(code) + " " + str(finish_name)).upper()
+    if "TIL" in s or "KERAMIK DINDING" in s:
+        return (94, 168, 178)
+    if "PNL" in s or "WPC" in s or "PANEL" in s:
+        return (154, 108, 72)
+    if "CAT" in s:
+        return (233, 229, 219)
+    idx = sum(ord(c) for c in str(code)) % len(_FINISH_PALETTE)
+    return _FINISH_PALETTE[idx]
+
+
+def _skin_pieces(pts: Sequence[Point2], room: Dict, openings: Sequence[Dict],
+                 walls_by_id: Dict, ceil_h: float) -> List[Dict]:
+    """Potongan skin finishing satu ruang: {corners, z0, z1, finish}.
+
+    Skin mengikuti tepi polygon ruang (sisi dalam dinding), dipotong pada
+    bentang bukaan ruang itu dan dipecah per pita finishing (termasuk
+    wall_finish_lower). Basisnya persis geometri BOQ (room_wall_bands),
+    jadi warna per pita cocok dengan item RAB dindingnya.
+    """
+    H = float(ceil_h)
+    if H <= 0 or len(pts) < 3:
+        return []
+    lower = room.get("wall_finish_lower") or {}
+    bands = []
+    if lower.get("finish"):
+        hlow = min(float(lower.get("height", 0) or 0), H)
+        if hlow > 0:
+            bands.append((0.0, hlow, lower["finish"]))
+        if H - hlow > 1 and room.get("wall_finish"):
+            bands.append((hlow, H, room["wall_finish"]))
+    elif room.get("wall_finish"):
+        bands.append((0.0, H, room["wall_finish"]))
+    if not bands:
+        return []
+
+    cx, cy = _centroid(pts)
+    my_openings = [o for o in openings if o.get("room") == room.get("id")]
+    out: List[Dict] = []
+    n = len(pts)
+    for i in range(n):
+        p1, p2 = pts[i], pts[(i + 1) % n]
+        dx, dy = p2[0] - p1[0], p2[1] - p1[1]
+        L = math.hypot(dx, dy)
+        if L < 50:
+            continue
+        u = (dx / L, dy / L)
+        nin = (-u[1], u[0])
+        mid = ((p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2)
+        if (cx - mid[0]) * nin[0] + (cy - mid[1]) * nin[1] < 0:
+            nin = (-nin[0], -nin[1])
+
+        cuts = []          # (t0, t1, z0, z1) sepanjang tepi ini
+        for op in my_openings:
+            wall = walls_by_id.get(op.get("wall", ""))
+            if not wall or not wall.get("a") or not wall.get("b"):
+                continue
+            a = (float(wall["a"][0]), float(wall["a"][1]))
+            wu = _unit(a, (float(wall["b"][0]), float(wall["b"][1])))
+            if abs(wu[0] * u[0] + wu[1] * u[1]) < 0.999:
+                continue
+            s0 = float(op.get("offset", 0) or 0)
+            s1 = s0 + float(op.get("width", 0) or 0)
+            pa = (a[0] + wu[0] * s0, a[1] + wu[1] * s0)
+            pb = (a[0] + wu[0] * s1, a[1] + wu[1] * s1)
+            ta = (pa[0] - p1[0]) * u[0] + (pa[1] - p1[1]) * u[1]
+            tb = (pb[0] - p1[0]) * u[0] + (pb[1] - p1[1]) * u[1]
+            # garis dinding harus dekat dengan tepi ruang (selisih setebal
+            # setengah dinding) — parallel tapi jauh berarti dinding lain
+            perp = abs((pa[0] - p1[0]) * nin[0] + (pa[1] - p1[1]) * nin[1])
+            if perp > 1000:
+                continue
+            lo, hi = max(0.0, min(ta, tb)), min(L, max(ta, tb))
+            if hi - lo < 1:
+                continue
+            sill = float(op.get("sill", 0) or 0)
+            cuts.append((lo, hi, sill, sill + float(op.get("height", 0) or 0)))
+
+        bps = sorted({0.0, L} | {c[0] for c in cuts} | {c[1] for c in cuts})
+        for j in range(len(bps) - 1):
+            t0, t1 = bps[j], bps[j + 1]
+            if t1 - t0 < 1:
+                continue
+            tm = (t0 + t1) / 2
+            zranges = [(0.0, H)]
+            for (c0, c1, cz0, cz1) in cuts:
+                if c0 - 0.5 <= tm <= c1 + 0.5:
+                    nxt = []
+                    for (rz0, rz1) in zranges:
+                        if cz0 > rz0:
+                            nxt.append((rz0, min(cz0, rz1)))
+                        if cz1 < rz1:
+                            nxt.append((max(cz1, rz0), rz1))
+                    zranges = [(a, b) for a, b in nxt if b - a > 1]
+                    break
+            corners = [(p1[0] + u[0] * t0 + nin[0] * 2, p1[1] + u[1] * t0 + nin[1] * 2),
+                       (p1[0] + u[0] * t1 + nin[0] * 2, p1[1] + u[1] * t1 + nin[1] * 2),
+                       (p1[0] + u[0] * t1 + nin[0] * 14, p1[1] + u[1] * t1 + nin[1] * 14),
+                       (p1[0] + u[0] * t0 + nin[0] * 14, p1[1] + u[1] * t0 + nin[1] * 14)]
+            for (rz0, rz1) in zranges:
+                for (bz0, bz1, fcode) in bands:
+                    iz0, iz1 = max(rz0, bz0), min(rz1, bz1)
+                    if iz1 - iz0 > 1:
+                        out.append({"corners": corners, "z0": iz0, "z1": iz1,
+                                    "finish": fcode})
+    return out
+
+
 def build_scene(spec: Dict, opts: Optional[Dict] = None) -> Scene:
     """Bangun adegan 3D dari spec (dict). Aman untuk spec draft hasil ingest."""
     o = {**DEFAULT_OPTS, **(opts or {})}
@@ -247,6 +362,8 @@ def build_scene(spec: Dict, opts: Optional[Dict] = None) -> Scene:
     op_by_wall: Dict[str, List[Dict]] = {}
     for op in openings:
         op_by_wall.setdefault(op.get("wall", ""), []).append(op)
+    walls_by_id = {w.get("id"): w for w in walls}
+    finishes = spec.get("finishes") or {}
 
     for lv in levels:
         lid = lv.get("id", "L1")
@@ -363,6 +480,18 @@ def build_scene(spec: Dict, opts: Optional[Dict] = None) -> Scene:
                 scene.labels.append({"text": room.get("name") or room.get("id", "R"),
                                      "x": cx, "y": cy, "z": z0 + 100.0,
                                      "kind": "room"})
+            if o.get("wall_skin"):
+                ceil_h = float((room.get("ceiling") or {}).get("height", lh - 400) or lh - 400)
+                for piece in _skin_pieces(pts, room, openings, walls_by_id, ceil_h):
+                    fcode = piece["finish"]
+                    fname = (finishes.get(fcode) or {}).get("name", "")
+                    scene.add(Solid(
+                        "wall_skin", f"Skin {room.get('id', 'R')} {fcode}",
+                        "IfcCovering", _finish_color(fcode, fname),
+                        _box_from_base(*piece["corners"],
+                                       z0 + piece["z0"], z0 + piece["z1"]),
+                        meta={"level": lid, "room": room.get("id"),
+                              "finish": fcode}))
 
         # ---------------------------------------------------------- pelat ---
         slab_t = float(lv.get("slab_thickness_mm", 0) or 0)
@@ -528,6 +657,7 @@ def _stats(scene: Scene) -> Dict[str, float]:
         "windows": byk.get("window", 0),
         "furniture": byk.get("furniture", 0),
         "stairs": byk.get("stair", 0),
+        "wall_skins": byk.get("wall_skin", 0),
         "slabs": byk.get("slab", 0),
         "roofs": byk.get("roof", 0),
         "faces": sum(len(s.faces) for s in scene.solids),

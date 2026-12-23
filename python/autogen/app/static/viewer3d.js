@@ -21,7 +21,7 @@
 
   // kelompok layer -> daftar jenis (kind) benda/garis
   const LAYER_KINDS = {
-    arsitektur: ["wall", "floor", "ceiling"],
+    arsitektur: ["wall", "floor", "ceiling", "wall_skin"],
     bukaan: ["door", "window"],
     furnitur: ["furniture"],
     atap: ["roof"],

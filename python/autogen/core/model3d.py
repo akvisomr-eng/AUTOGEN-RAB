@@ -117,6 +117,7 @@ def build_model(spec: Dict, *, struktur_spec: Optional[Dict] = None,
         "labels": opts.get("labels", True),
         "door_leaf": opts.get("door_leaf", True),
         "window_glass": opts.get("window_glass", True),
+        "wall_skin": opts.get("wall_skin", False),
     }
     if arch_opts["furniture"] and not spec.get("furniture"):
         from .denah import auto_furniture

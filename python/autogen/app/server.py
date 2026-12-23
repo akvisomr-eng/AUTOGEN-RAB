@@ -386,6 +386,7 @@ class Handler(BaseHTTPRequestHandler):
             "door_leaf": bool(body.get("door_leaf", True)),
             "window_glass": bool(body.get("window_glass", True)),
             "labels": bool(body.get("labels", True)),
+            "wall_skin": bool(body.get("wall_skin", False)),
             "roof_slope_deg": float(body.get("roof_slope_deg") or 30),
             "roof_overhang_mm": float(body.get("roof_overhang_mm") or 600),
             "slab_mm": float(body.get("slab_mm") or 120),
@@ -446,6 +447,7 @@ class Handler(BaseHTTPRequestHandler):
             "labels": flag("labels", True),
             "door_leaf": flag("door_leaf", True),
             "window_glass": flag("window_glass", True),
+            "wall_skin": flag("wall_skin", False),
         }
 
     def _specs_of_project(self, slug: str) -> Dict:
@@ -489,7 +491,7 @@ class Handler(BaseHTTPRequestHandler):
         opts = self._opt_flags({k: (query.get(k) or [None])[0] for k in
                                 ("roof", "ceiling", "furniture", "structure", "rebar",
                                  "mep", "electrical", "plumbing", "piping", "humans",
-                                 "labels", "door_leaf", "window_glass")})
+                                 "labels", "door_leaf", "window_glass", "wall_skin")})
         built = model3d.build_model(spec, struktur_spec=specs["struktur"],
                                     piping_spec=specs["piping"], opts=opts)
         model = built["model"]

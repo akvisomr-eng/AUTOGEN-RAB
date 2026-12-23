@@ -212,6 +212,13 @@ class Handler(BaseHTTPRequestHandler):
                                    "room_functions": list(_dn.ROOM_FUNCTIONS)})
             if path == "/api/specs":
                 return self._json({"ok": True, "specs": available_specs()})
+            if path == "/api/spec/template":
+                from ..core import spec_editor as _ed
+                return self._json({"ok": True, "room_functions": list(_ed.ROOM_FUNCTIONS),
+                                   "spec": _ed.template_spec(
+                                       name=(query.get("name") or ["Proyek Baru"])[0])})
+            if path == "/api/spec":
+                return self._editor_load(query)
             if path.startswith("/api/projects/"):
                 slug = path[len("/api/projects/"):].strip("/")
                 return self._project_detail(slug)
@@ -257,6 +264,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._create_project(body)
             if path == "/api/policy":
                 return self._update_policy(body)
+            if path == "/api/spec/validate":
+                return self._editor_validate(body)
+            if path == "/api/spec/save":
+                return self._editor_save(body)
             if path == "/api/denah/ingest":
                 return self._denah_ingest(body)
             if path == "/api/denah/3d":
@@ -554,6 +565,53 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"ok": True, "filename": os.path.basename(src),
                            "data_b64": b64, "note": note,
                            "path": os.path.relpath(src, repo_root())})
+
+    # ------------------------------------------------- editor spec visual --
+    def _editor_load(self, query: Dict):
+        from ..core import spec_editor as ed
+        rel = (query.get("path") or [""])[0]
+        try:
+            data = ed.load_data(repo_root(), rel)
+        except ed.SpecEditorError as exc:
+            code = 404 if "tidak ditemukan" in str(exc.errors) else 400
+            return self._json({"ok": False, "error": "; ".join(exc.errors),
+                               "errors": exc.errors}, code)
+        return self._json({"ok": True, "path": rel.replace("\\", "/"), "spec": data})
+
+    def _editor_validate(self, body: Dict):
+        from ..core import spec_editor as ed
+        spec = body.get("spec")
+        if not isinstance(spec, dict):
+            return self._error(400, "'spec' wajib diisi (objek JSON).")
+        rep = ed.validate_data(spec, repo_root())
+        return self._json({"ok": True, **rep})
+
+    def _editor_save(self, body: Dict):
+        from ..core import spec_editor as ed
+        spec = body.get("spec")
+        if not isinstance(spec, dict):
+            return self._error(400, "'spec' wajib diisi (objek JSON).")
+        rep = ed.validate_data(spec, repo_root())
+        if not rep["valid"]:
+            return self._json({"ok": False,
+                               "error": "Spec belum valid — perbaiki daftar kesalahan lalu simpan lagi.",
+                               "errors": rep["errors"], "warnings": rep["warnings"]}, 422)
+        path = str(body.get("path") or "")
+        save_as = str(body.get("save_as") or body.get("slug") or "")
+        if save_as and not path:
+            rel = f"spec/projects/{_slugify(save_as)}.json"
+        elif path:
+            rel = path
+        else:
+            return self._error(400, "Tentukan tujuan simpan: 'path' atau 'save_as'.")
+        try:
+            res = ed.save_data(spec, repo_root(), rel,
+                               overwrite=bool(body.get("overwrite")))
+        except ed.SpecEditorError as exc:
+            code = 409 if "sudah ada" in str(exc.errors) else 400
+            return self._json({"ok": False, "error": "; ".join(exc.errors),
+                               "errors": exc.errors}, code)
+        return self._json({"ok": True, **res})
 
     def _project_detail(self, slug: str):
         manifest = os.path.join(projects_dir(), slug, "project.json")

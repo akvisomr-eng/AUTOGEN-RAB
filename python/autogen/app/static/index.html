@@ -339,6 +339,7 @@
       <button class="tab" role="tab" data-tab="files" aria-selected="false">Berkas Keluaran <i id="tabN4">0</i></button>
       <button class="tab" role="tab" data-tab="denah" aria-selected="false">Denah → 3D <i id="tabN5">✨</i></button>
       <button class="tab" role="tab" data-tab="model3d" aria-selected="false">Model 3D Interaktif <i id="tabN6">360°</i></button>
+      <button class="tab" role="tab" data-tab="spec" aria-selected="false">Editor Spec <i id="tabN7">✎</i></button>
     </nav>
 
     <section id="tab-dash">
@@ -531,6 +532,113 @@
       </div>
     </section>
 
+    <section id="tab-spec" hidden>
+      <div id="edNotes"></div>
+      <div class="card card-pad" style="margin-bottom:14px">
+        <h4>Editor Spec Visual — tanpa mengedit JSON</h4>
+        <p class="hint">Muat spec interior yang ada (atau mulai dari template), ubah ruang,
+          dinding, bukaan, furnitur, dan finishing lewat form, periksa dengan validator yang
+          sama seperti CLI, lalu simpan. Berkas hasil simpan hanya boleh di dalam
+          <span class="mono">spec/</span>; spec yang belum valid tidak akan ditulis.</p>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+          <div class="field" style="min-width:280px;flex:1">
+            <label>Spec untuk diedit</label>
+            <select id="edPath"><option value="">Buka tab ini untuk memuat daftar spec…</option></select>
+          </div>
+          <button class="btn" id="edLoadBtn" style="width:auto;padding:10px 16px">Muat spec</button>
+          <button class="btn ghost" id="edNewBtn" style="width:auto;padding:10px 16px">Baru dari template</button>
+          <span class="hint" id="edDirty"></span>
+        </div>
+        <div class="hint" id="edCurrent" style="margin-top:8px">Belum ada spec dimuat.</div>
+      </div>
+
+      <div id="edForm" hidden>
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Proyek &amp; kebijakan biaya</h4>
+          <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+            <div class="field"><label>Nama proyek</label><input id="edName" type="text"></div>
+            <div class="field"><label>Klien</label><input id="edClient" type="text"></div>
+            <div class="field"><label>Lokasi</label><input id="edLocation" type="text"></div>
+            <div class="field"><label>Tanggal</label><input id="edDate" type="date"></div>
+            <div class="field"><label>Overhead %</label><input id="edPolOverhead" type="number" step="0.5"></div>
+            <div class="field"><label>Kontingensi %</label><input id="edPolCont" type="number" step="0.5"></div>
+            <div class="field"><label>PPN %</label><input id="edPolPpn" type="number" step="0.5"></div>
+            <div class="field"><label>Pembulatan (Rp)</label><input id="edPolRound" type="number" step="1000"></div>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Kartu finishing spec ini</h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th>Kode</th><th>Nama finishing</th><th>Kode BOQ</th><th>Sat.</th><th style="width:90px">Waste %</th></tr></thead>
+            <tbody id="edFinBody"></tbody>
+          </table></div>
+          <p class="hint" style="margin-top:8px">Kode finishing tidak bisa diganti di sini karena ruang merujuk kepadanya. Tambah kode baru tetap lewat JSON/card harga.</p>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Ruang <span style="flex:1"></span>
+            <button class="btn ghost" id="edAddRoom" style="width:auto;padding:6px 12px;font-size:12px">+ Tambah ruang</button></h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th style="width:52px">ID</th><th>Nama</th><th style="width:128px">Fungsi</th>
+              <th>Lantai</th><th>Dinding</th><th>Skirting</th><th>Plafon &amp; tinggi</th>
+              <th style="min-width:210px">Polygon (mm) — x,y; x,y; …</th><th style="width:40px"></th></tr></thead>
+            <tbody id="edRoomBody"></tbody>
+          </table></div>
+          <p class="hint" style="margin-top:8px">Polygon adalah centerline lantai per ruang (mm). Luas ruang dihitung server saat validasi.</p>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Dinding <span style="flex:1"></span>
+            <button class="btn ghost" id="edAddWall" style="width:auto;padding:6px 12px;font-size:12px">+ Tambah dinding</button></h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th style="width:52px">ID</th><th>Level</th><th>Tipe</th><th style="width:80px">Tebal mm</th>
+              <th style="width:80px">Tinggi mm</th><th>Ax</th><th>Ay</th><th>Bx</th><th>By</th><th style="width:40px"></th></tr></thead>
+            <tbody id="edWallBody"></tbody>
+          </table></div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Bukaan (pintu &amp; jendela) <span style="flex:1"></span>
+            <button class="btn ghost" id="edAddOpening" style="width:auto;padding:6px 12px;font-size:12px">+ Tambah bukaan</button></h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th style="width:62px">ID</th><th>Jenis</th><th>Tipe</th><th>Dinding</th><th>Ruang</th>
+              <th style="width:78px">Offset</th><th style="width:78px">Lebar</th><th style="width:78px">Tinggi</th>
+              <th style="width:78px">Ambang</th><th>Kode BOQ</th><th style="width:40px"></th></tr></thead>
+            <tbody id="edOpBody"></tbody>
+          </table></div>
+          <p class="hint" style="margin-top:8px">Offset diukur dari titik A dindingnya (centerline) — validator menolak bukaan yang melewati panjang/tinggi dinding.</p>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:14px">
+          <h4>Furnitur <span style="flex:1"></span>
+            <button class="btn ghost" id="edAddFur" style="width:auto;padding:6px 12px;font-size:12px">+ Tambah furnitur</button></h4>
+          <div class="tablewrap"><table class="roomtable">
+            <thead><tr><th style="width:62px">ID</th><th>Nama</th><th>Ruang</th><th>Tipe</th><th>Sat. ukur</th>
+              <th>Kode BOQ</th><th>Finishing</th><th style="min-width:150px">Dimensi P,L,T (mm)</th><th style="width:40px"></th></tr></thead>
+            <tbody id="edFurBody"></tbody>
+          </table></div>
+          <p class="hint" style="margin-top:8px">Posisi/rotasi furnitur bawaan dipertahankan dari spec asal (belum bisa digeser di editor ini).</p>
+        </div>
+
+        <div class="card card-pad">
+          <h4>Periksa, simpan, lalu hitung</h4>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:flex-end">
+            <button class="btn ghost" id="edValidateBtn" style="width:auto;padding:10px 16px">Periksa spec (validasi)</button>
+            <button class="btn ghost" id="edOverwriteBtn" style="width:auto;padding:10px 16px" hidden>Timpa berkas asal</button>
+            <div class="field" style="min-width:220px;flex:1">
+              <label>Simpan sebagai (nama berkas di spec/projects/)</label>
+              <input id="edSaveAs" type="text" placeholder="mis. rumah-baru">
+            </div>
+            <label class="tg"><input type="checkbox" id="edSaveOverwrite"> timpa bila ada</label>
+            <button class="btn" id="edSaveBtn" style="width:auto;padding:10px 16px">Simpan spec</button>
+            <button class="btn ghost" id="edMakeProjectBtn" style="width:auto;padding:10px 16px" disabled>Buat proyek &amp; hitung RAB</button>
+          </div>
+          <div id="edResult" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-files" hidden>
       <div class="card card-pad" style="margin-bottom:14px" id="xlsxCard"></div>
       <div class="filelist" id="fileList"><div class="empty">Belum ada berkas.</div></div>
@@ -556,7 +664,8 @@ const S = {
   projects: [], modules: [], run: null, tab: "dash",
   sel: null, running: false,
   filter: { q: "", mod: "", group: "" },
-  denah: { ingest: null, draft: null, model: null, step: 1, busy: false, lastFile: null }
+  denah: { ingest: null, draft: null, model: null, step: 1, busy: false, lastFile: null },
+  editor: { spec: null, path: null, dirty: false, ready: false }
 };
 const ROOM_FN = ["unknown", "living", "bedroom", "kitchen", "bathroom", "laundry",
                  "office", "service", "corridor", "dining", "storage"];
@@ -1388,18 +1497,443 @@ async function openDraftInViewer() {
 window.openDraftInViewer = openDraftInViewer;
 
 /* -------------------------------- tabs ------------------------------- */
+/* ============================ EDITOR SPEC =============================== */
+const ED = S.editor;
+const edNote = (html) => { $("#edNotes").innerHTML = html; };
+const numVal = (id, dflt = 0) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : dflt; };
+const rowVal = (tr, sel) => { const el = tr.querySelector(sel); return el ? el.value : ""; };
+function edMarkDirty(v = true) {
+  ED.dirty = v;
+  $("#edDirty").textContent = v ? "• ada perubahan belum disimpan" : "";
+  const b = $("#edMakeProjectBtn");
+  if (b) b.disabled = !(ED.path && !v);
+}
+function edSlug(s) {
+  return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "spec-baru";
+}
+function edById(list, id) { return (list || []).find(x => x.id === id) || {}; }
+function edNextId(prefix, ids) {
+  let mx = 0;
+  (ids || []).forEach(id => {
+    const m = String(id).match(new RegExp("^" + prefix + "0*(\\d+)$"));
+    if (m) mx = Math.max(mx, parseInt(m[1], 10));
+  });
+  return prefix + String(mx + 1).padStart(2, "0");
+}
+function edPolyText(poly) {
+  return (poly || []).map(p => `${Math.round(p[0])},${Math.round(p[1])}`).join("; ");
+}
+function edParsePoly(text) {
+  return String(text || "").split(";").map(s => s.trim()).filter(Boolean).map(s => {
+    const parts = s.split(/[,\s]+/).map(Number);
+    return [parts[0] || 0, parts[1] || 0];
+  });
+}
+function edOpts(list, sel, withEmpty) {
+  const o = (withEmpty ? `<option value="">—</option>` : "") +
+    list.map(v => `<option value="${esc(v)}"${String(v) === String(sel == null ? "" : sel) ? " selected" : ""}>${esc(v)}</option>`).join("");
+  return o;
+}
+function edHeaderState() {
+  $("#edCurrent").innerHTML = ED.spec
+    ? (ED.path ? `Sedang mengedit: <span class="mono">${esc(ED.path)}</span>`
+               : `Template baru — belum disimpan ke berkas mana pun.`)
+    : "Belum ada spec dimuat.";
+  $("#edOverwriteBtn").hidden = !ED.path;
+  edMarkDirty(ED.dirty);
+}
+
+async function refreshSpecsList(prefer) {
+  try {
+    const r = await api("/api/specs");
+    let list = (r.specs || []).filter(s => s.kind === "interior");
+    if (!list.length) list = r.specs || [];
+    $("#edPath").innerHTML = list.length
+      ? list.map(s => `<option value="${esc(s.path)}">${esc(s.name)} — ${esc(s.path)}</option>`).join("")
+      : `<option value="">Tidak ada spec interior di spec/</option>`;
+    if (prefer) $("#edPath").value = prefer;
+  } catch (e) {
+    edNote(`<div class="note bad"><b>Daftar spec gagal dimuat</b>${esc(e.message)}</div>`);
+  }
+  ED.ready = true;
+}
+
+function renderEditor() {
+  const sp = ED.spec;
+  if (!sp) return;
+  const meta = sp.meta || {}, pol = sp.cost_policy || {};
+  $("#edName").value = meta.name || "";
+  $("#edClient").value = meta.client || "";
+  $("#edLocation").value = meta.location || "";
+  $("#edDate").value = (meta.date || "").slice(0, 10);
+  $("#edPolOverhead").value = pol.overhead_pct ?? 8;
+  $("#edPolCont").value = pol.contingency_pct ?? 5;
+  $("#edPolPpn").value = pol.ppn_pct ?? 11;
+  $("#edPolRound").value = pol.rounding ?? 1000;
+
+  const finCodes = Object.keys(sp.finishes || {});
+  $("#edFinBody").innerHTML = finCodes.map(code => {
+    const f = sp.finishes[code] || {};
+    return `<tr data-code="${esc(code)}"><td><b>${esc(code)}</b></td>
+      <td><input class="f-name" value="${esc(f.name || "")}"></td>
+      <td><input class="f-boq" value="${esc(f.boq_item || "")}"></td>
+      <td>${esc(f.unit || "")}</td>
+      <td><input class="f-waste" type="number" step="0.5" value="${esc(f.waste_pct ?? 0)}"></td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="empty">Tidak ada finishing.</td></tr>`;
+
+  const levelIds = (sp.levels || []).map(l => l.id);
+  const roomIds = (sp.rooms || []).map(r => r.id);
+  const wallIds = (sp.walls || []).map(w => w.id);
+
+  $("#edRoomBody").innerHTML = (sp.rooms || []).map(r => {
+    const c = r.ceiling || {};
+    return `<tr data-id="${esc(r.id)}"><td><b>${esc(r.id)}</b></td>
+      <td><input class="f-name" value="${esc(r.name || "")}"></td>
+      <td><select class="f-function">${edOpts(ROOM_FN, r.function || "unknown")}</select></td>
+      <td><select class="f-floor">${edOpts(finCodes, r.floor_finish, true)}</select></td>
+      <td><select class="f-wall">${edOpts(finCodes, r.wall_finish, true)}</select></td>
+      <td><select class="f-skirt">${edOpts(finCodes, r.skirting_finish, true)}</select></td>
+      <td><select class="f-ceilfin">${edOpts(finCodes, c.finish, true)}</select>
+          <input class="f-ceilh" type="number" step="50" style="width:74px" value="${esc(c.height ?? "")}" title="Tinggi plafon (mm)"></td>
+      <td><input class="f-poly" value="${esc(edPolyText(r.polygon))}"></td>
+      <td><button class="btn ghost ed-del" title="Hapus ruang">✕</button></td></tr>`;
+  }).join("") || `<tr><td colspan="9" class="empty">Tidak ada ruang.</td></tr>`;
+
+  $("#edWallBody").innerHTML = (sp.walls || []).map(w => {
+    const a = w.a || [0, 0], b = w.b || [0, 0];
+    return `<tr data-id="${esc(w.id)}"><td><b>${esc(w.id)}</b></td>
+      <td><select class="f-level">${edOpts(levelIds, w.level)}</select></td>
+      <td><select class="f-type">${edOpts(["exterior", "interior"], w.type || "interior")}</select></td>
+      <td><input class="f-thick" type="number" step="10" value="${esc(w.thickness ?? 100)}"></td>
+      <td><input class="f-height" type="number" step="50" value="${esc(w.height ?? 3200)}"></td>
+      <td><input class="f-ax" type="number" value="${esc(a[0] ?? 0)}"></td>
+      <td><input class="f-ay" type="number" value="${esc(a[1] ?? 0)}"></td>
+      <td><input class="f-bx" type="number" value="${esc(b[0] ?? 0)}"></td>
+      <td><input class="f-by" type="number" value="${esc(b[1] ?? 0)}"></td>
+      <td><button class="btn ghost ed-del" title="Hapus dinding">✕</button></td></tr>`;
+  }).join("") || `<tr><td colspan="10" class="empty">Tidak ada dinding.</td></tr>`;
+
+  $("#edOpBody").innerHTML = (sp.openings || []).map(o => `
+      <tr data-id="${esc(o.id)}"><td><b>${esc(o.id)}</b></td>
+      <td><select class="f-kind">${edOpts(["door", "window"], o.kind || "door")}</select></td>
+      <td><input class="f-type" value="${esc(o.type || "")}"></td>
+      <td><select class="f-wall">${edOpts(wallIds, o.wall)}</select></td>
+      <td><select class="f-room">${edOpts(roomIds, o.room, true)}</select></td>
+      <td><input class="f-offset" type="number" step="50" value="${esc(o.offset ?? 0)}"></td>
+      <td><input class="f-width" type="number" step="50" value="${esc(o.width ?? 0)}"></td>
+      <td><input class="f-height" type="number" step="50" value="${esc(o.height ?? 0)}"></td>
+      <td><input class="f-sill" type="number" step="50" value="${esc(o.sill ?? 0)}"></td>
+      <td><input class="f-boq" value="${esc(o.boq_item || "")}"></td>
+      <td><button class="btn ghost ed-del" title="Hapus bukaan">✕</button></td></tr>`
+  ).join("") || `<tr><td colspan="11" class="empty">Tidak ada bukaan.</td></tr>`;
+
+  $("#edFurBody").innerHTML = (sp.furniture || []).map(f => `
+      <tr data-id="${esc(f.id)}"><td><b>${esc(f.id)}</b></td>
+      <td><input class="f-name" value="${esc(f.name || "")}"></td>
+      <td><select class="f-room">${edOpts(roomIds, f.room)}</select></td>
+      <td><input class="f-type" value="${esc(f.type || "")}"></td>
+      <td><select class="f-measure">${edOpts(["m1", "m2", "m2_front", "unit", "m3"], f.measure || "unit")}</select></td>
+      <td><input class="f-boq" value="${esc(f.boq_item || "")}"></td>
+      <td><input class="f-finish" value="${esc(f.finish || "")}"></td>
+      <td><input class="f-dims" value="${esc((f.dims || []).join(","))}"></td>
+      <td><button class="btn ghost ed-del" title="Hapus furnitur">✕</button></td></tr>`
+  ).join("") || `<tr><td colspan="9" class="empty">Tidak ada furnitur.</td></tr>`;
+
+  $("#edForm").hidden = false;
+  if (!$("#edSaveAs").value) $("#edSaveAs").value = edSlug(meta.name);
+  edHeaderState();
+}
+
+function collectEditorSpec() {
+  const base = JSON.parse(JSON.stringify(ED.spec || {}));
+  base.meta = { ...(base.meta || {}),
+    name: $("#edName").value.trim(), client: $("#edClient").value.trim(),
+    location: $("#edLocation").value.trim(), date: $("#edDate").value };
+  base.cost_policy = {
+    overhead_pct: numVal("#edPolOverhead", 8), contingency_pct: numVal("#edPolCont", 5),
+    ppn_pct: numVal("#edPolPpn", 11), rounding: numVal("#edPolRound", 1000) };
+
+  base.finishes = base.finishes || {};
+  $$("#edFinBody tr[data-code]").forEach(tr => {
+    const code = tr.dataset.code, f = { ...(base.finishes[code] || {}) };
+    f.name = rowVal(tr, ".f-name").trim();
+    f.boq_item = rowVal(tr, ".f-boq").trim();
+    f.waste_pct = parseFloat(rowVal(tr, ".f-waste")) || 0;
+    base.finishes[code] = f;
+  });
+
+  const setOpt = (obj, key, v) => { if (v) obj[key] = v; else delete obj[key]; };
+  base.rooms = $$("#edRoomBody tr[data-id]").map(tr => {
+    const r = { ...edById(base.rooms, tr.dataset.id) };
+    r.id = tr.dataset.id;
+    r.name = rowVal(tr, ".f-name").trim();
+    r.function = rowVal(tr, ".f-function") || "unknown";
+    if (!r.level && (base.levels || [])[0]) r.level = base.levels[0].id;
+    setOpt(r, "floor_finish", rowVal(tr, ".f-floor"));
+    setOpt(r, "wall_finish", rowVal(tr, ".f-wall"));
+    setOpt(r, "skirting_finish", rowVal(tr, ".f-skirt"));
+    const ceil = { ...(r.ceiling || {}) };
+    setOpt(ceil, "finish", rowVal(tr, ".f-ceilfin"));
+    const ch = parseFloat(rowVal(tr, ".f-ceilh"));
+    if (Number.isFinite(ch)) ceil.height = ch;
+    r.ceiling = ceil;
+    r.polygon = edParsePoly(rowVal(tr, ".f-poly"));
+    return r;
+  });
+
+  base.walls = $$("#edWallBody tr[data-id]").map(tr => {
+    const w = { ...edById(base.walls, tr.dataset.id) };
+    w.id = tr.dataset.id;
+    w.level = rowVal(tr, ".f-level");
+    w.type = rowVal(tr, ".f-type") || "interior";
+    w.thickness = parseFloat(rowVal(tr, ".f-thick")) || 0;
+    w.height = parseFloat(rowVal(tr, ".f-height")) || 0;
+    w.a = [parseFloat(rowVal(tr, ".f-ax")) || 0, parseFloat(rowVal(tr, ".f-ay")) || 0];
+    w.b = [parseFloat(rowVal(tr, ".f-bx")) || 0, parseFloat(rowVal(tr, ".f-by")) || 0];
+    return w;
+  });
+
+  base.openings = $$("#edOpBody tr[data-id]").map(tr => {
+    const o = { ...edById(base.openings, tr.dataset.id) };
+    o.id = tr.dataset.id;
+    o.kind = rowVal(tr, ".f-kind") || "door";
+    o.type = rowVal(tr, ".f-type").trim();
+    o.wall = rowVal(tr, ".f-wall");
+    setOpt(o, "room", rowVal(tr, ".f-room"));
+    o.offset = parseFloat(rowVal(tr, ".f-offset")) || 0;
+    o.width = parseFloat(rowVal(tr, ".f-width")) || 0;
+    o.height = parseFloat(rowVal(tr, ".f-height")) || 0;
+    o.sill = parseFloat(rowVal(tr, ".f-sill")) || 0;
+    o.boq_item = rowVal(tr, ".f-boq").trim();
+    if (!o.level) o.level = (edById(base.walls, o.wall).level) || (base.levels || [])[0]?.id;
+    return o;
+  });
+
+  base.furniture = $$("#edFurBody tr[data-id]").map(tr => {
+    const f = { ...edById(base.furniture, tr.dataset.id) };
+    f.id = tr.dataset.id;
+    f.name = rowVal(tr, ".f-name").trim();
+    f.room = rowVal(tr, ".f-room");
+    f.type = rowVal(tr, ".f-type").trim();
+    f.measure = rowVal(tr, ".f-measure") || "unit";
+    f.boq_item = rowVal(tr, ".f-boq").trim();
+    f.finish = rowVal(tr, ".f-finish").trim();
+    const dims = rowVal(tr, ".f-dims").split(/[,\s]+/).map(Number);
+    if (dims.length === 3 && dims.every(Number.isFinite)) f.dims = dims;
+    return f;
+  });
+
+  return base;
+}
+
+function edReportHtml(rep) {
+  const s = rep.summary || {};
+  if (rep.valid) {
+    return `<div class="note ok"><b>Spec valid</b> — ${s.rooms ?? "–"} ruang · ${s.walls ?? "–"} dinding · ` +
+      `${s.openings ?? "–"} bukaan · ${s.furniture ?? "–"} furnitur · luas lantai ${num(s.area_m2)} m²` +
+      ((rep.warnings || []).length
+        ? `<br><span class="hint" style="color:var(--warn)">Peringatan:<br>${rep.warnings.map(esc).join("<br>")}</span>` : "") +
+      `</div>`;
+  }
+  return `<div class="note bad"><b>Spec belum valid (${(rep.errors || []).length} kesalahan)</b><br>` +
+    (rep.errors || []).map(esc).join("<br>") + `</div>`;
+}
+
+async function edValidate() {
+  const rep = await api("/api/spec/validate", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ spec: collectEditorSpec() }) });
+  $("#edResult").innerHTML = edReportHtml(rep);
+  return rep;
+}
+
+async function edSave(payload, label) {
+  const rep = await edValidate();
+  if (!rep.valid) return false;
+  try {
+    const res = await api("/api/spec/save", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ spec: collectEditorSpec(), ...payload }) });
+    ED.spec = collectEditorSpec();
+    ED.path = res.path;
+    edMarkDirty(false);
+    edHeaderState();
+    await refreshSpecsList(res.path);
+    $("#edResult").innerHTML =
+      `<div class="note ok"><b>Tersimpan:</b> <span class="mono">${esc(res.path)}</span> (${esc(label)})</div>` +
+      $("#edResult").innerHTML;
+    return true;
+  } catch (e) {
+    $("#edResult").innerHTML = `<div class="note bad"><b>Gagal menyimpan</b>${esc(e.message)}</div>`;
+    return false;
+  }
+}
+
+async function edLoad() {
+  const path = $("#edPath").value;
+  if (!path) { edNote(`<div class="note bad"><b>Belum ada spec dipilih</b>Pilih spec dulu, atau mulai dari template.</div>`); return; }
+  if (ED.dirty && !confirm("Perubahan yang belum disimpan akan hilang. Muat spec lain?")) return;
+  try {
+    const r = await api("/api/spec?path=" + encodeURIComponent(path));
+    ED.spec = r.spec; ED.path = r.path; ED.dirty = false;
+    $("#edSaveAs").value = "";
+    renderEditor();
+    edNote("");
+    await edValidate();
+  } catch (e) {
+    edNote(`<div class="note bad"><b>Spec tidak bisa dimuat</b>${esc(e.message)}</div>`);
+  }
+}
+
+async function edNew() {
+  if (ED.dirty && !confirm("Perubahan yang belum disimpan akan hilang. Mulai dari template?")) return;
+  try {
+    const r = await api("/api/spec/template");
+    ED.spec = r.spec; ED.path = null; ED.dirty = false;
+    $("#edSaveAs").value = "";
+    renderEditor();
+    edNote("");
+    $("#edResult").innerHTML = "";
+  } catch (e) {
+    edNote(`<div class="note bad"><b>Template tidak tersedia</b>${esc(e.message)}</div>`);
+  }
+}
+
+function edAddRow(kind) {
+  const sp = ED.spec || {};
+  const finCodes = Object.keys(sp.finishes || {});
+  if (kind === "rooms") {
+    const id = edNextId("R", (sp.rooms || []).map(r => r.id));
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.innerHTML = `<td><b>${esc(id)}</b></td>
+      <td><input class="f-name" value="Ruang Baru"></td>
+      <td><select class="f-function">${edOpts(ROOM_FN, "living")}</select></td>
+      <td><select class="f-floor">${edOpts(finCodes, finCodes[0], true)}</select></td>
+      <td><select class="f-wall">${edOpts(finCodes, finCodes.find(c => c.includes("CAT")) || finCodes[0], true)}</select></td>
+      <td><select class="f-skirt">${edOpts(finCodes, "", true)}</select></td>
+      <td><select class="f-ceilfin">${edOpts(finCodes, "", true)}</select>
+          <input class="f-ceilh" type="number" step="50" style="width:74px" value="2800" title="Tinggi plafon (mm)"></td>
+      <td><input class="f-poly" value="100,100; 2100,100; 2100,1600; 100,1600"></td>
+      <td><button class="btn ghost ed-del" title="Hapus ruang">✕</button></td>`;
+    $("#edRoomBody").appendChild(tr);
+  } else if (kind === "walls") {
+    const id = edNextId("W", (sp.walls || []).map(w => w.id));
+    const lv = (sp.levels || [])[0]?.id || "L1";
+    const cs = (sp.walls || []).flatMap(w => [w.a, w.b]).filter(Boolean);
+    const mx = cs.length ? Math.max(...cs.map(c => c[0] || 0)) : 0;
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.innerHTML = `<td><b>${esc(id)}</b></td>
+      <td><select class="f-level">${edOpts((sp.levels || []).map(l => l.id), lv)}</select></td>
+      <td><select class="f-type">${edOpts(["exterior", "interior"], "interior")}</select></td>
+      <td><input class="f-thick" type="number" step="10" value="100"></td>
+      <td><input class="f-height" type="number" step="50" value="3200"></td>
+      <td><input class="f-ax" type="number" value="${mx}"></td><td><input class="f-ay" type="number" value="0"></td>
+      <td><input class="f-bx" type="number" value="${mx + 2000}"></td><td><input class="f-by" type="number" value="0"></td>
+      <td><button class="btn ghost ed-del" title="Hapus dinding">✕</button></td>`;
+    $("#edWallBody").appendChild(tr);
+  } else if (kind === "openings") {
+    const id = edNextId("OPD", (sp.openings || []).map(o => o.id));
+    const wallIds = (sp.walls || []).map(w => w.id);
+    const roomIds = (sp.rooms || []).map(r => r.id);
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.innerHTML = `<td><b>${esc(id)}</b></td>
+      <td><select class="f-kind">${edOpts(["door", "window"], "door")}</select></td>
+      <td><input class="f-type" value="pintu_interior"></td>
+      <td><select class="f-wall">${edOpts(wallIds, wallIds[0])}</select></td>
+      <td><select class="f-room">${edOpts(roomIds, roomIds[0], true)}</select></td>
+      <td><input class="f-offset" type="number" step="50" value="500"></td>
+      <td><input class="f-width" type="number" step="50" value="800"></td>
+      <td><input class="f-height" type="number" step="50" value="2100"></td>
+      <td><input class="f-sill" type="number" step="50" value="0"></td>
+      <td><input class="f-boq" value="AHSP-DR-PNL"></td>
+      <td><button class="btn ghost ed-del" title="Hapus bukaan">✕</button></td>`;
+    $("#edOpBody").appendChild(tr);
+  } else if (kind === "furniture") {
+    const id = edNextId("FUR", (sp.furniture || []).map(f => f.id));
+    const roomIds = (sp.rooms || []).map(r => r.id);
+    const tr = document.createElement("tr");
+    tr.dataset.id = id;
+    tr.innerHTML = `<td><b>${esc(id)}</b></td>
+      <td><input class="f-name" value="Furnitur Baru"></td>
+      <td><select class="f-room">${edOpts(roomIds, roomIds[0])}</select></td>
+      <td><input class="f-type" value="furniture"></td>
+      <td><select class="f-measure">${edOpts(["m1", "m2", "m2_front", "unit", "m3"], "unit")}</select></td>
+      <td><input class="f-boq" value=""></td>
+      <td><input class="f-finish" value=""></td>
+      <td><input class="f-dims" value="1200,600,750"></td>
+      <td><button class="btn ghost ed-del" title="Hapus furnitur">✕</button></td>`;
+    $("#edFurBody").appendChild(tr);
+  }
+  edMarkDirty(true);
+}
+
+function bindEditor() {
+  $("#edLoadBtn").onclick = edLoad;
+  $("#edNewBtn").onclick = edNew;
+  $("#edAddRoom").onclick = () => edAddRow("rooms");
+  $("#edAddWall").onclick = () => edAddRow("walls");
+  $("#edAddOpening").onclick = () => edAddRow("openings");
+  $("#edAddFur").onclick = () => edAddRow("furniture");
+  $("#edValidateBtn").onclick = async () => {
+    try { await edValidate(); }
+    catch (e) { $("#edResult").innerHTML = `<div class="note bad"><b>Validasi gagal</b>${esc(e.message)}</div>`; }
+  };
+  $("#edSaveBtn").onclick = async () => {
+    const slug = edSlug($("#edSaveAs").value || $("#edName").value);
+    await edSave({ save_as: slug, overwrite: $("#edSaveOverwrite").checked },
+                 "spec/projects/" + slug + ".json");
+  };
+  $("#edOverwriteBtn").onclick = async () => {
+    if (!ED.path) return;
+    if (!confirm("Timpa berkas asal " + ED.path + " dengan perubahan ini?")) return;
+    await edSave({ path: ED.path, overwrite: true }, "berkas asal");
+  };
+  $("#edMakeProjectBtn").onclick = async () => {
+    if (ED.dirty || !ED.path) return;
+    try {
+      const res = await api("/api/projects", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: $("#edName").value.trim() || ED.path,
+          client: $("#edClient").value.trim(), location: $("#edLocation").value.trim(),
+          modules: [{ kind: "interior", spec: ED.path }], overwrite: true,
+          cost_policy: { overhead_pct: numVal("#edPolOverhead", 8),
+            contingency_pct: numVal("#edPolCont", 5), ppn_pct: numVal("#edPolPpn", 11),
+            rounding: numVal("#edPolRound", 1000) } }) });
+      const pj = await api("/api/projects");
+      S.projects = pj.projects || [];
+      renderProjects(); renderPicker();
+      $("#edResult").innerHTML += `<div class="note ok" style="margin-top:8px"><b>Proyek dibuat:</b> ${esc(res.slug)} — membuka dashboard &amp; menghitung RAB…</div>`;
+      selectProject(res.slug, true);
+      switchTab("dash");
+    } catch (e) {
+      $("#edResult").innerHTML = `<div class="note bad"><b>Gagal membuat proyek</b>${esc(e.message)}</div>`;
+    }
+  };
+  $("#tab-spec").addEventListener("input", () => edMarkDirty(true));
+  $("#tab-spec").addEventListener("click", (e) => {
+    const b = e.target.closest(".ed-del");
+    if (b) { b.closest("tr")?.remove(); edMarkDirty(true); }
+  });
+}
+
 function switchTab(name) {
   S.tab = name;
   $$(".tab").forEach(x => x.setAttribute("aria-selected", String(x.dataset.tab === name)));
-  ["dash", "rab", "int", "files", "denah", "model3d"].forEach(k =>
+  ["dash", "rab", "int", "files", "denah", "model3d", "spec"].forEach(k =>
     $("#tab-" + k).hidden = (k !== name));
   if (name === "rab") renderRAB();
   if (name === "model3d") initViewer3D();
+  if (name === "spec" && !ED.ready) refreshSpecsList();
 }
 $$(".tab").forEach(t => t.onclick = () => switchTab(t.dataset.tab));
 
 $("#runBtn").onclick = run;
 bindDenah();
+bindEditor();
 boot();
 </script>
 <script>

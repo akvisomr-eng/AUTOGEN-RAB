@@ -1,7 +1,8 @@
 // Service worker AutoGen RAB (PWA): cache kerangka UI, API selalu jaringan.
-const CACHE = "autogen-rab-v1";
+const CACHE = "autogen-rab-v2";
 const PRECACHE = ["/", "/static/index.html", "/static/icon.svg",
-                  "/static/manifest.webmanifest"];
+                  "/static/icon-192.png", "/static/icon-512.png",
+                  "/static/viewer3d.js", "/static/manifest.webmanifest"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

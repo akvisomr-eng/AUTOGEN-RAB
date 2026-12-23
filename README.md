@@ -34,7 +34,7 @@ jadi tidak mungkin angka RAB berbeda dengan gambar atau dengan CLI.
 
 ```
 $ cd python && python3 -m pytest tests -q
-109 passed in 19,0s          # 36 pipeline + 29 integrasi + 29 denah→3D + 15 model 3D/MEP
+121 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase
 
 $ ./tools/make_all.sh
 ... 8 tahap: validate → build → pytest → ruby mock → modules → RAB 5 proyek
@@ -191,7 +191,7 @@ interior-autogen/
 │  ├─ app/     server.py (REST, stdlib) + static/index.html (dashboard)
 │  └─ *.py     pipeline interior v0.1 (spec, boq, dxf_out, xlsx_out, ingest_*)
 ├─ sketchup/   ekstensi SketchUp 2022 (Ruby) + mock test
-├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase (117 tes)
+├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase (121 tes)
 ├─ tools/      make_all.sh (8 tahap), build_rbz.rb
 ├─ hasil/      HASIL PERMANEN: rab/*.xlsx · gambar/*.dxf & *.nc · 3d/*.rb/.dae/.obj/.svg · .rbz
 ├─ out/        hasil kerja (sementara, boleh dibersihkan)

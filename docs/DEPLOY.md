@@ -51,7 +51,7 @@ memuat aplikasi web dari URL HTTPS. Bangun APK:
 3. Salin APK ke ponsel, izinkan “install dari sumber tidak dikenal”,
    lalu pasang. Syarat: Android 8.0+ (API 26), butuh internet.
 
-APK debug yang sudah jadi tersedia di `hasil/AUTOGEN-RAB-android-debug.apk`.
+APK debug yang sudah jadi tersedia di Google Drive; tautan unduhnya ada di landing GitHub Pages (`index.html` di root repo). Berkas APK sengaja tidak disimpan di `hasil/`; bila tautan mati, bangun ulang dengan Android Studio atau `android-app/build-apk-manual.sh`.
 Untuk Play Store perlu akun developer + signing keystore sendiri.
 
 ### B. PWA (tanpa APK)

@@ -160,3 +160,19 @@ ulang dengan kunci publishable.
 
 Sisa Fase 1 yang belum: library komponen `.skp`, tangga di ekstensi
 SketchUp Ruby (`ComponentLib`), dan skin finishing per ruang.
+
+---
+
+## Pembaruan — Skin finishing per ruang (Fase 1.4, SELESAI di jalur Python)
+
+| Kemampuan | Bukti |
+|---|---|
+| Skin 12 mm di sisi dalam polygon tiap ruang, hanya bila `wall_skin` diaktifkan (default mati, model lama tidak berubah) | `scene3d._skin_pieces`, `stats.wall_skins` |
+| Dipotong pada bentang bukaan ruang itu (proyeksi offset dinding ke tepi polygon); di bawah ambang/di atas kepala tetap terskin | uji titik tengah pintu/jendela kosong, pita bawah-ambang & atas-kepala ada |
+| Dipecah per pita finishing BOQ (`wall_finish` + `wall_finish_lower`) dengan warna per kode finishing | R04: `TIL-3060` sampai 2100 mm, di atasnya `CAT-INT` |
+| Tersedia di viewer 3D (checkbox *Skin finishing*, layer Arsitektur) dan ekspor denah\u21923D (checkbox *Skin finishing per ruang*) | `viewer3d.js`, tab Denah\u21923D & Model 3D |
+
+Catatan: skin mengikuti tepi polygon ruang yang sejajar dinding (toleransi
+sudut); tepi miring bebas tetap terskin penuh tanpa potongan bukaan bila
+bukaannya tidak sejajar. Jalur ekstensi SketchUp Ruby (`builder.rb`) belum
+memakai skin \u2014 gambarnya lewat ekspor `.rb` Python.

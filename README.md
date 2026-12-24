@@ -34,7 +34,7 @@ jadi tidak mungkin angka RAB berbeda dengan gambar atau dengan CLI.
 
 ```
 $ cd python && python3 -m pytest tests -q
-137 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase + 7 editor spec + 9 multi-lantai
+141 passed                      # 16 pipeline + 21 multidisiplin/API + 30 integrasi + 29 denah→3D + 17 model 3D/MEP + 8 Supabase + 7 editor spec + 9 multi-lantai + 4 skin finishing
 
 $ ./tools/make_all.sh
 ... 8 tahap: validate → build → pytest → ruby mock → modules → RAB 5 proyek
@@ -66,6 +66,7 @@ SELESAI
 | Integrasi | 8 tautan turunan lintas modul pada `demo-rumah-santoso`, tiap tautan membawa kuantitas + tingkat keyakinan (tinggi/sedang/asumsi) |
 | **Model 3D interaktif** | viewer canvas tanpa dependensi: orbit 360°, zoom, pan, 6 preset kamera (isometrik/atas/depan/samping/mata manusia 1,6 m/struktur), figur manusia 1,7 m, 9 lapisan on-off; **12 footplat + 29 kolom + 8 sloof + 8 ring balok + 522 garis pembesian + 56 alat MEP + 66 jalur** dalam satu model |
 | **Multi-lantai** | **tangga parametrik** (20 tanjakan × 166 mm, run 4,75 m pada demo) + **pelat lantai dengan void** — validator menolak jejak tangga yang menembus pelat di luar `slab_void`; volume beton & bekisting tangga/pelat masuk BOQ (`AHSP-BETON-STR`/`AHSP-BEKI-STR`, grup I) dan model 3D (anak tangga + pelat ber-void) |
+| **Skin finishing 3D** | lapisan finishing per ruang mengikuti polygon ruang (opt-in `wall_skin`): dipotong pada bentang pintu/jendela, dipecah per pita `wall_finishes`/`wall_finish_lower` sehingga warna dinding per ruang terlihat di viewer & ekspor SketchUp; default mati agar model lama tak berubah |
 | **Denah → 3D** | DXF 8 dinding/7 ruang → 7 pintu (celah dinding) + 8 jendela (label `OPW-xx`) + 17 furnitur standar → **model 3D 48 solid / 514 permukaan**; `.rb` valid (`ruby -c`) dan **berjalan di mock SketchUp** (54 grup, layer AUTOGEN-*); `.dae` COLLADA terparse (54 geometry = 54 node, meter, Z_UP); raster terkalibrasi 7 ruang, luas −7,8 % vs vektor (dilaporkan) |
 
 Ukuran kode: **±9.000 baris Python** (core + 10 modul + aplikasi), 2.341 baris Ruby,
@@ -220,7 +221,7 @@ interior-autogen/
 │  ├─ app/     server.py (REST, stdlib) + static/index.html (dashboard)
 │  └─ *.py     pipeline interior v0.1 (spec, boq, dxf_out, xlsx_out, ingest_*)
 ├─ sketchup/   ekstensi SketchUp 2022 (Ruby) + mock test
-├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase + editor spec + multi-lantai (137 tes)
+├─ tests/      pytest interior + multi-disiplin + integrasi + denah→3D + 3D-MEP + API + Supabase + editor spec + multi-lantai (141 tes)
 ├─ tools/      make_all.sh (8 tahap), build_rbz.rb
 ├─ hasil/      HASIL PERMANEN: rab/*.xlsx · gambar/*.dxf & *.nc · 3d/*.rb/.dae/.obj/.svg · .rbz
 ├─ out/        hasil kerja (sementara, boleh dibersihkan)

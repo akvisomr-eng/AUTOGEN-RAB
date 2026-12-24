@@ -446,6 +446,7 @@
               <label class="tg"><input type="checkbox" id="oDoor" checked> Daun pintu</label>
               <label class="tg"><input type="checkbox" id="oGlass" checked> Kaca jendela</label>
               <label class="tg"><input type="checkbox" id="oLabels" checked> Label ruang</label>
+              <label class="tg"><input type="checkbox" id="oSkin"> Skin finishing per ruang</label>
             </div>
             <p class="hint" style="margin:8px 0 0">Furnitur = massa standar per fungsi ruang
               (kasur, lemari, meja dapur, kloset, mesin cuci) supaya model punya skala —
@@ -501,6 +502,7 @@
             <label class="tg"><input type="checkbox" id="v3Struct" checked> Struktur</label>
             <label class="tg"><input type="checkbox" id="v3Rebar" checked> Pembesian</label>
             <label class="tg"><input type="checkbox" id="v3Mep" checked> MEP</label>
+            <label class="tg"><input type="checkbox" id="v3Skin"> Skin finishing</label>
           </div>
         </div>
       </div>
@@ -1222,6 +1224,7 @@ async function build3d() {
         roof: $("#oRoof").checked, ceiling: $("#oCeiling").checked,
         furniture: $("#oFurn").checked, door_leaf: $("#oDoor").checked,
         window_glass: $("#oGlass").checked, labels: $("#oLabels").checked,
+        wall_skin: $("#oSkin").checked,
         human_verified: true, verified_count: Object.keys(names).length
       })
     });
@@ -1360,6 +1363,7 @@ function v3Opts() {
     roof: $("#v3Roof").checked, ceiling: $("#v3Ceiling").checked,
     furniture: $("#v3Furn").checked, structure: $("#v3Struct").checked,
     rebar: $("#v3Rebar").checked, mep: $("#v3Mep").checked,
+    wall_skin: $("#v3Skin").checked,
     humans: true, labels: true
   };
 }

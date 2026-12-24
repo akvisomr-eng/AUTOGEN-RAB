@@ -1,14 +1,16 @@
 {
  "url": "https://aijsrcgibjevyczcuhea.supabase.co",
+ "synced_at": "2026-12-24",
+ "method": "SQL connector (replika tools/sync_supabase.py): price_library + ahsp_templates di-upsert penuh (225/119), ahsp_components ditambah delta 8 baris template baru (519), modules_catalog + model3d_runs ditulis ulang, sync_log +7 baris. projects/rab_items tidak ditulis ulang karena total DB sudah sama persis dengan ringkasan lokal hasil/rab (459 item).",
  "report": {
   "projects": 6,
   "rab_items": 459,
-  "price_library": 224,
-  "ahsp_templates": 117,
-  "ahsp_components": 511,
+  "price_library": 225,
+  "ahsp_templates": 119,
+  "ahsp_components": 519,
   "modules_catalog": 10,
   "model3d_runs": 1,
-  "sync_log": 7
+  "sync_log": 14
  },
  "dry_run": {
   "projects": [
@@ -20,9 +22,9 @@
    "demo-rumah-santoso"
   ],
   "rab_items": 459,
-  "price_library": 224,
-  "ahsp_templates": 117,
-  "ahsp_components": 511,
+  "price_library": 225,
+  "ahsp_templates": 119,
+  "ahsp_components": 519,
   "modules_catalog": 10,
   "model3d_runs": 1,
   "model3d_stats": {

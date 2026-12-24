@@ -196,3 +196,19 @@ komponen `.skp` biner tetap dibuat manual di SketchUp lalu ditaruh di folder
 library (tes memakai stand-in JSON di folder temporer). Sisa Fase 1 yang
 belum: **template LayOut manual** (item 5) — sekali kerja manual di SketchUp,
 scene untuk viewport-nya sudah selalu dibuat ekstensi (`01-Denah` dst.).
+
+---
+
+## Pembaruan — Clash check ringan (Fase 2.3, SELESAI)
+
+| Kemampuan | Bukti |
+|---|---|
+| `window_blocked`: furnitur menutupi jendela ruangnya bila tingginya melewati ambang (kabinet rendah di bawah ambang tidak diperingatkan) | `core/clash.py`; spec contoh: wardrobe FUR-13/FUR-15 dilaporkan menutupi OPW-05/OPW-06 |
+| `door_blocked`: furnitur menutupi bentang pintu pada garis dinding | patch bukaan setebal dinding dari `geometry.opening_jambs` |
+| `outside_room`: sudut footprint di luar poligon ruang (> 10 mm) | `point_in_poly` + jarak ke tepi poligon |
+| `furniture_overlap`: dua furnitur tumpang tindih, hanya bila rentang vertikalnya beririsan (kabinet atas di atas kitchen counter aman) | SAT poligon konveks, ambang 5 mm |
+| Tersambung ke `Spec.validate()` sebagai warnings — tampil di CLI `validate`, pipeline, dashboard, dan editor spec (`/api/spec/validate`) | 9 tes baru di `tests/test_clash.py` |
+
+Catatan: ini clash *ringan* tingkat denah (footprint 2D), bukan clash geometri
+3D penuh — furnitur miring terhadap dinding, ambang pintu eksternal, dan
+ayunan daun pintu belum dimodelkan.

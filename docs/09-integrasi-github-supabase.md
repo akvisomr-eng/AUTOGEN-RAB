@@ -24,9 +24,9 @@ Migrasi: [`supabase/migrations/20261221101051_replace_with_python_enterprise_sch
 |---|---|---|
 | `projects` | Proyek + total RAB (subtotal, overhead, contingency, PPN, grand total), daftar modul, `cost_policy` | **6 proyek** |
 | `rab_items` | Item RAB per proyek per disiplin — kode AHSP, uraian, satuan, volume, harga satuan, jumlah; `metadata` = item mentah | **459 item** |
-| `price_library` | Pustaka harga Jatim dari `spec/rates/ahsp-*.json` (Bahan `Mxx` + Upah `Lxx`) | **224 baris** (kartu di repo kini 225 — menunggu sinkron ulang) |
-| `ahsp_templates` | `work_items` AHSP per ratebook/disiplin | **117 baris** (di repo kini 119) |
-| `ahsp_components` | Komponen tiap AHSP (koefisien per 1 satuan + snapshot harga) | **511 baris** (di repo kini 519) |
+| `price_library` | Pustaka harga Jatim dari `spec/rates/ahsp-*.json` (Bahan `Mxx` + Upah `Lxx`) | **225 baris** |
+| `ahsp_templates` | `work_items` AHSP per ratebook/disiplin | **119 baris** |
+| `ahsp_components` | Komponen tiap AHSP (koefisien per 1 satuan + snapshot harga) | **519 baris** |
 | `modules_catalog` | 10 modul disiplin (`INFO` dari `autogen.modules.*`): label, provides, requires, outputs | **10 baris** |
 | `model3d_runs` | Ringkasan model 3D demo-denah-klien (stats + 6 preset kamera); geometri penuh tetap berkas di `hasil/3d/` | **1 baris** (161 benda, 12 footplat, 29 kolom, 522 garis besi, 56 alat MEP) |
 | `sync_log` | Log tiap sinkronisasi workspace → Supabase | 7 baris (6 proyek + 1 ringkasan) |
@@ -71,7 +71,7 @@ python tools\sync_supabase.py
 Skrip bersifat *replace-per-project*: item RAB proyek lama dihapus lalu
 diisi ulang dari summary terbaru, harga/AHSP di-upsert per `(ratebook_id, code)`,
 dan setiap run tercatat di `sync_log`. Tes payload (tanpa jaringan) ada di
-`python/tests/test_supabase_sync.py` (8 tes; total suite 146 tes).
+`python/tests/test_supabase_sync.py` (8 tes; total suite 155 tes).
 
 ## Keamanan — baca ini
 

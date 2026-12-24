@@ -101,9 +101,13 @@ check.call('elemen tertag', count >= spec.wall_list.length + spec.openings.lengt
            "#{count} elemen")
 check.call('IfcWallStandardCase ada', tally['IfcWallStandardCase'].to_i > 0, tally.inspect)
 check.call('IfcDoor/IfcWindow ada', (tally['IfcDoor'].to_i + tally['IfcWindow'].to_i) > 0)
-check.call('IfcFurniture/Sanitary ada',
-           (tally['IfcFurniture'].to_i + tally['IfcSanitaryTerminal'].to_i +
-            tally['IfcFurnishingElement'].to_i) > 0)
+if spec.furniture.any?
+  check.call('IfcFurniture/Sanitary ada',
+             (tally['IfcFurniture'].to_i + tally['IfcSanitaryTerminal'].to_i +
+              tally['IfcFurnishingElement'].to_i) > 0)
+else
+  check.call('IfcFurniture/Sanitary ada', true, 'spec tanpa furnitur - dilewati')
+end
 guid = IfcTagger.global_id('PRJ-2026-014-W01')
 check.call('IFC GlobalId 22 karakter', guid.length == 22, guid)
 
@@ -179,9 +183,11 @@ File.write(File.join(lib_dir, 'components.json'),
              'sofa' => { 'file' => 'sofa.skp', 'name' => 'Sofa Uji' } } }))
 ComponentLib.library_path = lib_dir
 
+contoh = SpecReader.new(File.join(File.dirname(__FILE__), '..', '..', 'spec',
+                                   'example-project.json'))
 model5 = Sketchup::Model.new
 Sketchup.active_model = model5
-b5 = Builder.new(model5, spec, dimensions: false).run
+b5 = Builder.new(model5, contoh, dimensions: false).run
 insts = []
 collect = lambda do |ents|
   ents.each do |e|
@@ -196,7 +202,7 @@ check.call('definisi instance dari library',
            insts.length == 1 && insts.first.definition.name == 'Sofa Uji')
 check.call('definisi dimuat sekali', model5.definitions.size == 1,
            "size=#{model5.definitions.size}")
-sofa = spec.furniture.find { |f| f['type'] == 'sofa' }
+sofa = contoh.furniture.find { |f| f['type'] == 'sofa' }
 if sofa && insts.length == 1
   origin = insts.first.transformation.args[0]
   check.call('instance ditempatkan di posisi spec',
@@ -205,7 +211,7 @@ if sofa && insts.length == 1
              (origin.y * 25.4 - sofa['position'][1].to_f).abs < 0.1)
 end
 check.call('furnitur parametrik tetap lengkap',
-           b5.stats[:furniture] == spec.furniture.length)
+           b5.stats[:furniture] == contoh.furniture.length)
 
 tagged5 = IfcTagger.tag(model5.entities, project_id: 'UJI-LIB')
 tally5 = IfcTagger.summarize(model5)

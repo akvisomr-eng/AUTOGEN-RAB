@@ -96,7 +96,9 @@ def test_ruby_sintaks_semua_berkas_ekstensi():
 def _jalankan_mock(spec_rel):
     r = subprocess.run(["ruby", MOCK_TEST, os.path.join(ROOT, spec_rel)],
                        capture_output=True, text=True, timeout=300)
-    assert r.returncode == 0, (r.stdout[-3000:] + "\n" + r.stderr[-1500:])
+    gagal = [l.strip() for l in r.stdout.splitlines() if 'FAIL' in l]
+    assert r.returncode == 0, (f"exit={r.returncode} gagal={gagal} "
+                               f"stderr={r.stderr[-800:]!r} stdout_tail={r.stdout[-1500:]!r}")
     assert "SEMUA TES LULUS" in r.stdout
 
 

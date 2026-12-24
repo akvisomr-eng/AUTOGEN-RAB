@@ -7,6 +7,8 @@
 # dikirim ke user. File ini tidak ikut dipaketkan ke .rbz.
 #-----------------------------------------------------------------------------
 
+require 'json' unless defined?(JSON)
+
 module Sketchup
   # ------------------------------------------------------------- Length ------
   class Length
@@ -113,9 +115,139 @@ module Sketchup
   end
 
   # ------------------------------------------------------------- Component ----
-  # hanya dipakai untuk pengecekan is_a?; generator kita tidak memakai instance
+  # Definisi komponen (hasil `definitions.load` berkas .skp). Untuk tes,
+  # berkas .skp-nya adalah JSON stand-in {"name": ..., "description": ...};
+  # di SketchUp nyata berkas .skp biner dimuat apa adanya.
+  class ComponentDefinition
+    attr_accessor :name, :description
+    attr_reader :entities, :saved_as
+
+    def initialize(model, name = nil)
+      @model = model
+      @name = name
+      @entities = Entities.new(model, self)
+      @attributes = {}
+    end
+
+    def set_attribute(dict, key, value)
+      (@attributes[dict] ||= {})[key] = value
+      true
+    end
+
+    def get_attribute(dict, key, default = nil)
+      (@attributes[dict] || {})[key] || default
+    end
+
+    def attribute_dictionary(name, create = false)
+      create ? (@attributes[name] ||= {}) : @attributes[name]
+    end
+
+    def valid?; true; end
+    def count_instances; 0; end
+
+    def save_as(path)
+      @saved_as = path
+      true
+    end
+  end
+
+  class ComponentDefinitions
+    include Enumerable
+
+    def initialize(model)
+      @model = model
+      @by_name = {}
+      @by_path = {}
+    end
+
+    def [](key)
+      return @by_name[key] if key.is_a?(String)
+      return @by_name.values[key] if key.is_a?(Integer)
+
+      nil
+    end
+
+    def each(&block); @by_name.values.each(&block); end
+    def size; @by_name.size; end
+    alias count size
+
+    def add(name = nil)
+      defn = ComponentDefinition.new(@model, name)
+      @by_name[name] = defn if name
+      defn
+    end
+
+    # Memuat berkas .skp: path yang sama selalu mengembalikan definisi yang
+    # sama (seperti SketchUp dengan allow_duplicates=false).
+    def load(path, _allow_duplicates = false)
+      path = path.to_s
+      return @by_path[path] if @by_path.key?(path)
+
+      name = File.basename(path, File.extname(path))
+      desc = nil
+      if File.exist?(path)
+        begin
+          data = JSON.parse(File.read(path))
+          if data.is_a?(Hash)
+            name = data['name'] if data['name']
+            desc = data['description']
+          end
+        rescue StandardError
+          # berkas .skp biner: nama definisi diambil dari nama berkas (tes)
+        end
+      end
+      defn = ComponentDefinition.new(@model, name)
+      defn.description = desc if desc
+      @by_name[name] = defn if name
+      @by_path[path] = defn
+      defn
+    end
+
+    def purge_unused; true; end
+  end
+
+  # Instance komponen hasil `entities.add_instance(definition, transformation)`
   class ComponentInstance
-    def initialize; end
+    attr_accessor :name, :layer, :material
+    attr_reader :definition, :transformation, :entityID, :last_transform
+
+    @@counter = 0
+
+    def initialize(definition = nil, transformation = nil)
+      @@counter += 1
+      @entityID = @@counter
+      @definition = definition
+      @transformation = transformation
+      @name = ''
+      @attributes = {}
+      @valid = true
+    end
+
+    def set_attribute(dict, key, value)
+      (@attributes[dict] ||= {})[key] = value
+      true
+    end
+
+    def get_attribute(dict, key, default = nil)
+      d = @attributes[dict]
+      d && d.key?(key) ? d[key] : default
+    end
+
+    def attribute_dictionary(name, create = false)
+      if create
+        @attributes[name] ||= {}
+      else
+        @attributes[name]
+      end
+    end
+
+    def valid?; @valid; end
+    def transform!(_tr); @last_transform = _tr; true; end
+    def transformed?; !@last_transform.nil?; end
+
+    def bounds
+      Bounds.new(Geom::Point3d.new(0, 0, 0), Geom::Point3d.new(0, 0, 0))
+    end
   end
 
   # --------------------------------------------------------------- Bounds ----
@@ -166,8 +298,9 @@ module Sketchup
     def attribute_dictionaries; @attributes; end
     def valid?; @valid; end
     def erase!; @valid = false; @model.unregister(self); true; end
-    def transform!(_tr); @transformed = true; true; end
+    def transform!(tr); @transformed = true; @last_transform = tr; true; end
     def transformed?; @transformed == true; end
+    attr_reader :last_transform
     def manifold?; true; end
     def volume; Length.new(1_000_000); end   # inci^3
 
@@ -209,6 +342,12 @@ module Sketchup
       grp = Group.new(@model, @owner)
       @list << grp
       grp
+    end
+
+    def add_instance(definition, transformation = nil)
+      inst = ComponentInstance.new(definition, transformation)
+      @list << inst
+      inst
     end
 
     def add_face(points)
@@ -356,7 +495,7 @@ module Sketchup
       true
     end
 
-    def definitions; @definitions ||= { self => true }; end
+    def definitions; @definitions ||= ComponentDefinitions.new(self); end
   end
 
   class << self
@@ -405,10 +544,11 @@ module Geom
   end
 
   class Transformation
-    def self.new(*_args); super; end
+    attr_reader :args
+
     def initialize(*args); @args = args; end
-    def *(other); self.class.new; end
-    def self.rotation(*_args); new; end
+    def *(other); self.class.new(*(@args + (other.respond_to?(:args) ? other.args : []))); end
+    def self.rotation(*args); new(*args); end
   end
 end
 

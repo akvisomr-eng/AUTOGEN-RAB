@@ -22,13 +22,12 @@ module InteriorAutoGen
     def walk(entities, rows)
       entities.each do |e|
         next unless e.is_a?(Sketchup::Group) || e.is_a?(Sketchup::ComponentInstance)
-        if e.is_a?(Sketchup::Group)
-          dict = e.attribute_dictionary(Dict::AUTOGEN)
-          if dict && dict['kind'] && dict['kind'] != 'level_container'
-            rows << row_for(e, dict)
-          end
-          walk(e.entities, rows)
+        # Instance komponen .skp ikut terhitung (sebelumnya hanya grup)
+        dict = e.attribute_dictionary(Dict::AUTOGEN)
+        if dict && dict['kind'] && dict['kind'] != 'level_container'
+          rows << row_for(e, dict)
         end
+        walk(e.entities, rows) if e.is_a?(Sketchup::Group)
       end
       rows
     end
@@ -44,8 +43,10 @@ module InteriorAutoGen
           volume_m3 = entity.respond_to?(:volume) ? entity.volume.to_f * 0.0254**3 : 0.0
           thickness_m = dict['thickness_mm'].to_f / 1000.0
           area_m2 = thickness_m > 0 ? 2.0 * volume_m3 / thickness_m : 0.0
-        elsif %w[floor_finish ceiling_finish wall_panel].include?(kind)
+        elsif %w[floor_finish ceiling_finish wall_panel wall_skin].include?(kind)
           area_m2 = face_area_m2(entity)
+        elsif kind == 'stair'
+          volume_m3 = entity.respond_to?(:volume) ? entity.volume.to_f * 0.0254**3 : 0.0
         end
       rescue StandardError
         # biarkan 0 - tetap dicatat

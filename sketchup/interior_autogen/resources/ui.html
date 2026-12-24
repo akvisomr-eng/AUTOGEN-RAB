@@ -73,6 +73,8 @@
     <label class="check"><input type="checkbox" id="optFloors" checked> Lapisan finishing lantai</label>
     <label class="check"><input type="checkbox" id="optCeilings" checked> Plafon per ruang</label>
     <label class="check"><input type="checkbox" id="optDimensions" checked> Dimensi &amp; rantai ukur</label>
+    <label class="check"><input type="checkbox" id="optStairs" checked> Tangga (multi-lantai)</label>
+    <label class="check"><input type="checkbox" id="optWallSkins"> Skin finishing per ruang</label>
   </div>
 
   <div class="card">
@@ -114,7 +116,9 @@
         furniture: document.getElementById('optFurniture').checked,
         floors: document.getElementById('optFloors').checked,
         ceilings: document.getElementById('optCeilings').checked,
-        dimensions: document.getElementById('optDimensions').checked
+        dimensions: document.getElementById('optDimensions').checked,
+        stairs: document.getElementById('optStairs').checked,
+        wall_skins: document.getElementById('optWallSkins').checked
       });
     },
     log(text) {

@@ -29,6 +29,8 @@ module InteriorAutoGen
       'wall_cabinet'     => ['IfcFurnishingElement', 'USERDEFINED'],
       'tv_cabinet'       => ['IfcFurnishingElement', 'USERDEFINED'],
       'wall_panel'       => ['IfcCovering', 'CLADDING'],
+      'wall_skin'        => ['IfcCovering', 'CLADDING'],
+      'stair'            => ['IfcStairFlight', 'NOTDEFINED'],
       'bed'              => ['IfcFurniture', 'BED'],
       'sofa'             => ['IfcFurniture', 'SOFA'],
       'desk'             => ['IfcFurniture', 'DESK'],
@@ -101,10 +103,13 @@ module InteriorAutoGen
         pset = entity.attribute_dictionary('Pset_DoorWindowCommon', true)
         pset['Reference'] = element_id
         pset['Status']    = 'New'
-      when 'floor_finish', 'ceiling_finish'
+      when 'floor_finish', 'ceiling_finish', 'wall_skin'
         pset = entity.attribute_dictionary('Pset_CoveringCommon', true)
         pset['Reference']       = dict['boq_item'].to_s
         pset['PredefinedType']  = predefined
+      when 'stair'
+        pset = entity.attribute_dictionary('Pset_StairFlightCommon', true)
+        pset['Reference'] = element_id
       end
 
       entity.set_attribute(Dict::AUTOGEN, 'ifc_class', ifc_class)

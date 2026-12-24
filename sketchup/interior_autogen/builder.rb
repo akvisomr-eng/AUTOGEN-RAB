@@ -27,13 +27,15 @@ module InteriorAutoGen
     def initialize(model, spec, options = {})
       @model   = model
       @spec    = spec
-      @options = { dimensions: true, furniture: true, floors: true, ceilings: true }.merge(options)
+      @options = { dimensions: true, furniture: true, floors: true, ceilings: true,
+                   stairs: true, wall_skins: false }.merge(options)
       @log     = []
       @stats   = { walls: 0, walls_fallback: 0, openings: 0, floors: 0, ceilings: 0,
-                  furniture: 0, dimensions: 0, skipped: 0 }
+                  furniture: 0, dimensions: 0, skipped: 0, stairs: 0, wall_skins: 0 }
       @dim_layer = layer('AUTOGEN-DIMENSI')
       @fur_layer = layer('AUTOGEN-FURNITUR')
       @wall_layer = layer('AUTOGEN-DINDING')
+      @stair_layer = layer('AUTOGEN-TANGGA')
     end
 
     def layer(name)
@@ -66,8 +68,10 @@ module InteriorAutoGen
       base_z = @spec.elevation(level['id'])
       @spec.walls_of(level['id']).each { |w| build_wall(w, root, base_z) }
       @spec.walls_of(level['id']).each { |w| build_opening_elements(w, root, base_z) }
+      build_stairs(level, root, base_z)    if @options[:stairs]
       build_floors(level, root, base_z)    if @options[:floors]
       build_ceilings(level, root, base_z)  if @options[:ceilings]
+      build_wall_skins(level, root, base_z) if @options[:wall_skins]
       build_furniture(level, root, base_z) if @options[:furniture]
       add_dimensions(level, root, base_z)  if @options[:dimensions]
     end
@@ -333,13 +337,13 @@ module InteriorAutoGen
         next unless room['level'] == level['id']
         @spec.furniture_of(room['id']).each do |fur|
           begin
-            grp = ComponentLib.build(@model, root.entities, fur)
+            grp = ComponentLib.build_placed(@model, root.entities, fur, base_z)
           rescue StandardError => e
             log << "Furnitur #{fur['id']} gagal: #{e.message}"
             @stats[:skipped] += 1
             next
           end
-          place(grp, fur, base_z)
+          next if grp.nil?
           grp.layer = @fur_layer
           tag_element(grp, fur['type'] || 'furniture', fur['id'], fur)
           @stats[:furniture] += 1
@@ -347,14 +351,207 @@ module InteriorAutoGen
       end
     end
 
-    def place(grp, fur, base_z)
-      pos = fur['position'] || [0, 0]
-      elev = (fur['elevation'] || 0).to_f + base_z
-      origin = Geom::Point3d.new(pos[0].to_f.mm, pos[1].to_f.mm, elev.mm)
-      rot = Geom::Transformation.rotation(origin, Geom::Vector3d.new(0, 0, 1),
-                                          fur['rotation'].to_f.degrees)
-      move = Geom::Transformation.new(origin)
-      grp.transform!(move * rot)
+    # ---------------------------------------------------------------- tangga --
+    # Tangga lurus parametrik per spec.stairs (ComponentLib.stair). Dipasang di
+    # kontainer level asal; puncaknya menyandar ke elevasi level tujuan.
+    def build_stairs(level, root, base_z)
+      @spec.stairs_from(level['id']).each do |st|
+        begin
+          z_to = @spec.elevation(st['to_level'])
+          geom = PlanGeometry.stair_geometry(st, base_z, z_to)
+          grp = ComponentLib.stair(@model, root.entities, geom)
+          if grp.nil?
+            log << "Tangga #{st['id']}: gagal dibangun."
+            next
+          end
+          grp.name = "Stair_#{st['id']}"
+          grp.layer = @stair_layer
+          tag_element(grp, 'stair', st['id'], st)
+          grp.set_attribute(Dict::AUTOGEN, 'from_level', st['from_level'])
+          grp.set_attribute(Dict::AUTOGEN, 'to_level', st['to_level'])
+          grp.set_attribute(Dict::AUTOGEN, 'n_risers', geom['n_risers'])
+          grp.set_attribute(Dict::AUTOGEN, 'riser_mm', geom['riser_mm'].round(1))
+          grp.set_attribute(Dict::AUTOGEN, 'tread_mm', geom['tread_mm'])
+          grp.set_attribute(Dict::AUTOGEN, 'width_mm', geom['width_mm'])
+          @stats[:stairs] += 1
+        rescue StandardError => e
+          log << "Tangga #{st['id']} gagal: #{e.message}"
+          @stats[:skipped] += 1
+        end
+      end
+    end
+
+    # ---------------------------------------------------------- skin finishing --
+    # Lapisan finishing 12 mm di sisi dalam polygon tiap ruang, dipotong pada
+    # bentang bukaan ruang itu, dipecah per pita finishing (wall_finish +
+    # wall_finish_lower) — identik dengan scene3d._skin_pieces di Python.
+    # Hanya bila opsi :wall_skins aktif (default mati, seperti jalur Python).
+    def build_wall_skins(level, root, base_z)
+      @spec.rooms_of(level['id']).each do |room|
+        poly = room['polygon'] || []
+        next if poly.length < 3
+
+        ceil_h = @spec.ceiling_height(room)
+        counters = Hash.new(0)
+        skin_pieces(room, poly, ceil_h).each do |piece|
+          grp = skin_box(root.entities, piece, base_z)
+          next if grp.nil?
+
+          fcode = piece['finish']
+          counters[fcode] += 1
+          grp.name = "Skin_#{room['id']}_#{fcode}"
+          grp.layer = @wall_layer
+          tag_element(grp, 'wall_skin', "SKN-#{room['id']}-#{fcode}-#{counters[fcode]}",
+                      { 'room' => room['id'], 'level' => level['id'] })
+          grp.set_attribute(Dict::AUTOGEN, 'finish', fcode)
+          @stats[:wall_skins] += 1
+        end
+      end
+    end
+
+    # Satu potongan skin: face persegi dari 4 sudut (mm dunia) di-pushpull
+    # setinggi pitanya; material dari kode finishing + nama finishingnya.
+    def skin_box(entities, piece, base_z)
+      z0 = base_z.to_f + piece['z0']
+      pts = piece['corners'].map do |c|
+        Geom::Point3d.new(c[0].to_f.mm, c[1].to_f.mm, z0.mm)
+      end
+      grp = entities.add_group
+      face = grp.entities.add_face(pts)
+      if face.nil?
+        grp.erase!
+        return nil
+      end
+      face.reverse! if face.normal.z < 0
+      face.pushpull((piece['z1'] - piece['z0']).to_f.mm)
+      finfo = @spec.finish(piece['finish'])
+      grp.material = ComponentLib.material_for_finish(@model, piece['finish'],
+                                                       finfo['name'].to_s)
+      grp
+    end
+
+    # Potongan skin satu ruang: {corners [[x,y]...], z0, z1, finish}.
+    # Tepi polygon ruang dicari sisi dalamnya (menuju centroid), bentang
+    # bukaan ruang itu diproyeksikan dari garis dindingnya (offset+width)
+    # dan memotong skin persis sepanjang bukaan.
+    def skin_pieces(room, poly, ceil_h)
+      h_wall = ceil_h.to_f
+      return [] if h_wall <= 0 || poly.length < 3
+
+      pts = poly.map { |pt| [pt[0].to_f, pt[1].to_f] }
+      bands = []
+      lower = room['wall_finish_lower'] || {}
+      if lower['finish']
+        hlow = [lower['height'].to_f, h_wall].min
+        bands << [0.0, hlow, lower['finish']] if hlow > 0
+        if h_wall - hlow > 1 && room['wall_finish']
+          bands << [hlow, h_wall, room['wall_finish']]
+        end
+      elsif room['wall_finish']
+        bands << [0.0, h_wall, room['wall_finish']]
+      end
+      return [] if bands.empty?
+
+      cx, cy = PlanGeometry.polygon_centroid(pts)
+      walls_by_id = {}
+      @spec.wall_list.each { |w| walls_by_id[w['id']] = w }
+      my_openings = @spec.openings_in_room(room['id'])
+
+      out = []
+      n = pts.length
+      n.times do |i|
+        p1 = pts[i]
+        p2 = pts[(i + 1) % n]
+        dx = p2[0] - p1[0]
+        dy = p2[1] - p1[1]
+        len = Math.sqrt(dx * dx + dy * dy)
+        next if len < 50
+
+        ux = dx / len
+        uy = dy / len
+        ninx = -uy
+        niny = ux
+        mx = (p1[0] + p2[0]) / 2.0
+        my = (p1[1] + p2[1]) / 2.0
+        if (cx - mx) * ninx + (cy - my) * niny < 0
+          ninx = -ninx
+          niny = -niny
+        end
+
+        cuts = []
+        my_openings.each do |op|
+          wall = walls_by_id[op['wall']]
+          next if wall.nil? || wall['a'].nil? || wall['b'].nil?
+
+          ax = wall['a'][0].to_f
+          ay = wall['a'][1].to_f
+          bx = wall['b'][0].to_f
+          by = wall['b'][1].to_f
+          wlen = Math.sqrt((bx - ax)**2 + (by - ay)**2)
+          next if wlen < 1
+
+          wux = (bx - ax) / wlen
+          wuy = (by - ay) / wlen
+          next if (wux * ux + wuy * uy).abs < 0.999
+
+          s0 = op['offset'].to_f
+          s1 = s0 + op['width'].to_f
+          pax = ax + wux * s0
+          pay = ay + wuy * s0
+          pbx = ax + wux * s1
+          pby = ay + wuy * s1
+          perp = ((pax - p1[0]) * ninx + (pay - p1[1]) * niny).abs
+          next if perp > 1000
+
+          ta = (pax - p1[0]) * ux + (pay - p1[1]) * uy
+          tb = (pbx - p1[0]) * ux + (pby - p1[1]) * uy
+          lo = [0.0, [ta, tb].min].max
+          hi = [len, [ta, tb].max].min
+          next if hi - lo < 1
+
+          sill = op['sill'].to_f
+          cuts << [lo, hi, sill, sill + op['height'].to_f]
+        end
+
+        bps = ([0.0, len] + cuts.map { |c| c[0] } + cuts.map { |c| c[1] }).uniq.sort
+        (bps.length - 1).times do |j|
+          t0 = bps[j]
+          t1 = bps[j + 1]
+          next if t1 - t0 < 1
+
+          tm = (t0 + t1) / 2.0
+          zranges = [[0.0, h_wall]]
+          cuts.each do |c0, c1, cz0, cz1|
+            next unless tm >= c0 - 0.5 && tm <= c1 + 0.5
+
+            nxt = []
+            zranges.each do |rz0, rz1|
+              nxt << [rz0, [cz0, rz1].min] if cz0 > rz0
+              nxt << [[cz1, rz0].max, rz1] if cz1 < rz1
+            end
+            zranges = nxt.select { |a, b| b - a > 1 }
+            break
+          end
+
+          corners = [
+            [p1[0] + ux * t0 + ninx * 2, p1[1] + uy * t0 + niny * 2],
+            [p1[0] + ux * t1 + ninx * 2, p1[1] + uy * t1 + niny * 2],
+            [p1[0] + ux * t1 + ninx * 14, p1[1] + uy * t1 + niny * 14],
+            [p1[0] + ux * t0 + ninx * 14, p1[1] + uy * t0 + niny * 14]
+          ]
+          zranges.each do |rz0, rz1|
+            bands.each do |bz0, bz1, fcode|
+              iz0 = [rz0, bz0].max
+              iz1 = [rz1, bz1].min
+              if iz1 - iz0 > 1
+                out << { 'corners' => corners, 'z0' => iz0, 'z1' => iz1,
+                         'finish' => fcode }
+              end
+            end
+          end
+        end
+      end
+      out
     end
 
     # ------------------------------------------------------------- dimensi ---

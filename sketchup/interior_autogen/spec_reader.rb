@@ -14,7 +14,7 @@ module InteriorAutoGen
 
   class SpecReader
     attr_reader :data, :path, :walls, :rooms, :levels, :openings, :furniture,
-                :finishes, :warnings, :errors
+                :stairs, :finishes, :warnings, :errors
 
     def initialize(path)
       @path = path
@@ -32,6 +32,7 @@ module InteriorAutoGen
       @levels    = {}
       @openings  = @data['openings'] || []
       @furniture = @data['furniture'] || []
+      @stairs    = @data['stairs'] || []
       @finishes  = @data['finishes'] || {}
       @warnings  = []
       @errors    = []
@@ -114,6 +115,11 @@ module InteriorAutoGen
       @furniture.select { |f| f['room'] == room_id }
     end
 
+    # Tangga yang berangkat dari level ini (naik ke from_level -> to_level)
+    def stairs_from(level_id)
+      @stairs.select { |s| s['from_level'] == level_id }
+    end
+
     def finish(code)
       @finishes[code] || { 'name' => code.to_s, 'boq_item' => '-' }
     end
@@ -175,6 +181,35 @@ module InteriorAutoGen
           @warnings << "Furnitur #{f['id']}: room '#{f['room']}' tidak ada (dilewati)."
         end
       end
+
+      # Tangga: validasi struktur sama dengan spec.py Python (yang juga
+      # memeriksa jejak tangga terhadap slab_void pelat lantai tujuan).
+      @stairs.each do |s|
+        sid = s['id'] || '?'
+        fr = s['from_level']
+        to = s['to_level']
+        unless @levels.key?(fr)
+          @errors << "Tangga #{sid}: from_level '#{fr}' tidak dikenal."
+          next
+        end
+        unless @levels.key?(to)
+          @errors << "Tangga #{sid}: to_level '#{to}' tidak dikenal."
+          next
+        end
+        @errors << "Tangga #{sid}: from_level dan to_level sama ('#{fr}')." if fr == to
+        z_from = elevation(fr)
+        z_to = elevation(to)
+        if z_to <= z_from
+          @errors << "Tangga #{sid}: elevasi tujuan (#{z_to.round}) tidak di atas asal (#{z_from.round})."
+        end
+        width = s['width_mm'] ? s['width_mm'].to_f : 900.0
+        @errors << "Tangga #{sid}: width_mm harus > 0." if width <= 0
+        riser_t = s['riser_mm'] ? s['riser_mm'].to_f : 170.0
+        tread = s['tread_mm'] ? s['tread_mm'].to_f : 250.0
+        if riser_t <= 0 || tread <= 0
+          @errors << "Tangga #{sid}: riser_mm/tread_mm harus > 0."
+        end
+      end
     end
 
     def valid?
@@ -183,11 +218,13 @@ module InteriorAutoGen
 
     def summary
       fmt = ->(v) { format('%.2f', v) }
-      "#{project['name'] || 'Proyek'} - #{level_list.length} lantai, #{@rooms.length} ruang, " \
-        "#{fmt.call(floor_area_total)} m2, #{@walls.length} dinding, " \
-        "#{@openings.count { |o| o['kind'] == 'door' }} pintu, " \
-        "#{@openings.count { |o| o['kind'] == 'window' }} jendela, " \
-        "#{@furniture.length} item furnitur"
+      text = "#{project['name'] || 'Proyek'} - #{level_list.length} lantai, #{@rooms.length} ruang, " \
+             "#{fmt.call(floor_area_total)} m2, #{@walls.length} dinding, " \
+             "#{@openings.count { |o| o['kind'] == 'door' }} pintu, " \
+             "#{@openings.count { |o| o['kind'] == 'window' }} jendela, " \
+             "#{@furniture.length} item furnitur"
+      text += ", #{@stairs.length} tangga" if @stairs.any?
+      text
     end
   end
 end

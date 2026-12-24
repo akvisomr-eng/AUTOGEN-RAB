@@ -131,7 +131,9 @@ module InteriorAutoGen
         furniture: raw.fetch('furniture', true),
         floors: raw.fetch('floors', true),
         ceilings: raw.fetch('ceilings', true),
-        dimensions: raw.fetch('dimensions', true)
+        dimensions: raw.fetch('dimensions', true),
+        stairs: raw.fetch('stairs', true),
+        wall_skins: raw.fetch('wall_skins', false)
       }
     end
 

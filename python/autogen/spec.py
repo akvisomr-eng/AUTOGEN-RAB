@@ -15,6 +15,7 @@ import os
 from typing import Dict, List, Optional
 
 from . import geometry as G
+from .core import clash as _clash
 from .core.stairs import StairError, compute_stair
 
 
@@ -377,6 +378,12 @@ class Spec:
             if f.get("measure") not in ("m1", "m2", "m2_front", "unit", "m3"):
                 errs.append(f"Furnitur {fid}: measure '{f.get('measure')}' tidak dikenal "
                             "(m1 | m2 | m2_front | unit | m3).")
+
+        # clash ringan furnitur (Fase 2.3, core/clash.py) — peringatan saja,
+        # tidak pernah menggagalkan validasi.
+        for c in _clash.check_clashes(self.rooms, self.walls,
+                                       self.openings, self.furniture):
+            warns.append(c["message"])
 
         if warns:
             errs.extend([])

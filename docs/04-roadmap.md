@@ -176,3 +176,23 @@ Catatan: skin mengikuti tepi polygon ruang yang sejajar dinding (toleransi
 sudut); tepi miring bebas tetap terskin penuh tanpa potongan bukaan bila
 bukaannya tidak sejajar. Jalur ekstensi SketchUp Ruby (`builder.rb`) belum
 memakai skin \u2014 gambarnya lewat ekspor `.rb` Python.
+
+---
+
+## Pembaruan — Jalur SketchUp Ruby lengkap (Fase 1.1/1.3/1.4, SELESAI)
+
+Tiga item Fase 1 yang tertinggal di jalur Python kini ada di ekstensi Ruby
+(`sketchup/interior_autogen/`), teruji lewat mock SketchUp di CI:
+
+| Kemampuan | Bukti |
+|---|---|
+| Tangga parametrik di `ComponentLib.stair` — geometri identik Python (`PlanGeometry.stair_geometry` + `round_half_even`, supaya jumlah riser tidak meleset satu dari BOQ) | grup `Stair_<id>` di layer `AUTOGEN-TANGGA`, tag IFC `IfcStairFlight`; mock: demo TG-01 = 20 riser × 166 mm, run 4750 mm |
+| Library komponen `.skp` — folder `sketchup/components/` + `components.json` memetakan tipe furnitur (atau `fur['component']`) ke berkas; definisi dimuat sekali (`model.definitions.load`) lalu `add_instance` pada posisi & rotasi spec | berkas belum ada → fallback parametrik; takeoff kini juga menghitung instance |
+| Skin finishing per ruang di `builder.rb` — algoritma sama persis dengan `scene3d._skin_pieces` (potongan bukaan + pita `wall_finish_lower`), opt-in `wall_skins` (dialog ekstensi: checkbox baru) | material per kode+nama finishing; tag `IfcCovering/CLADDING` |
+
+Batasan yang disengaja: pelat lantai ber-void **belum** digambar builder Ruby
+(jalur ekspor Python sudah akurat; tangga Ruby berdiri tanpa pelat), dan
+komponen `.skp` biner tetap dibuat manual di SketchUp lalu ditaruh di folder
+library (tes memakai stand-in JSON di folder temporer). Sisa Fase 1 yang
+belum: **template LayOut manual** (item 5) — sekali kerja manual di SketchUp,
+scene untuk viewport-nya sudah selalu dibuat ekstensi (`01-Denah` dst.).

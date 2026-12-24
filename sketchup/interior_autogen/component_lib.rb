@@ -2,10 +2,22 @@
 # component_lib.rb - pustaka komponen parametrik.
 #
 # Prinsip: setiap furnitur dibangun dari kotak (dan beberapa silinder) sesuai
-# `dims` di spec. Tidak butuh file .skp eksternal, jadi ekstensi tetap ringan
-# dan mudah dipindah. Kalau nanti Anda punya library .skp sendiri, cukup ganti
-# isi `build()` dengan `model.definitions.load(path)` + `entities.add_instance`.
+# `dims` di spec, jadi ekstensi tetap ringan dan mudah dipindah.
+#
+# Library komponen .skp (roadmap Fase 1.3): kalau ada berkas .skp pada folder
+# `components/` di samping ekstensi, furnitur TIDAK dibangun parametrik —
+# definisinya dimuat sekali (`model.definitions.load`) lalu ditempatkan sebagai
+# instance (`entities.add_instance`) pada posisi & rotasi yang sama seperti
+# versi parametrik. Pemetaannya di `components/components.json`:
+# tipe furnitur (atau nama `component` eksplisit di spec) -> berkas .skp.
+# Berkas yang tidak ada -> fallback parametrik (perilaku lama tetap utuh).
+# Konvensi origin komponen .skp: tengah alas di lantai (x, y di tengah
+# footprint, z = 0 di lantai) — sama seperti builder parametrik di bawah.
+#
+# Tangga (Fase 1.1) juga dibangun di sini dari `PlanGeometry.stair_geometry`.
 #-----------------------------------------------------------------------------
+
+require 'json'
 
 module InteriorAutoGen
   module ComponentLib
@@ -22,7 +34,8 @@ module InteriorAutoGen
       'kain'         => [185, 191, 199],
       'sanitair'     => [251, 251, 251],
       'chrome'       => [201, 205, 209],
-      'kaca'         => [190, 214, 226]
+      'kaca'         => [190, 214, 226],
+      'beton'        => [178, 178, 170]
     }.freeze
 
     module_function
@@ -43,11 +56,14 @@ module InteriorAutoGen
       mat
     end
 
-    def material_for_finish(model, finish_code, default_key = 'cat_dinding')
-      key = case finish_code.to_s.upcase
-            when /TILE|KERAMIK|TL-/ then 'keramik'
+    def material_for_finish(model, finish_code, finish_name = '', default_key = 'cat_dinding')
+      s = "#{finish_code} #{finish_name}".upcase
+      key = case s
+            when /TIL|TILE|KERAMIK|TL-/ then 'keramik'
+            when /PNL|WPC|PANEL/ then 'kayu'
             when /GYP|PLAFON/ then 'plafon'
             when /WOOD|KAYU|WALNUT/ then 'kayu'
+            when /CAT/ then 'cat_dinding'
             else default_key
             end
       material(model, key)
@@ -88,6 +104,111 @@ module InteriorAutoGen
       face.reverse! if face.normal.z < 0
       face.pushpull(height.to_f.mm)
       grp.material = mat if mat
+      grp
+    end
+
+    # ------------------------------------------------------- library .skp --
+    # Folder library komponen: default `<folder ekstensi>/components`.
+    # Bisa diganti (mis. oleh tes) lewat `ComponentLib.library_path=`.
+    class << self
+      # Mengganti folder library juga membuang cache manifest.
+      def library_path=(path)
+        @library_path = path
+        @library_manifest = nil
+      end
+    end
+
+    def library_path
+      @library_path ||= File.join(File.dirname(File.expand_path(__FILE__)), '..', 'components')
+    end
+
+    # components.json -> {'components' => {tipe => berkas | {'file'=>, 'name'=>}}}
+    def library_manifest
+      @library_manifest ||= begin
+        path = File.join(library_path, 'components.json')
+        if File.exist?(path)
+          parsed = JSON.parse(File.read(path)) rescue nil
+          parsed.is_a?(Hash) ? parsed : {}
+        else
+          {}
+        end
+      end
+    end
+
+    # Definisi komponen eksternal untuk satu furnitur, atau nil bila tidak ada
+    # berkasnya (pemanggil lalu memakai builder parametrik). Nama komponen
+    # eksplisit di spec (`fur['component']`) didahulukan atas tipe furnitur.
+    def external_component(model, fur)
+      type = fur['type'].to_s
+      cname = fur['component'].to_s
+      comps = library_manifest['components'] || {}
+      entry = nil
+      entry = comps[cname] if !cname.empty? && comps.key?(cname)
+      entry ||= comps[type]
+      return nil if entry.nil?
+
+      file = entry.is_a?(Hash) ? entry['file'] : entry
+      dname = entry.is_a?(Hash) ? entry['name'] : nil
+      return nil if file.nil? || file.to_s.empty?
+      if dname
+        existing = (model.definitions[dname] rescue nil)
+        return existing if existing
+      end
+
+      path = File.join(library_path, file.to_s)
+      File.exist?(path) ? model.definitions.load(path) : nil
+    end
+
+    # Transformasi penempatan: geser ke `origin_mm` lalu rotasi di titik itu
+    # (urutan `move * rot` yang sama dengan Builder#place versi lama).
+    def placement_transform(origin_mm, rotation_deg)
+      origin = Geom::Point3d.new(origin_mm[0].to_f.mm, origin_mm[1].to_f.mm,
+                                 origin_mm[2].to_f.mm)
+      rot = Geom::Transformation.rotation(origin, Geom::Vector3d.new(0, 0, 1),
+                                          rotation_deg.to_f.degrees)
+      Geom::Transformation.new(origin) * rot
+    end
+
+    # Bangun + tempatkan satu furnitur: .skp dari library bila ada
+    # (instance, definisi dimuat sekali), selain itu parametrik seperti semula.
+    def build_placed(model, entities, fur, base_z)
+      pos = fur['position'] || [0, 0]
+      elev = (fur['elevation'] || 0).to_f + base_z.to_f
+      origin_mm = [pos[0].to_f, pos[1].to_f, elev]
+      ext = external_component(model, fur)
+      if ext
+        inst = entities.add_instance(ext, placement_transform(origin_mm, fur['rotation']))
+        if inst && inst.respond_to?(:name=) && (fur['name'] || fur['id'])
+          inst.name = fur['name'] || fur['id']
+        end
+        inst
+      else
+        grp = build(model, entities, fur)
+        grp.transform!(placement_transform(origin_mm, fur['rotation'])) if grp
+        grp
+      end
+    end
+
+    # ------------------------------------------------------------------ stair --
+    # Tangga lurus parametrik -> grup berisi kotak anak tangga solid.
+    # `geom` dari PlanGeometry.stair_geometry (Python: stairs.compute_stair).
+    # Lokal: x = arah naik, y = lebar (tengah di 0), z = 0 di lantai asal;
+    # lalu grup diputar bearing & digeser ke titik start dunia.
+    def stair(model, entities, geom)
+      mat = material(model, 'beton')
+      grp = entities.add_group
+      ge = grp.entities
+      riser = geom['riser_mm'].to_f
+      tread = geom['tread_mm'].to_f
+      width = geom['width_mm'].to_f
+      geom['steps'].each do |st|
+        i = st['index'].to_i - 1
+        ztop = riser * (i + 1)
+        box(ge, [i * tread, -width / 2.0, 0], [tread, width, ztop], mat)
+      end
+      grp.transform!(placement_transform(
+                       [geom['start'][0], geom['start'][1], geom['z_from_mm']],
+                       geom['bearing_deg']))
       grp
     end
 

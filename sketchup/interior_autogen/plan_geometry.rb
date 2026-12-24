@@ -82,6 +82,67 @@ module InteriorAutoGen
       [cx / (6.0 * a), cy / (6.0 * a)]
     end
 
+    # Pembulatan ala Python round() (half-to-even / banker's rounding).
+    # Ruby Float#round biasa membulatkan 0.5 ke atas — untuk jumlah riser
+    # itu bisa meleset satu anak tangga dari hitungan BOQ Python pada kasus
+    # setengah persis, jadi samakan di sini.
+    def round_half_even(x)
+      f = x.floor
+      diff = x - f
+      return f if diff < 0.5
+      return f + 1 if diff > 0.5
+
+      f.even? ? f : f + 1
+    end
+
+    # Geometri tangga lurus — identik dengan autogen.core.stairs.compute_stair
+    # (python/autogen/core/stairs.py): riser aktual = tinggi lantai / n_riser
+    # dengan n_riser dari riser target. `steps` berisi sudut anak tangga
+    # dalam mm dunia (x, y) dan tinggi puncaknya (z_top, absolut).
+    def stair_geometry(stair, z_from, z_to)
+      height = z_to.to_f - z_from.to_f
+      width = stair['width_mm'].to_f
+      width = 900.0 if width <= 0
+      riser_target = stair['riser_mm'].to_f
+      riser_target = 170.0 if riser_target <= 0
+      tread = stair['tread_mm'].to_f
+      tread = 250.0 if tread <= 0
+
+      n_risers = [2, round_half_even(height / riser_target)].max
+      riser = height / n_risers
+      n_treads = n_risers - 1
+      run = n_treads * tread
+
+      sx, sy = (stair['start'] || [0, 0]).map { |v| v.to_f }
+      bearing = (stair['bearing_deg'] || 0).to_f
+      ang = bearing * Math::PI / 180.0
+      ux, uy = Math.cos(ang), Math.sin(ang) # arah naik
+      # titik pada jarak `along` (arah naik) dan `side` (tegak lurus lebar)
+      rotate = lambda do |along, side|
+        [sx + ux * along - uy * side, sy + uy * along + ux * side]
+      end
+
+      steps = []
+      n_treads.times do |i|
+        d0 = i * tread
+        d1 = (i + 1) * tread
+        steps << {
+          'index' => i + 1,
+          'corners' => [rotate.call(d0, -width / 2.0), rotate.call(d1, -width / 2.0),
+                        rotate.call(d1, width / 2.0), rotate.call(d0, width / 2.0)],
+          'z_top' => z_from.to_f + (i + 1) * riser
+        }
+      end
+
+      {
+        'id' => stair['id'], 'n_risers' => n_risers, 'riser_mm' => riser,
+        'n_treads' => n_treads, 'tread_mm' => tread, 'run_mm' => run,
+        'width_mm' => width, 'start' => [sx, sy], 'bearing_deg' => bearing,
+        'z_from_mm' => z_from.to_f, 'z_to_mm' => z_to.to_f,
+        'height_mm' => height, 'steps' => steps
+      }
+    end
+
     # Persegi panjang berputar (untuk footprint furnitur) -> 4 titik
     def rotated_rect(center, width, depth, rotation_deg)
       rad = rotation_deg.to_f * Math::PI / 180.0

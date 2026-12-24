@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "description": "Library komponen .skp AutoGen. Petakan tipe furnitur (atau nama komponen eksplisit di spec) ke berkas .skp di folder ini. Berkas yang belum ada diabaikan — furnitur tetap dibangun parametrik. Lihat README.md di folder ini.",
+  "components": {
+    "sofa":         { "file": "sofa.skp",         "name": "Sofa" },
+    "bed":          { "file": "bed.skp",          "name": "Tempat Tidur" },
+    "wardrobe":     { "file": "wardrobe.skp",     "name": "Lemari Pakaian" },
+    "kitchen_base": { "file": "kitchen-base.skp", "name": "Kitchen Set Bawah" },
+    "desk":         { "file": "desk.skp",         "name": "Meja Kerja" },
+    "dining_set":   { "file": "dining-set.skp",   "name": "Set Meja Makan" }
+  }
+}

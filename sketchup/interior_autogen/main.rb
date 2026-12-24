@@ -67,6 +67,8 @@ module InteriorAutoGen
             "Lantai      : #{stats[:floors]}\n" \
             "Plafon      : #{stats[:ceilings]}\n" \
             "Furnitur    : #{stats[:furniture]}\n" \
+            "Tangga      : #{stats[:stairs].to_i}\n" \
+            "Skin        : #{stats[:wall_skins].to_i}\n" \
             "Dimensi     : #{stats[:dimensions]}\n"
       msg += "\nLog:\n" + builder.log.first(8).join("\n") unless builder.log.empty?
       puts msg
